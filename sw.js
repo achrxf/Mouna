@@ -1,5 +1,5 @@
 // Keeps the whole app on the phone so it opens without internet. Raise the version when files change.
-const CACHE = 'mouna-5';
+const CACHE = 'mouna-6';
 self.addEventListener('install', (e) => e.waitUntil((async () => {
   const c = await caches.open(CACHE);
   await c.addAll(['./', 'index.html', 'css/app.css', 'js/app.js', 'js/i18n.js', 'js/devices.js', 'js/demo.js', 'js/share.js', 'js/lib/secp256k1.js', 'js/lib/qrcode.js', 'js/catalog.js', 'js/plan.js', 'js/store.js', 'fonts/readex-latin.woff2', 'fonts/readex-arabic.woff2', 'manifest.webmanifest', 'icons/icon-192.png', ...['en', 'zh', 'hi', 'es', 'ar', 'ary', 'arl', 'fr', 'pt', 'de'].map((l) => `lang/${l}.json`)].map((f) => new Request(f, { cache: 'reload' })));

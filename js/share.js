@@ -80,6 +80,8 @@ export class Line {
     Object.assign(this, { keys, host, sockets: new Map(), last: new Map(), known: new Map(), names: new Map(), ready: false, live: 0, busy: false, found: false, closed: false, queue: Promise.resolve() });
     this.key = keyOf(keys.lock);
     for (const url of RELAYS) this.dial(url, 0);
+    // one relay may answer before the others have: only call it missing after a while
+    setTimeout(() => { this.missing = !this.found; this.tell(); }, 9000);
     this.patience = setTimeout(() => this.begin(), 5000);
   }
   dial(url, tries) {
@@ -117,7 +119,7 @@ export class Line {
     const id = await sha(text.encode(JSON.stringify([0, e.pubkey, e.created_at, e.kind, e.tags, e.content])));
     if (hex(id) !== e.id || !(await schnorr.verifyAsync(bytes(e.sig), id, bytes(e.pubkey)))) return;
     const [part, body] = await unlock(await this.key, e.content);
-    this.found = true;
+    this.found = true; this.missing = false;
     if (!old || e.created_at > old.created_at || (e.created_at === old.created_at && e.id < old.id)) { this.last.set(d, e); this.known.set(part, canon(body)); }
     this.host.receive(part, body);
     this.tell();

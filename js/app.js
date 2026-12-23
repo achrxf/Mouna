@@ -127,8 +127,8 @@ const houses = () => { const all = S.mounas(); return all.length && !S.status.de
 const houseNote = () => { const o = S.mounas().find((x) => x.open); return o ? `<p class="quiet small">${o.write ? t('writeToo') : t('lookOnly')}${o.at ? `. ${t('updatedAt', { x: whenName(o.at) })}` : ''}</p>` : ''; };
 function emptyMouna() {
   const o = S.mounas().find((x) => x.open), line = S.lineOf(o.id);
-  const say = o.gone ? t('wasStopped') : line?.found ? t('listEmpty') : line?.ready && line.live ? t('notFound') : t('looking');
-  return `${houses()}<div class="empty"><h1>${esc(o.name)}</h1><p class="quiet">${say}</p>${o.write && line?.found ? `<button class="main" data-a="add">${t('chooseItems')}</button>` : ''}${o.gone || (line?.ready && !line.found) ? `<button class="main soft" data-a="dropHouse" data-k="${o.id}">${t('leaveHouse')}</button>` : ''}</div>`;
+  const say = o.gone ? t('wasStopped') : line?.found ? t('listEmpty') : line?.missing && line.live ? t('notFound') : t('looking');
+  return `${houses()}<div class="empty"><h1>${esc(o.name)}</h1><p class="quiet">${say}</p>${o.write && line?.found ? `<button class="main" data-a="add">${t('chooseItems')}</button>` : ''}${o.gone || line?.missing ? `<button class="main soft" data-a="dropHouse" data-k="${o.id}">${t('leaveHouse')}</button>` : ''}</div>`;
 }
 const demoChip = () => (S.status.demo ? `<button class="chip" data-a="demo" aria-label="${t('stopDemo')}">${t('demo')}${icon('x')}</button>` : '');
 const problem = () => (S.status.problem ? `<p class="note">${t(S.status.problem)}</p>` : '');

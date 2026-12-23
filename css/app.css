@@ -221,6 +221,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-width:0}
 .desk .phone,.mini .phone{--up:0px;--down:4px;position:relative;display:block;flex:none;zoom:var(--zoom);width:calc(var(--w) + 2*var(--side));height:calc(var(--h) + 2*var(--end));margin-bottom:var(--stand);padding:var(--end) var(--side);border-radius:var(--r);background:#0c0e0d;box-shadow:0 0 0 4px var(--body)}
 .desk .phone{--up:36px}
 .desk .screen{border-radius:var(--rs);height:100%}
+.desk .view{margin-top:var(--up);padding-top:12px}
 .desk #pick{position:fixed;top:14px;inset-inline-end:14px;display:flex;align-items:center;gap:8px;height:44px;padding:0 11px;border-radius:22px;background:var(--field);font-size:14px;font-weight:500;z-index:4}
 .desk #pick span{padding-inline-end:6px}
 /* buttons on the edge */

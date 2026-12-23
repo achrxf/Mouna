@@ -1,6 +1,6 @@
 @font-face{font-family:'Readex Pro';src:url(../fonts/readex-latin.woff2) format('woff2');font-weight:160 700;font-display:swap}
 @font-face{font-family:'Readex Pro';src:url(../fonts/readex-arabic.woff2) format('woff2');font-weight:160 700;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFC}
-:root{--up:env(safe-area-inset-top,0px);--down:env(safe-area-inset-bottom,0px);--stage:#c3d2ca;--on-stage:#171a19}
+:root{--up:env(safe-area-inset-top,0px);--down:env(safe-area-inset-bottom,0px);--stage:#c3d2ca}
 :root{color-scheme:light;--ground:#eef1f0;--field:#fff;--ink:#171a19;--quiet:#59615e;--line:#dbe1de;--low:#b3121d;--good:#1b7446;--on:#fff;--scrim:rgb(23 26 25/.45);--ease:cubic-bezier(.32,.72,0,1)}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--ground:#141615;--field:#262a29;--ink:#f2f5f3;--quiet:#a3aba8;--line:#2f3533;--low:#ff7078;--good:#6fcb98;--on:#141615;--scrim:rgb(0 0 0/.6)}}
 :root[data-theme=light]{color-scheme:light;--ground:#eef1f0;--field:#fff;--ink:#171a19;--quiet:#59615e;--line:#dbe1de;--low:#b3121d;--good:#1b7446;--on:#fff;--scrim:rgb(23 26 25/.45)}
@@ -184,20 +184,12 @@ button:active{transform:scale(.97)}
 /* phone: the page is the app. computer (.desk): the app sits in the chosen device */
 #stage,.main-phone,.screen{height:100%}
 .screen{position:relative;overflow:hidden;background:var(--ground)}
-.side,#pick{display:none}
+#pick{display:none}
 .desk body{background:var(--stage)}
 .desk #stage{display:flex;align-items:center;justify-content:center}
 .desk .phone,.mini .phone{--up:0px;--down:4px;position:relative;display:block;flex:none;zoom:var(--zoom);width:calc(var(--w) + 2*var(--side));height:calc(var(--h) + 2*var(--end));margin-bottom:var(--stand);padding:var(--end) var(--side);border-radius:var(--r);background:#0c0e0d;box-shadow:0 0 0 4px var(--body)}
 .desk .phone{--up:36px}
 .desk .screen{border-radius:var(--rs);height:100%}
-.desk .side{position:relative;flex:none}
-.desk .first{order:-1}
-.trio .side{display:block}
-.side .view{overflow:hidden}
-.cover{position:absolute;inset:0;border-radius:40px}
-.desk .side{transition:transform .3s var(--ease)}
-.desk .side:hover{transform:translateY(-6px)}
-.side p{position:absolute;left:0;right:0;top:calc(100% + 8px);text-align:center;font-size:14px;color:var(--on-stage)}
 .desk #pick{position:fixed;top:14px;inset-inline-end:14px;display:flex;align-items:center;gap:8px;height:44px;padding:0 11px;border-radius:22px;background:var(--field);font-size:14px;font-weight:500;z-index:4}
 .desk #pick span{padding-inline-end:6px}
 /* buttons on the edge */

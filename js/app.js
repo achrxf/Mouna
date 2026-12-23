@@ -120,7 +120,6 @@ function render() {
   view.scrollTop = y;
   if (back) $(back)?.focus({ preventScroll: true });
   $('.tabs').innerHTML = TABS.map((k) => `<button data-a="tab" data-k="${k}" ${k === ui.tab ? 'aria-current="page"' : ''}>${icon(k)}<span>${t(k)}</span></button>`).join('');
-  sides();
 }
 function go(tab) { document.activeElement?.blur?.(); ui.tab = tab; ui.back = 0; ui.sure = false; render(); $('#view').scrollTop = 0; }
 
@@ -383,7 +382,7 @@ function devicePage() {
     html: () => `<header>${round('back', t('back'), 'close')}<h1>${t('device')}</h1></header><main>
 <h2 class="head">${t('phones')}</h2>${group(false)}
 <h2 class="head">${t('tablets')}</h2>${group(true)}
-<div class="card" style="margin-top:18px">${DEVICES[S.settings().device]?.tablet && !DEVICES[S.settings().device].lying ? flip('turned', t('turn')) : ''}${flip('beside', t('sideScreens'))}
+<div class="card" style="margin-top:18px">${DEVICES[S.settings().device]?.tablet && !DEVICES[S.settings().device].lying ? flip('turned', t('turn')) : ''}
 <div class="set"><span>${t('frame')}</span>${dots('frame', FRAMES)}</div><div class="set"><span>${t('backdrop')}</span>${dots('backdrop', BACKDROPS)}</div></div></main>`,
     on: {}, again: true,
   });
@@ -444,43 +443,22 @@ document.addEventListener('change', (e) => {
   if (el.matches('[data-restore]') && el.files[0]) el.files[0].text().then((text) => { S.restore(text); go('home'); toast(t('backupOpened')); }).catch(() => toast(t('backupBad')));
 });
 
-/* ---------- on a computer: the app inside a phone, its other pages on the phones beside it ---------- */
+/* ---------- on a computer: the app inside the chosen device ---------- */
 const handheld = navigator.userAgentData?.mobile || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
 const room = matchMedia('(min-width:600px) and (min-height:480px)'), wide = { get matches() { return !handheld && room.matches; } };
-let trio = false, beside = '';
-function sides() {
-  if (!trio) return;
-  const mine = S.items().length > 0;
-  const keep = { ...ui };
-  const others = TABS.filter((k) => k !== 'settings' && k !== (mine ? ui.tab : 'home'));
-  const draw = () => document.querySelectorAll('.side').forEach((el, i) => {
-    const k = others[i];
-    Object.assign(ui, { back: 0, next: true, ticked: new Set() });
-    el.innerHTML = `<div class="phone" ${beside} inert><div class="screen">${bar()}<div class="app"><div class="view">${views[k]()}</div><nav class="tabs">${TABS.map((x) => `<button ${x === k ? 'aria-current="page"' : ''}>${icon(x)}<span>${t(x)}</span></button>`).join('')}</nav></div></div></div><button class="cover" data-a="tab" data-k="${k}" aria-label="${t(k)}"></button>${mine ? '' : `<p>${t('example')}</p>`}`;
-  });
-  if (mine) draw(); else S.pretend(demoHouse(), draw);
-  Object.assign(ui, keep);
-}
 const bar = () => `<div class="bar" aria-hidden="true"><b>${clock()}</b><i></i></div>`;
-/** Size the chosen device to the window, and see if two phones fit beside it. */
+/** Size the chosen device to the window. */
 function fit() {
   const on = wide.matches, root = document.documentElement, now = S.settings(), main = $('.main-phone'), bars = $('#bar');
   root.classList.toggle('desk', on);
   $('#screen').style.setProperty('--text', now.text === 'l' ? 1.14 : 1);
   $('#screen').style.setProperty('--pics', { s: '76px', m: '102px', l: '150px' }[now.pics] || '102px');
-  if (!on) { trio = false; root.classList.remove('trio'); main.removeAttribute('style'); bars.innerHTML = ''; return; }
+  if (!on) { main.removeAttribute('style'); bars.innerHTML = ''; return; }
   const high = innerHeight - 56, m = measure(now.device, now.turned, high, innerWidth - 56);
   main.style.cssText = styleOf(m, now.frame);
   Object.assign(main.dataset, { cam: m.d.cam, extra: m.d.extra || '' });
   main.toggleAttribute('data-over', m.over);
-  const phone = m.d.w > 560 ? 'everyday' : now.device, tall = Math.min(high * 0.82, m.d.w > 560 ? 720 : 1e4);
-  const s = measure(phone, false, tall, Math.max(150, (innerWidth - m.width - 120) / 2)), free = innerWidth - m.width - 2 * s.width;
-  trio = !!now.beside && free >= 119 && s.width >= 215;
-  beside = `${marksOf(s)} style="${styleOf(s, now.frame)}"`;
-  root.classList.toggle('trio', trio);
-  $('#stage').style.gap = Math.min(84, free / 4) + 'px';
   root.style.setProperty('--stage', BACKDROPS[now.backdrop] || BACKDROPS.green);
-  root.style.setProperty('--on-stage', now.backdrop === 'black' ? '#fff' : '#171a19');
   bars.innerHTML = bar();
   const pick = $('#pick'), roomy = (innerWidth - m.width) / 2 > 190;
   pick.innerHTML = icon('device') + (roomy ? `<span>${deviceName(now.device)}</span>` : '');

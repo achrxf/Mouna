@@ -48,16 +48,10 @@ export const item = (id) => docs['item.' + id];
 export const left = (id) => Math.max(0, Math.round((stock[id] || 0) * 1000) / 1000);
 export const entriesOf = (id) => entries[id] || [];
 export const pricesOf = (id) => prices[id] || [];
-export const settings = () => ({ start: 1, money: 'DH', theme: 'auto', lang: 'auto', text: 'm', pics: 'm', prices: true, order: 'low', ahead: 10, device: 'everyday', frame: 'black', backdrop: 'green', turned: false, beside: true, ...(docs.settings || {}) });
+export const settings = () => ({ start: 1, money: 'DH', theme: 'auto', lang: 'auto', text: 'm', pics: 'm', prices: true, order: 'low', ahead: 10, device: 'everyday', frame: 'black', backdrop: 'green', turned: false, ...(docs.settings || {}) });
 
 /** The chosen language, before anything else has loaded. */
 export function savedLang() { try { return JSON.parse(localStorage.getItem(KEY)).docs.settings.lang; } catch { return 'auto'; } }
-/** Run something against a made-up shelf, then put the real one back. Nothing is saved. */
-export function pretend(sample, run) {
-  const real = docs;
-  docs = { ...sample, ...(real.settings ? { settings: real.settings } : {}) }; index();
-  try { run(); } finally { docs = real; index(); }
-}
 
 /* ---------- writing ---------- */
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);

@@ -7,7 +7,7 @@ A phone app for what the house uses each month: what is left, what to buy, what 
 - **Log**: what was used each month, and each price next to the last one.
 - **Settings**: day or night colours, language, text and picture size, device, prices on or off, order of the shelf, month start, money, backup, and a demo house to try without touching your own shelf.
 
-On a phone it fills the screen. On a computer it sits inside a device you choose from 11 phones and 6 tablets, with its other pages on the phones beside it.
+On a phone it fills the screen. On a computer it sits inside a device you choose from 11 phones and 6 tablets.
 
 Languages: English, 中文, हिन्दी, Español, العربية (right to left), Français, Português, Deutsch. It opens in the language of the phone; Settings can change it.
 
@@ -25,7 +25,7 @@ Open http://localhost:8000. Opening `index.html` by double click does not work, 
 
 Push this folder, then Settings > Pages > Deploy from a branch > `main` / root. Open the address on the phone and choose "Add to Home Screen". It then works without internet.
 
-After changing files, raise the version in `sw.js` (`mouna-3`, `mouna-4`...) so phones fetch the new ones.
+After changing files, raise the version in `sw.js` (`mouna-4`, `mouna-5`...) so phones fetch the new ones.
 
 ## Files
 

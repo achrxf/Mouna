@@ -413,7 +413,8 @@ document.addEventListener('change', (e) => {
 });
 
 /* ---------- on a computer: the app inside a phone, its other pages on the phones beside it ---------- */
-const wide = matchMedia('(min-width:600px) and (min-height:480px) and (hover:hover)'), three = matchMedia('(min-width:1060px)');
+const handheld = navigator.userAgentData?.mobile || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+const room = matchMedia('(min-width:600px) and (min-height:480px)'), wide = { get matches() { return !handheld && room.matches; } }, three = matchMedia('(min-width:1060px)');
 function sides() {
   if (!wide.matches || !three.matches) return;
   const mine = S.items().length > 0;
@@ -441,10 +442,10 @@ function example() {
   return docs;
 }
 function fit() {
-  const on = wide.matches, room = innerHeight - 56, zoom = Math.min(1.05, Math.max(0.74, room / 868));
+  const on = wide.matches, high = innerHeight - 56, zoom = Math.min(1.05, Math.max(0.6, high / 868));
   document.documentElement.classList.toggle('desk', on);
   $('#stage').style.setProperty('--zoom', on ? zoom : 1);
-  $('#stage').style.setProperty('--tall', Math.min(844, room / zoom - 24) + 'px');
+  $('#stage').style.setProperty('--tall', Math.min(844, high / zoom - 24) + 'px');
   $('#bar').innerHTML = on ? bar() : '';
 }
 let fitTimer;

@@ -780,6 +780,6 @@ S.start().then(() => {
 });
 if ('serviceWorker' in navigator && window.top === window && !window.claude) {
   // a new version takes over by itself, but never in the middle of something
-  if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => { if (!layer) location.reload(); }, { once: true });
+  if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => { if (!layer && !tour.on && !S.status.demo) location.reload(); }, { once: true });
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }

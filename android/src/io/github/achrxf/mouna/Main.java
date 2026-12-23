@@ -14,6 +14,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.MediaStore;
+import android.util.Base64;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
@@ -70,6 +71,11 @@ public class Main extends Activity {
 
     private static String wanted(Intent i) {
         Uri u = i == null ? null : i.getData();
+        // a profile someone shared, handed over by the browser: mouna://open?l=see-...
+        if (u != null && "mouna".equals(u.getScheme()) && u.isHierarchical()) {
+            String l = u.getQueryParameter("l");
+            return l != null && l.matches("(see|join)-[A-Za-z0-9_-]{86}") ? HOME + "#" + l : HOME;
+        }
         if (!ours(u)) return HOME;
         String q = u.getEncodedQuery(), f = u.getEncodedFragment();
         return HOME + (q == null ? "" : "?" + q) + (f == null ? "" : "#" + f);
@@ -78,7 +84,8 @@ public class Main extends Activity {
     @Override
     protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
-        if (ours(i.getData())) web.loadUrl(wanted(i));
+        Uri u = i.getData();
+        if (ours(u) || (u != null && "mouna".equals(u.getScheme()))) web.loadUrl(wanted(i));
     }
 
     @Override
@@ -275,6 +282,26 @@ public class Main extends Activity {
                 public void run() {
                     start(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain")
                         .putExtra(Intent.EXTRA_SUBJECT, name).putExtra(Intent.EXTRA_TEXT, name + "\n" + url), null));
+                }
+            });
+        }
+
+        /** Give a file (the list as a picture or a PDF) to another app. */
+        @JavascriptInterface
+        public void shareFile(final String name, final String type, final String data) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    boolean ok = false;
+                    try {
+                        Uri u = Files.keep(Main.this, name, Base64.decode(data, Base64.DEFAULT));
+                        Intent i = new Intent(Intent.ACTION_SEND).setType(type).putExtra(Intent.EXTRA_STREAM, u);
+                        i.setClipData(ClipData.newRawUri("", u));
+                        ok = start(Intent.createChooser(i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), null));
+                    } catch (IOException | RuntimeException e) {
+                        // told below
+                    }
+                    if (!ok) web.evaluateJavascript("mounaSaved(false)", null);
                 }
             });
         }

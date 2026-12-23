@@ -4,9 +4,12 @@
 // They always live in this browser. When the app runs as a claude.ai artifact they are also kept in the
 // owner's private store there, so a phone and a computer show the same shelf.
 //
-// Other documents: 'about' (whose Mouna it is), 'list' (things added to the shopping list by hand), 'share' (the keys of
+// Other documents: 'about' (the profile: its name, picture, country, month and money), 'list' (things added to the shopping list by hand), 'share' (the keys of
 // this Mouna when it is shared) and 'pic.<item>' (a photo that came from someone else).
-// Other people's Mounas are kept apart, under their own key, and opened one at a time.
+// Other profiles are kept apart, under their own key, and opened one at a time: more homes of the same person (mine),
+// and the ones of other people that came with a link.
+import { factor, soldBy } from './units.js';
+import { guessCountry, moneyOf, measureOf, placeOf } from './places.js';
 import { Line, canon, newKeys, linkOf, readLink } from './share.js';
 
 const KEY = 'mouna.v1', OTHERS = 'mouna.others.v1';
@@ -17,7 +20,8 @@ let remote = null; // the private collection, once it has answered
 let localOk = true;
 
 let real = null; // the true shelf, set aside while the demo or someone else's Mouna is open
-let others = {}; // { id: { keys, name, docs, at, news, gone } }
+let others = {}; // { id: { keys, name, docs, at, news, gone, mine, shared } }
+let play = null; // the other profiles of the made-up house: { home, others }
 export const status = { ready: false, demo: false, house: '', look: false, canShare: !window.claude, cloud: false, saved: true, problem: '' };
 
 function readLocal() {
@@ -41,13 +45,23 @@ function changed() { index(); listeners.forEach((fn) => fn()); }
 export const onChange = (fn) => listeners.add(fn);
 
 /* ---------- reading ---------- */
+/** An entry as if it had been logged in the unit the item has now. */
+function inPresentUnit(e) {
+  const it = docs['item.' + e.i], from = e.n || it?.was;
+  if (!it?.was || from === it.unit) return e;
+  const f = factor(from, it.unit);
+  if (!f) return e;
+  const loose = !it.word && factor(soldBy(from), soldBy(it.unit));
+  return { ...e, ...(e.q === undefined ? {} : { q: e.q * f }), ...(e.p && loose ? { p: Math.round((e.p / loose) * 100) / 100 } : {}) };
+}
 let stock = {}, prices = {}, entries = {};
 function index() {
   stock = {}; prices = {}; entries = {};
   const all = [];
   for (const id in docs) if (id.startsWith('log.')) for (const e of Object.values(docs[id].e || {})) if (!e.x) all.push(e);
   all.sort((a, b) => a.at - b.at);
-  for (const e of all) {
+  for (const raw of all) {
+    const e = inPresentUnit(raw);
     (entries[e.i] ||= []).push(e);
     if (e.t === 'use') stock[e.i] = (stock[e.i] || 0) - e.q;
     else if (e.t === 'buy' || e.t === 'count') stock[e.i] = (stock[e.i] || 0) + e.q;
@@ -55,13 +69,21 @@ function index() {
   }
 }
 export const items = () => Object.keys(docs).filter((k) => k.startsWith('item.') && !docs[k].gone).map((k) => docs[k]);
+/** Also what was taken off the shelf: the past months keep it. */
+export const everything = () => Object.keys(docs).filter((k) => k.startsWith('item.')).map((k) => docs[k]);
 export const item = (id) => docs['item.' + id];
-export const left = (id) => Math.max(0, Math.round((stock[id] || 0) * 1000) / 1000);
+export const left = (id) => ((stock[id] || 0) < 0.005 ? 0 : Math.round(stock[id] * 1000) / 1000); // less than what a number shows is nothing
 export const entriesOf = (id) => entries[id] || [];
 export const pricesOf = (id) => prices[id] || [];
 export const photoOf = (it) => (it.photo === '@' ? docs['pic.' + it.id]?.p || '' : it.photo);
 export const extras = () => Object.values(docs.list?.e || {}).filter((x) => !x.x).sort((a, b) => a.at - b.at);
-export const settings = () => ({ start: 1, money: 'DH', theme: 'auto', lang: 'auto', text: 'm', pics: 'm', prices: true, order: 'low', ahead: 10, budget: 0, device: 'everyday', frame: 'black', backdrop: 'green', turned: false, ...(docs.settings || {}), ...(status.house ? { start: docs.about?.start || 1, money: docs.about?.money || 'DH' } : {}) });
+const here = guessCountry();
+const HOUSE = ['start', 'money', 'budget']; // these belong to a profile, the rest to this phone
+const PHONE = ['theme', 'lang', 'text', 'pics', 'device', 'frame', 'backdrop', 'turned']; // the look of this phone stays even when it was changed in the demo
+const FIRST = { start: 1, money: moneyOf(here), budget: 0, country: here, measure: measureOf(here), every: 'day', places: placeOf(here) ? [placeOf(here)] : [], theme: 'auto', lang: 'auto', text: 'm', pics: 'm', prices: true, order: 'low', people: 4, span: 'month', who: '', device: 'everyday', frame: 'black', backdrop: 'green', turned: false };
+export const settings = () => ({ ...FIRST, ...(docs.settings || {}), ...(status.house ? { start: docs.about?.start || 1, money: docs.about?.money || FIRST.money, budget: docs.about?.budget || 0 } : {}) });
+/** The open profile. */
+export const me = () => ({ face: 'avocado', ...(docs.about || {}), name: docs.about?.name || docs.share?.name || others[status.house]?.name || '' });
 
 /** The chosen language, before anything else has loaded. */
 export function savedLang() { try { return JSON.parse(localStorage.getItem(KEY)).docs.settings.lang; } catch { return 'auto'; } }
@@ -74,7 +96,7 @@ function put(id, body) {
   dirty.add(id);
 }
 function commit() {
-  if (status.house) { keepOther(); writeOthers(); }
+  if (status.house && !status.demo) { keepOther(); writeOthers(); }
   writeLocal(); changed(); push();
   if (!status.demo) lines.get(status.house)?.sync();
 }
@@ -84,40 +106,55 @@ export function saveItem(it) { saveItems([it]); }
 export function saveItems(list) { list.forEach((it) => put('item.' + it.id, { ...it, ...stamp() })); commit(); }
 /** Things on the shopping list that the arithmetic did not put there. */
 export function saveExtra(x) { const e = { id: uid(), at: Date.now(), n: 1, ...x, ...stamp() }; put('list', { e: { ...(docs.list?.e || {}), [e.id]: e } }); commit(); return e; }
+/** The part of the settings that other people need travels with the profile. */
 function about() {
-  const s = { start: 1, money: 'DH', ...(docs.settings || {}) }, now = docs.about || {};
-  if (docs.share && (now.start !== s.start || now.money !== s.money || now.name !== docs.share.name)) put('about', { name: docs.share.name, start: s.start, money: s.money, ...stamp() });
+  if (real) return;
+  const want = settings(), now = docs.about || {}, name = now.name || docs.share?.name || '';
+  if (!name && !docs.share) return;
+  if (name !== now.name || HOUSE.some((k) => (now[k] || 0) !== (want[k] || 0))) put('about', { ...now, name, start: want.start, money: want.money, budget: want.budget, ...stamp() });
+}
+export function saveProfile(patch) {
+  if (status.house) { put('about', { ...(docs.about || {}), ...patch, ...stamp() }); if (!status.demo) others[status.house].name = docs.about.name; commit(); return; }
+  put('about', { ...(docs.about || {}), ...patch, ...stamp() });
+  commit();
 }
 export function saveSettings(patch) {
+  const all = { ...patch }, house = {};
+  if (status.house) for (const k of HOUSE) if (k in all) { house[k] = all[k]; delete all[k]; }
+  if (Object.keys(house).length && !status.look) { put('about', { ...(docs.about || {}), ...house, ...stamp() }); commit(); }
+  if (!Object.keys(all).length) return;
+  if (status.demo && !Object.keys(all).some((k) => PHONE.includes(k))) { play.home.settings = docs.settings = { ...docs.settings, ...all }; changed(); return; }
   const mine = real?.docs || docs;
-  mine.settings = { ...(mine.settings || {}), ...patch };
+  mine.settings = { ...(mine.settings || {}), ...all };
   (real?.dirty || dirty).add('settings');
   docs.settings = mine.settings;
   if (real) { writeLocal(); changed(); } else { about(); commit(); }
 }
 /** Play with a made-up house. The true shelf waits untouched, and nothing done here is saved. */
-export function startDemo(sample) {
+export function startDemo(sample, friends = {}) {
   if (status.demo) return;
   if (status.house) openMouna('');
   real = { docs, dirty };
-  docs = { ...sample, ...(docs.settings ? { settings: docs.settings } : {}) };
+  docs = { ...sample, settings: { ...(docs.settings || {}), span: 'month' } };
   dirty = new Set();
+  play = { home: docs, others: friends };
   status.demo = true;
   changed();
 }
 export function stopDemo() {
   if (!status.demo) return;
   ({ docs, dirty } = real);
-  real = null; status.demo = false;
+  real = null; play = null; status.demo = false; status.house = ''; status.look = false;
   commit();
 }
 
 const monthOf = (at) => { const d = new Date(at); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
 /** Add entries. Returns their ids so the caller can undo them. */
 export function log(list) {
-  const made = [];
+  const made = [], group = list.length > 1 && !list[0].b ? uid() : '';
   for (const raw of list) {
-    const e = { id: uid(), at: Date.now(), ...raw };
+    const { n: _, ...rest } = raw, it = docs['item.' + raw.i];
+    const e = { id: uid(), at: Date.now(), ...(group ? { b: group } : {}), ...(settings().who && (docs.share || status.house) ? { w: settings().who } : {}), ...rest, ...(it?.was ? { n: it.unit } : {}) };
     const key = 'log.' + monthOf(e.at);
     put(key, { m: monthOf(e.at), e: { ...(docs[key]?.e || {}), [e.id]: e } });
     made.push([key, e.id]);
@@ -136,22 +173,32 @@ export function unlog(made) {
 }
 export const removeEntry = (e) => unlog([['log.' + monthOf(e.at), e.id]]);
 
-export const backup = () => JSON.stringify({ app: 'mouna', version: 1, saved: new Date().toISOString(), docs: Object.fromEntries(Object.entries(docs).filter(([k]) => k !== 'share')) }, null, 1);
+const kept = (d) => Object.fromEntries(Object.entries(d).filter(([k]) => k !== 'share' && k !== 'settings'));
+/** Everything of mine: this phone's settings and all my homes. The keys of a share stay out of it. */
+export function backup() {
+  const d = mineDocs();
+  return JSON.stringify({ app: 'mouna', version: 2, saved: new Date().toISOString(), docs: { ...kept(d), ...(d.settings ? { settings: d.settings } : {}) }, homes: Object.entries(others).filter(([, o]) => o.mine).map(([id, o]) => ({ id, docs: kept(docsOf(id)) })) }, null, 1);
+}
+const fine = (d) => d && typeof d === 'object' && Object.entries(d).every(([k, v]) => /^(settings|about|list|pic\.[\w-]+|item\.[\w-]+|log\.\d{4}-\d\d)$/.test(k) && v && typeof v === 'object' && (!k.startsWith('item.') || goodItem(k.slice(5), v)) && (!k.startsWith('log.') || Object.entries(v.e || {}).every(([id, e]) => goodEntry(id, e))));
 export function restore(text) {
   const data = JSON.parse(text);
-  if (data.app !== 'mouna' || typeof data.docs !== 'object') throw new Error('not a backup');
-  const bad = Object.keys(data.docs).some((k) => !/^(settings|about|list|pic\.[\w-]+|item\.[\w-]+|log\.\d{4}-\d\d)$/.test(k));
-  if (bad) throw new Error('not a backup');
-  for (const id in docs) if (!(id in data.docs) && id !== 'share') clear(id);
+  if (data.app !== 'mouna' || !fine(data.docs) || (data.homes || []).some((h) => !fine(h?.docs))) throw new Error('not a backup');
+  if (status.demo) stopDemo();
+  openMouna('');
+  for (const id in docs) if (!(id in data.docs) && id !== 'share' && id !== 'settings') clear(id);
   for (const id in data.docs) put(id, data.docs[id]);
-  commit();
+  for (const h of data.homes || []) {
+    if (others[h.id]?.mine) { others[h.id].docs = h.docs; others[h.id].name = h.docs.about?.name || ''; } else { const keys = newKeys(); others[keys.pk] = { keys, name: h.docs.about?.name || '', docs: h.docs, at: Date.now(), news: 0, mine: 1 }; }
+  }
+  writeOthers(); about(); commit();
 }
 function clear(id) {
   if (id.startsWith('item.')) put(id, { ...docs[id], gone: 1, ...stamp() });
   else if (id === 'list') put(id, { e: {} });
+  else if (id === 'about') put(id, stamp());
   else if (id.startsWith('log.')) put(id, { m: docs[id].m, e: {} , wiped: Date.now() });
 }
-export function eraseAll() { stopShare(); for (const id in docs) clear(id); commit(); }
+export function eraseAll() { openMouna(''); stopShare(); Object.keys(others).forEach(dropMouna); for (const id in docs) clear(id); commit(); }
 
 /* ---------- sharing ---------- */
 // The parts that travel. Settings such as colours stay on each phone.
@@ -168,9 +215,9 @@ function partsOf(d) {
   Object.keys(d).filter((k) => k.startsWith('log.')).sort().slice(-MONTHS_SENT).forEach((k) => { out[k] = { m: d[k].m, e: d[k].e || {} }; });
   return out;
 }
-const id0 = /^[\w-]+$/, okNum = (n) => n === undefined || Number.isFinite(n);
-const goodEntry = (id, x) => id0.test(id) && x?.id === id && id0.test(x.i) && ['use', 'buy', 'count', 'price'].includes(x.t) && Number.isFinite(x.at) && okNum(x.q) && okNum(x.p);
-const goodItem = (id, x) => id0.test(id) && x?.id === id && typeof x.name === 'string' && x.need > 0 && x.pack > 0 && x.step > 0 && [x.need, x.pack, x.step].every(Number.isFinite) && okNum(x.keeps) && okNum(x.auto);
+const id0 = /^[\w-]+$/, okNum = (n) => n === undefined || Number.isFinite(n), okText = (x) => x === undefined || typeof x === 'string';
+const goodEntry = (id, x) => id0.test(id) && x?.id === id && id0.test(x.i) && ['use', 'buy', 'count', 'price'].includes(x.t) && Number.isFinite(x.at) && okNum(x.q) && okNum(x.p) && okText(x.w) && okText(x.b) && okText(x.n);
+const goodItem = (id, x) => id0.test(id) && x?.id === id && typeof x.name === 'string' && x.need > 0 && x.pack > 0 && x.step > 0 && [x.need, x.pack, x.step].every(Number.isFinite) && okText(x.unit) && okText(x.word) && okText(x.was) && okText(x.pic) && okText(x.photo) && okNum(x.keeps) && okNum(x.auto);
 const goodExtra = (id, x) => id0.test(id) && x?.id === id && Number.isFinite(x.n) && (!x.i || id0.test(x.i));
 const newer = (a, b) => (!a ? b : !b ? a : (a.u || 0) !== (b.u || 0) ? ((a.u || 0) > (b.u || 0) ? a : b) : canon(a) >= canon(b) ? a : b);
 /** Join one part that came in with what is here. The order they arrive in does not matter. Returns the changed documents. */
@@ -210,6 +257,9 @@ function dialMine() {
       if (body?.gone) return;
       const hit = join(mineDocs(), part, body);
       if (!hit.length) return;
+      const d = mineDocs();
+      // someone who keeps it with me changed the month, the money or the budget
+      if (hit.includes('about')) { d.settings = { ...(d.settings || {}), ...Object.fromEntries(HOUSE.filter((k) => d.about[k] !== undefined).map((k) => [k, d.about[k]])) }; hit.push('settings'); }
       hit.forEach((k) => (real ? real.dirty : dirty).add(k));
       writeLocal();
       if (!real) { changed(); push(); }
@@ -219,7 +269,7 @@ function dialMine() {
 }
 function dialOther(id) {
   const o = others[id];
-  if (!status.canShare || lines.has(id) || o.gone) return;
+  if (!status.canShare || lines.has(id) || o.gone || (o.mine && !o.shared)) return;
   lines.set(id, new Line(o.keys, {
     parts: () => partsOf(docsOf(id)),
     receive(part, body) {
@@ -232,33 +282,78 @@ function dialOther(id) {
     state: tellAll,
   }));
 }
-const docsOf = (id) => (status.house === id ? docs : others[id].docs);
+const docsOf = (id) => (status.house === id && !status.demo ? docs : others[id].docs);
 let telling;
 function tellAll() { clearTimeout(telling); telling = setTimeout(() => listeners.forEach((fn) => fn('share')), 60); }
 const view = (id) => ({ ...others[id].docs, settings: real.docs.settings });
 function keepOther() { const { settings: _, ...rest } = docs; others[status.house].docs = rest; }
 
-export const mounas = () => Object.entries(others).map(([id, o]) => ({ id, name: o.name || 'Mouna', write: !!o.keys.sk, at: o.at, news: o.news, gone: o.gone, open: status.house === id }));
-export const myShare = () => mineDocs().share;
-export const shareLink = (write) => linkOf(mineDocs().share, write);
-export function startShare(name) {
-  if (real || !status.canShare) return;
-  put('share', { ...(docs.share || newKeys()), name });
+const row = (id, o) => ({ id, name: o.name || 'Mouna', face: (status.house === id ? docs : o.docs).about?.face || 'avocado', write: !!o.keys?.sk || !!o.write, mine: !!o.mine, shared: !!o.shared, at: o.at, news: o.news, gone: o.gone, open: status.house === id });
+/** The other profiles: more homes of mine, and the ones I follow. */
+export const mounas = () => (play ? Object.entries(play.others) : Object.entries(others)).map(([id, o]) => row(id, o));
+/** The first profile, whichever one is open. */
+export function first() {
+  const d = play ? play.home : mineDocs(), a = (status.house ? d : docs).about || {};
+  return { id: '', name: a.name || '', face: a.face || 'avocado', write: true, mine: true, shared: !!d.share, open: !status.house };
+}
+/** Look into another profile for a moment without opening it. */
+export function peek(id, look) {
+  if (id === status.house) return look();
+  const was = [docs, status.house], d = id ? (play ? play.others[id].docs : others[id].docs) : play ? play.home : real?.docs;
+  if (!d) return undefined;
+  docs = d; status.house = id; index();
+  try { return look(); } finally { [docs, status.house] = was; index(); }
+}
+const openOne = () => others[status.house];
+/** How the open profile is shared: nothing when it is not, or when it is somebody else's. */
+export const myShare = () => (status.demo ? null : status.house ? (openOne().mine && openOne().shared ? { name: me().name } : null) : docs.share);
+/** Whose link can be passed on from here, and with which rights. */
+export const canInvite = () => (status.demo ? null : myShare() ? 'write' : status.house && !openOne().mine ? (openOne().keys.sk ? 'write' : 'look') : null);
+export const shareLink = (write) => { const k = status.house ? openOne().keys : docs.share; return linkOf(k, write && k.sk); };
+export function startShare() {
+  if (status.demo || !status.canShare) return;
+  if (status.house) { if (openOne().mine) { openOne().shared = 1; writeOthers(); dialOther(status.house); } changed(); return; }
+  put('share', { ...(docs.share || newKeys()), name: me().name });
   about(); commit(); dialMine();
 }
 export function stopShare() {
-  if (!docs.share || real) return;
+  if (status.demo) return;
+  if (status.house) {
+    const id = status.house, o = others[id];
+    if (!o.mine || !o.shared) return;
+    lines.get(id)?.wipe(); lines.delete(id);
+    // the old link is spent: this home goes on under a new key
+    openMouna('');
+    const keys = newKeys();
+    others[keys.pk] = { ...others[id], keys, shared: 0 };
+    delete others[id]; writeOthers();
+    openMouna(keys.pk);
+    return;
+  }
+  if (!docs.share) return;
   const line = lines.get('');
   lines.delete('');
   line?.wipe();
-  delete docs.share; delete docs.about;
-  dirty.delete('share'); dirty.delete('about');
+  delete docs.share; dirty.delete('share');
   if (remote) { remote.doc('share').delete?.()?.catch?.(() => {}); }
   commit();
 }
-/** Open mine ('') or someone else's Mouna. */
+/** One more home of mine. */
+export function addHome(about0) {
+  const keys = newKeys();
+  others[keys.pk] = { keys, name: about0.name, docs: { about: { ...about0, ...stamp() } }, at: Date.now(), news: 0, mine: 1, shared: 0 };
+  writeOthers();
+  return keys.pk;
+}
+/** Open my first profile ('') or another one. */
 export function openMouna(id) {
-  if (status.demo) stopDemo();
+  if (status.demo) {
+    if (id && !play.others[id]) return;
+    if (!status.house) play.home = docs; else play.others[status.house].docs = docs;
+    docs = id ? { ...play.others[id].docs, settings: play.home.settings } : play.home;
+    status.house = id; status.look = !!id && !play.others[id].write;
+    changed(); return;
+  }
   if (id === status.house || (id && !others[id])) return;
   if (status.house) keepOther(); else real = { docs, dirty };
   status.house = id;
@@ -271,7 +366,9 @@ export function openMouna(id) {
 export function addMouna(link) {
   const keys = readLink(link);
   if (!keys) return null;
+  if (keys.pk === mineDocs().share?.pk) return '';
   const old = others[keys.pk];
+  if (old?.mine) return keys.pk;
   if (!old || old.gone || (keys.sk && !old.keys.sk)) {
     lines.get(keys.pk)?.close(); lines.delete(keys.pk);
     others[keys.pk] = { name: '', docs: {}, at: 0, news: 0, ...(old || {}), keys, gone: 0 };
@@ -280,8 +377,10 @@ export function addMouna(link) {
   return keys.pk;
 }
 export function dropMouna(id) {
+  if (status.demo || !others[id]) return;
   if (status.house === id) openMouna('');
-  lines.get(id)?.close(); lines.delete(id);
+  const line = lines.get(id); lines.delete(id);
+  if (others[id].mine && others[id].shared) line?.wipe(); else line?.close();
   delete others[id]; writeOthers(); changed();
 }
 export const wake = () => lines.forEach((l) => l.wake());
@@ -364,6 +463,8 @@ export async function savePhoto(blob, dataUrl) {
 
 export async function start() {
   readLocal();
+  // from before profiles had a country: the money it always showed stays the same
+  if (Object.keys(docs).some((k) => k.startsWith('item.')) && !docs.settings?.money) { docs.settings = { ...(docs.settings || {}), money: 'DH' }; dirty.add('settings'); }
   index();
   const known = items().length > 0;
   if (known) { status.ready = true; changed(); }

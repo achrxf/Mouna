@@ -1,22 +1,24 @@
 // The tutorial. It walks through the real screens in a made-up house and points at one thing at a time.
 // A step: [text in lang/, screen to show, what to point at, when it applies, is it new].
 const CHAPTERS = [
-  ['ch1', 'home', [['home1', 'home', '#view .shelf>button'], ['home2', 'home', '#view .shelf small.low'], ['home3', 'home', '.home-search']]],
-  ['ch2', 'check', [['quick1', 'home', '.float .main', '', 1], ['quick2', 'quick', '.page .tap', '', 1], ['quick3', 'quick', '.again', '', 1], ['use1', 'use', '.count'], ['use2', 'use', '.day', '', 1], ['use3', 'use', '.pair [data-a=flip]'], ['use4', 'home', '#view .shelf>button', '', 1]]],
-  ['ch3', 'buy', [['buy1', 'buy', '#view .rows'], ['buy2', 'buy', '#view .row .tick', '', 1], ['buy3', 'buy', '#view [data-a=extra]', '', 1], ['buy4', 'buy', '#view [data-a=copy]'], ['buy5', 'buy', '#view .bill h2'], ['bought1', 'bought', '.page .price']]],
-  ['ch4', 'list', [['price1', 'prices', '.page .rows .row'], ['price2', 'buy', '.dock .bill']]],
-  ['ch5', 'log', [['log1', 'log', '.totals'], ['log2', 'log', '.bars', '', 1], ['log3', 'log', '#view .end .low'], ['log4', 'history', '.sheet .months']]],
-  ['ch6', 'plus', [['add1', 'add', '.page .shelf'], ['add2', 'own', '#own'], ['edit1', 'edit', '.sheet .fields:nth-of-type(3)'], ['edit2', 'edit', '.sheet .auto', '', 1], ['edit3', 'edit', '.sheet [data-f=keeps]', '', 1]]],
-  ['ch7', 'share', [['share1', 'share', '.way', '', 1], ['share2', 'share', '.way:nth-child(2)', '', 1], ['share3', 'share', '.page [data-f=link]', '', 1]]],
-  ['ch8', 'settings', [['set1', 'look', '.page .card'], ['set2', 'device', '.page .devices', 'wide'], ['set3', 'shopping', '.page [data-set=budget]', '', 1], ['set4', 'data', '.page [data-a=backup]'], ['set5', 'end', '', 'web']]],
+  ['ch1', 'home', [['home1', 'home', '#view .shelf>button'], ['home2', 'home', '#view .shelf small.low'], ['home3', 'home', '.home-search'], ['hold1', 'hold', '.sheet', '', 1]]],
+  ['ch2', 'check', [['quick1', 'home', '.float .main'], ['quick2', 'quick', '.page .tap'], ['span1', 'quick', '.page .seg', '', 1], ['left1', 'left', '.page .rows .row', '', 1], ['use1', 'use', '.count'], ['use2', 'use', '.day'], ['use3', 'use', '.pair [data-a=flip]']]],
+  ['ch3', 'undo', [['undo1', 'diary', '.did .pill', '', 1], ['undo2', 'diary', '.did', '', 1], ['del1', 'use', '.acts [data-a=remove]', '', 1]]],
+  ['ch4', 'buy', [['buy1', 'buy', '#view .rows .row'], ['buy2', 'buy', '#view .got', '', 1], ['buy5', 'far', '#view .seg', '', 1], ['buy3', 'buy', '#view [data-a=extra]'], ['buy4', 'card', '#card', '', 1], ['bought1', 'bought', '.page .price'], ['price2', 'buy', '.dock .bill'], ['price1', 'prices', '.page .rows .row']]],
+  ['ch5', 'log', [['log1', 'log', '.totals'], ['log2', 'log', '.bars'], ['log3', 'log', '#view .end .low,#view .end .good'], ['log4', 'history', '.sheet .months']]],
+  ['ch6', 'plus', [['add1', 'add', '.page .shelf'], ['place1', 'places', '.page .cells', '', 1], ['add2', 'own', '#own'], ['edit1', 'edit', '.sheet .fields:nth-of-type(3)', '', 1], ['edit2', 'edit', '.sheet .auto'], ['edit3', 'edit', '.sheet [data-f=keeps]']]],
+  ['ch7', 'share', [['prof1', 'home', '.me', '', 1], ['prof2', 'people', '.page .cells', '', 1], ['prof3', 'people', '.page .head+.cells', '', 1], ['share1', 'share', '.page .way', '', 1], ['share3', 'share', '.page [data-a=follow]', '', 1]]],
+  ['ch8', 'settings', [['unit1', 'units', '.page .card', '', 1], ['set3', 'shopping', '.page [data-set=budget]'], ['set1', 'look', '.page .card'], ['set4', 'data', '.page .card'], ['set5', 'end', '', 'web']]],
 ];
-const DONE = 'mouna.learnt';
+const DONE = 'mouna.learnt2';
 const $ = (q, root = document) => root.querySelector(q);
+let clockwork = 0, alone = false;
 let app, steps = [], at = 0, scene = '', whole = false;
 let learnt = [];
 try { learnt = JSON.parse(localStorage.getItem(DONE)) || []; } catch { /* it will ask again */ }
 
 function list(from) {
+  if (from === 'short') { const by = Object.fromEntries(CHAPTERS.flatMap(([, , all]) => all.map(([text, where, to]) => [text, { k: '', text, where, to }]))); return [...['home1', 'quick1', 'quick2', 'left1', 'buy1', 'buy2', 'undo1', 'prof1', 'share1'].map((x) => by[x]), { k: '', text: 'tourMore', where: 'end', to: '' }]; }
   const some = from ? CHAPTERS.filter(([k]) => k === from) : CHAPTERS;
   const out = some.flatMap(([k, , all]) => all.filter(([, , , when]) => !when || app[when]()).map(([text, where, to]) => ({ k, text, where, to })));
   return from ? out : [...out, { k: '', text: 'tourEnd', where: 'end', to: '' }];
@@ -29,11 +31,19 @@ function step(to) {
   if (s.where !== scene) { scene = s.where; app.scenes[scene](); }
   tour.show();
   $('#coach .go')?.focus({ preventScroll: true });
+  play();
+}
+/** Going on by itself: long enough to read every step. */
+function play() {
+  clearTimeout(clockwork);
+  if (!tour.on) return;
+  $('#coach').classList.toggle('alone', alone);
+  if (alone && at < steps.length - 1) clockwork = setTimeout(() => step(at + 1), 2200 + [...app.t(steps[at].text)].length * 55);
 }
 function learn(k, next) { if (k && k !== next && !learnt.includes(k)) { learnt.push(k); try { localStorage.setItem(DONE, JSON.stringify(learnt)); } catch { /* fine */ } } }
 function finish(done) {
   if (done) learn(steps[at].k, '');
-  tour.on = false; scene = ''; steps = [];
+  tour.on = false; scene = ''; steps = []; alone = false; clearTimeout(clockwork);
   document.documentElement.classList.remove('touring');
   $('#coach').hidden = true; $('#coach').innerHTML = '';
   $('#app').inert = $('#over').inert = false;
@@ -46,6 +56,7 @@ export const tour = {
     app = a;
     $('#coach').addEventListener('click', (e) => {
       if (e.target.closest('.stop')) finish(false);
+      else if (alone && !e.target.closest('.prev,.go')) { alone = false; play(); } // a tap stops it here
       else if (e.target.closest('.prev')) step(at - 1);
       else if (e.target.closest('.go') || e.target.closest('.hole')) step(at + 1);
     });
@@ -57,8 +68,8 @@ export const tour = {
   },
   chapters: () => CHAPTERS.map(([k, icon, all]) => ({ k, icon, done: learnt.includes(k), fresh: !learnt.includes(k) && all.some((s) => s[4]) })),
   /** One chapter, or everything from the start. */
-  start(chapter) {
-    whole = !chapter; tour.on = true; scene = ''; at = 0;
+  start(chapter, byItself = false) {
+    whole = !chapter || chapter === 'short'; alone = byItself; tour.on = true; scene = ''; at = 0;
     document.documentElement.classList.add('touring');
     app.begin();
     steps = list(chapter);

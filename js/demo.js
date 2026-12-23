@@ -1,41 +1,61 @@
-// A made-up house: three months and a bit of buying and using, always ending today.
+// A made-up house: a whole year of buying and using, always ending today. And two friends to follow.
 import { BY_ID } from './catalog.js';
-import { month } from './plan.js';
+import { inMeasure } from './units.js';
 
 const DAY = 864e5;
-// product, price of one pack (or of one unit when sold loose), change of price each month, how much of the plan is really used
-const HOUSE = [
-  ['tomato', 5, [0, 1, 1], 1.1], ['potato', 4, [0, 0, 1], 0.9], ['onion', 6, [1, 0, -1], 0.8], ['mint', 2, [0, 0, 0], 1], ['orange', 5, [0, -1, 0], 0.9], ['banana', 13, [0, 1, 0], 1],
-  ['milk', 7, [0, 0.5, 0], 1], ['eggs', 39, [0, 3, -2], 1], ['chicken', 62, [2, 0, 4], 0.9], ['bread', 1.5, [0, 0, 0], 1],
-  ['flour', 58, [0, 0, 2], 0.8], ['couscous', 14, [0, -1, 0], 0.7], ['sugar', 12, [0, 0, 0], 1], ['olive', 80, [0, 5, 5], 1], ['tea', 24, [0, 0, 1], 0.9], ['coffee', 32, [0, 2, 0], 1.1],
-  ['gas', 40, [0, 0, 0], 1], ['dish', 16, [0, 0, 1], 0.9], ['deterg', 75, [0, -5, 0], 0.8], ['rolls', 34, [0, 0, 2], 0.9], ['toothpaste', 18, [0, 0, 0], 1],
-];
-export function demoHouse(now = Date.now()) {
-  const docs = {}, first = month(3).from;
+// product, usual price of one pack (or of one kilo, litre or piece when sold loose), how much of the plan is really used, how it is logged: d(ay), w(eek), m(onth), a(uto)
+const HOUSE = `tomato 2.4 1.1 d|potato 1.2 .9 d|onion 1.5 .8 d|carrot 1.3 .9 d|cucumber 1.9 .8 d|pepper 3.2 .9 d|lettuce 1.3 1 d|broccoli 1.8 .8 d|garlic .6 1 w|avocado 5.5 .7 d
+apple 2.3 1 d|orange 2.1 .9 d|banana 1.8 1.1 d|lemon 2.6 .8 w|strawberry 6.5 .5 d
+milk 1.2 1 d|eggs 2.9 1.1 d|butter 2.7 .9 w|cheese 3.6 1 d|yogurt 2.2 1 d|chicken 8.9 .9 d|fish 14 .7 d|slicedbread 2.1 1.2 d|juice 2.4 .8 d
+flour 1.1 .7 w|rice 2.3 .8 w|pasta 1.2 1 w|lentils 2.2 .6 w|sugarjar 1.3 .8 w|salt .7 .9 a|tableoil 3.4 .8 w|olive 9.5 .9 w|tea 3.1 1 d|coffee 4.9 1.1 d|honey 6.2 .5 w|cereal 3.3 1 d|chocolate 1.6 1.2 d|water .6 .9 d
+dish 2.4 .9 a|deterg 7.9 .8 m|sponge .8 1 m|trashbags 2.5 1 m|papertowel 1.4 1 w|rolls 4.2 .9 m|shampoo 3.9 .9 m|soap 1.1 .8 m|toothpaste 2.3 1 m`.split(/[|\n]/).map((l) => { const [pic, price, share, how] = l.split(' '); return [pic, +price, +share, how]; });
+const dice = (seed) => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+const r3 = (n) => Math.round(n * 1000) / 1000;
+
+function build(list, months, now, measure, about, seed) {
+  const docs = { about: { ...about, u: 1 } }, d0 = new Date(now), any = dice(seed);
   let n = 0;
-  const add = (i, t, q, at, p) => {
-    const d = new Date(at), m = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'), id = 'demo' + (n += 1);
-    (docs['log.' + m] ||= { m, e: {} }).e[id] = { id, i, t, q, at, ...(p ? { p } : {}) };
-  };
-  HOUSE.forEach(([pic, price, steps, share], k) => {
-    const c = BY_ID[pic], id = 'demo-' + pic;
-    docs['item.' + id] = { id, pic, name: c.name, unit: c.unit, need: c.need, pack: c.pack, step: c.step, word: c.word, made: first + k };
-    let left = 0, cost = price;
-    for (let back = 3; back >= 0; back -= 1) {
-      const p = month(back), last = Math.min(p.to, now), want = c.need * share;
-      if (back < 3) cost += steps[2 - back];
-      const packs = Math.max(0, Math.ceil((want - left) / c.pack));
-      if (packs) { add(id, 'buy', packs * c.pack, Math.min(p.from + (9 + (k % 5)) * 36e5, now - 1000), cost); left += packs * c.pack; }
-      const times = Math.max(1, Math.min(9, Math.round(want / c.step))), each = Math.max(c.step, Math.round(want / times / c.step) * c.step);
-      for (let u = 0; u < times; u += 1) {
-        const at = p.from + ((u + 0.4 + ((k * 7 + u * 3) % 5) / 10) / times) * (p.to - p.from);
-        const q = Math.round(Math.min(each, left) * 1000) / 1000;
-        if (at < last && q > 0) { add(id, 'use', q, at); left = Math.round((left - q) * 1000) / 1000; }
+  const add = (e) => { const d = new Date(e.at), m = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'), id = e.id || 'demo' + (n += 1); (docs['log.' + m] ||= { m, e: {} }).e[id] = { ...e, id }; };
+  const start = new Date(d0.getFullYear(), d0.getMonth() - months, 1);
+  list.forEach(([pic, price0, share, how], k) => {
+    const c = inMeasure(BY_ID[pic], measure), id = 'demo-' + pic, rate = (c.need * share) / 30;
+    // the price in this measure: a pound costs less than a kilo
+    let price = price0 * (measure === 'us' && !c.word ? (c.unit === 'lb' ? 0.45 : 1) : 1), have = 0;
+    docs['item.' + id] = { id, pic, name: c.name, unit: c.unit, need: c.need, pack: c.pack, step: c.step, word: c.word, made: +start + k, ...(how === 'a' ? { auto: +start } : {}), ...({ strawberry: { keeps: 4 }, fish: { keeps: 2 }, lettuce: { keeps: 6 } }[pic] || {}) };
+    const every = { d: Math.max(1, Math.round(c.step / rate)), w: 7, m: 30, a: 1 }[how];
+    for (let day = new Date(start), i = 0; +day <= now; day = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1), i += 1) {
+      const shop = +day + (17.5 + (k % 3) * 0.02) * 36e5, eve = +day + (20 + any() * 1.5) * 36e5, ahead = (now - +day) / DAY;
+      if (day.getDate() === 1 && i) price = Math.round(price * (1 + (any() < 0.3 ? (any() < 0.75 ? 0.05 : -0.04) : 0)) * 100) / 100;
+      // the big shop on the 2nd, a small one every Saturday; nothing is bought in the last days, so the list has something on it
+      const big = day.getDate() === 2, small = day.getDay() === 6 && have < rate * 7;
+      if (shop < now && (i === 0 || big || small) && !(ahead < 6 && k % 3 === 0)) {
+        const want = rate * (big || i === 0 ? (c.shelf === 'Vegetables' || c.shelf === 'Fruit' || c.shelf === 'Fresh' ? 9 : 34) : 8) - have, packs = Math.ceil(want / c.pack - 0.05);
+        if (packs > 0) { add({ i: id, t: 'buy', q: r3(packs * c.pack), at: shop, p: price, b: 'shop' + +day }); have = r3(have + packs * c.pack); }
       }
+      if (eve > now || !have) continue;
+      const due = how === 'a' ? true : i % every === (how === 'd' ? k % every : every - 1);
+      if (!due || (how === 'd' && any() < 0.12)) continue;
+      const q = r3(Math.min(have, how === 'a' ? c.need / 30 : Math.max(c.step, Math.round((rate * every) / c.step) * c.step)));
+      const stamp = `${day.getFullYear()}${String(day.getMonth() + 1).padStart(2, '0')}${String(day.getDate()).padStart(2, '0')}`;
+      add({ ...(how === 'a' ? { id: `a-${id}-${stamp}` } : { b: how + +day }), i: id, t: 'use', q, at: how === 'a' ? +day + 20 * 36e5 : eve, ...(every >= 7 && how !== 'd' ? { s: every } : {}) });
+      have = r3(have - q);
     }
   });
-  const own = { id: 'demo-harissa', name: 'Harissa', unit: 'g', need: 200, pack: 200, step: 25, word: '', made: first + 90, shape: 'can', colour: 'C4473A' };
+  return { docs, add };
+}
+export function demoHouse(name, now0, now = Date.now()) {
+  const { docs, add } = build(HOUSE, 11, now, now0.measure, { name, face: 'croissant', start: 1 }, 7);
+  const own = { id: 'demo-granola', name: 'Granola', unit: 'g', need: 400, pack: 400, step: 50, word: '', made: now - 40 * DAY, shape: 'jar', colour: 'C4473A' };
   docs['item.' + own.id] = own;
-  add(own.id, 'buy', 200, Math.max(month().from + 36e5, now - 9 * DAY), 60); add(own.id, 'use', 75, now - 3600e3);
+  add({ i: own.id, t: 'buy', q: 400, at: now - 9 * DAY, p: 11 }); add({ i: own.id, t: 'use', q: 150, at: now - 2 * 36e5 });
+  docs.list = { e: { demoextra: { id: 'demoextra', i: 'demo-chocolate', n: 2, at: now - DAY, u: 1 } } };
   return docs;
+}
+/** Two people to follow in the demo: one to look at, one kept together. */
+export function demoFriends(now0, now = Date.now()) {
+  const some = (all) => HOUSE.filter(([p]) => all.includes(p));
+  return {
+    'demo-emma': { name: 'Emma', write: 0, at: now - 11 * 6e4, news: 1, docs: build(some(['tomato', 'milk', 'eggs', 'banana', 'cheese', 'coffee', 'pasta', 'rolls', 'soap', 'chocolate']), 2, now, now0.measure, { name: 'Emma', face: 'strawberry', start: 1 }, 21).docs },
+    'demo-noah': { name: 'Noah', write: 1, at: now - 3 * 36e5, news: 0, docs: build(some(['potato', 'apple', 'yogurt', 'chicken', 'rice', 'olive', 'tea', 'slicedbread', 'dish', 'shampoo']), 2, now, now0.measure, { name: 'Noah', face: 'pineapple', start: 1 }, 33).docs },
+  };
 }

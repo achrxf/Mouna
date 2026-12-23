@@ -1,5 +1,6 @@
 // The arithmetic: months, pace, what to buy, what it cost.
-import { settings, left, entriesOf, pricesOf, items, holds } from './store.js';
+import { settings, left, entriesOf, pricesOf, items, holds, everything } from './store.js';
+import { soldBy, inOne } from './units.js';
 import { monthName } from './i18n.js';
 
 const DAY = 864e5;
@@ -16,32 +17,38 @@ export function month(back = 0, now = new Date()) {
 const inside = (e, p) => e.at >= p.from && e.at < p.to;
 export const used = (id, p) => entriesOf(id).reduce((s, e) => s + (e.t === 'use' && inside(e, p) ? e.q : 0), 0);
 
+/** The last time anyone said what was used. Between two logs we do not know, so those days do not count as "nothing used". */
+function lastTold() {
+  const n = items();
+  let at = 0;
+  for (const it of n) { const e = entriesOf(it.id).findLast((x) => x.t === 'use'); if (e && e.at > at) at = e.at; }
+  return at;
+}
 /** How much goes in a day: the plan at first, then more and more what really happens. */
 export function pace(it, now = Date.now()) {
   const p = month(0, new Date(now));
   const plan = it.need / p.days;
-  const since = Math.max(p.from, it.made || 0);
-  const days = Math.max(0, (now - since) / DAY);
+  const since = Math.max(p.from, it.made || 0), until = Math.min(now, lastTold());
+  const days = Math.max(0, (until - since) / DAY);
   const trust = Math.min(1, days / 15);
   return trust < 0.2 ? plan : plan * (1 - trust) + (used(it.id, p) / days) * trust;
 }
 
-/** Packs to buy now to reach the end of the month, and packs for the next month. */
-export function toBuy(it, now = Date.now()) {
-  const p = month(0, new Date(now));
-  const rest = Math.max(0, (p.to - now) / DAY);
-  const need = pace(it, now) * rest;
-  const have = left(it.id);
-  const packs = (q) => Math.max(0, Math.ceil(q / it.pack - 0.02));
-  const soon = have < need ? packs(need - have) : 0;
-  const after = Math.max(0, have + soon * it.pack - need);
-  return { now: soon, next: packs(it.need - after), low: soon > 0 };
+/** How far the list looks: seven days, the rest of the month, or the next month too. */
+export function until(span, now = Date.now()) { return span === 'week' ? now + 7 * DAY : month(span === 'next' ? -1 : 0, new Date(now)).to; }
+/** Packs to buy to get that far. What does not keep is only bought for as long as it keeps, or a week. */
+export function toBuy(it, span = settings().span, now = Date.now()) {
+  const days = Math.max(0, (until(span, now) - now) / DAY), far = it.keeps > 0 ? Math.min(days, Math.max(7, it.keeps)) : days;
+  const short = pace(it, now) * far - left(it.id);
+  const n = short > 0 ? Math.max(0, Math.ceil(short / it.pack - 0.1)) : 0;
+  return { n, low: n > 0, days: far };
 }
+/** What really goes in thirty days. */
+export const monthly = (it) => pace(it) * 30;
 
-/** Prices are per pack; for things sold loose, per kilo, litre or piece. */
-const BIG = { g: 'kg', gr: 'kg', ml: 'L' };
-export const soldBy = (u) => BIG[String(u).toLowerCase()] || u;
-export const per = (it) => (it.word ? it.pack : soldBy(it.unit) === it.unit ? 1 : 1000);
+/** Prices are per pack; for things sold loose, per kilo, pound, litre, gallon or piece. */
+export { soldBy };
+export const per = (it) => (it.word ? it.pack : inOne(it.unit));
 export function priceAt(id, at) {
   const list = pricesOf(id);
   let found = list[0]?.p;
@@ -56,12 +63,13 @@ export function compare(id, at) {
 /** How much went ('use') or came in ('buy') in a month, and what it was worth. */
 export const moved = (id, p, t) => entriesOf(id).reduce((s, e) => s + (e.t === t && inside(e, p) ? e.q : 0), 0);
 export function cost(it, p, t = 'use') {
-  return entriesOf(it.id).reduce((s, e) => (e.t === t && inside(e, p) ? s + (e.q / per(it)) * ((t === 'buy' && e.p) || priceAt(it.id, e.at) || 0) : s), 0);
+  return cents(entriesOf(it.id).reduce((s, e) => (e.t === t && inside(e, p) ? s + (e.q / per(it)) * ((t === 'buy' && e.p) || priceAt(it.id, e.at) || 0) : s), 0));
 }
-export const total = (p, t) => items().reduce((s, it) => s + cost(it, p, t), 0);
+const cents = (n) => Math.round(n * 100) / 100;
+export const total = (p, t) => everything().reduce((s, it) => s + cost(it, p, t), 0);
 export const priceNow = (id) => pricesOf(id).at(-1)?.p;
 /** What `n` packs should cost at the last price. Nothing when there is no price. */
-export const guess = (it, n) => { const p = priceNow(it.id); return p ? (n * it.pack / per(it)) * p : 0; };
+export const guess = (it, n) => { const p = priceNow(it.id); return p ? cents((n * it.pack / per(it)) * p) : 0; };
 export const touched = (id, p) => entriesOf(id).some((e) => inside(e, p));
 export const inMonth = (id, p) => entriesOf(id).filter((e) => inside(e, p));
 
@@ -97,12 +105,12 @@ export function autoDue(now = Date.now()) {
 }
 const byHand = (e) => e.t === 'use' && !e.id.startsWith('a-');
 export const usedOften = (id, now = Date.now()) => entriesOf(id).filter((e) => byHand(e) && e.at > now - 30 * DAY).length;
-/** What was logged on the last day before today that had anything. */
-export function lastTime(now = Date.now()) {
+/** What was logged the last time, for a day, a week or a month at once. Today does not count for a day. */
+export function lastTime(span = 1, now = Date.now()) {
   const n = new Date(now), start = +new Date(n.getFullYear(), n.getMonth(), n.getDate());
   let day = '', found = {};
   for (const it of items()) for (const e of entriesOf(it.id)) {
-    if (!byHand(e) || e.at >= start) continue;
+    if (!byHand(e) || (e.s || 1) !== span || (span === 1 && e.at >= start)) continue;
     const d = new Date(e.at), k = d.getFullYear() * 1e4 + d.getMonth() * 100 + d.getDate();
     if (k > day || day === '') { day = k; found = {}; }
     if (k === day) found[it.id] = Math.round(((found[it.id] || 0) + e.q) * 1000) / 1000;
@@ -114,9 +122,21 @@ export function months(t, most = 12) {
   const out = [];
   let far = 0;
   for (let back = 0; back < most; back += 1) {
-    const p = month(back), any = items().some((it) => moved(it.id, p, t) > 0);
+    const p = month(back), any = everything().some((it) => moved(it.id, p, t) > 0);
     if (any) far = back;
-    out.push({ back, p, worth: settings().prices ? total(p, t) : 0, share: items().reduce((s, it) => s + moved(it.id, p, t) / it.need, 0) });
+    out.push({ back, p, worth: settings().prices ? total(p, t) : 0, share: everything().reduce((s, it) => s + moved(it.id, p, t) / it.need, 0) });
   }
   return out.slice(0, far + 1).reverse();
+}
+
+/** Everything done in a month, newest first. What was logged together stays together, what went by itself is one line a day. */
+export function history(p) {
+  const groups = new Map();
+  for (const it of everything()) for (const e of entriesOf(it.id)) {
+    if (!inside(e, p)) continue;
+    const auto = e.id.startsWith('a-'), key = auto ? 'a' + new Date(e.at).toDateString() : e.b || e.id;
+    if (!groups.has(key)) groups.set(key, { key, at: e.at, auto, t: e.t, s: e.s || 1, list: [] });
+    const g = groups.get(key); g.list.push({ it, e }); if (e.t !== 'price') g.t = e.t;
+  }
+  return [...groups.values()].sort((a, b) => b.at - a.at);
 }

@@ -12,6 +12,8 @@ const $ = (q, root = document) => root.querySelector(q);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const num = (s) => { const v = parseFloat(String(s).replace(',', '.').replace(/[^\d.]/g, '')); return v >= 0 ? Math.round(v * 1000) / 1000 : NaN; };
 const money = (n) => `\u2066${fmtMoney(n)} ${esc(S.settings().money)}\u2069`;
+// inside the Android app: what a page cannot do by itself (android/src)
+const droid = window.MounaAndroid;
 const buzz = () => { try { navigator.vibrate?.(8); } catch { /* not every phone can */ } };
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 const round3 = (n) => Math.round(n * 1000) / 1000;
@@ -153,6 +155,7 @@ function render() {
 let lamp = null;
 async function awake() {
   const want = ui.tab === 'buy' && ui.ticked.size > 0 && !S.status.demo && !document.hidden;
+  if (droid) { droid.awake(want); return; }
   try { if (want && !lamp) { lamp = navigator.wakeLock ? await navigator.wakeLock.request('screen') : null; lamp?.addEventListener('release', () => { lamp = null; }); } else if (!want && lamp) await lamp.release(); } catch { lamp = null; }
 }
 let badged = -1;
@@ -557,7 +560,7 @@ ${mine ? `<p class="line small"><i class="dot ${state()[0]}"></i>${state()[1]}</
       stop: () => { if (st.sure !== 'stop') { st.sure = 'stop'; paint(); return; } if (S.status.house) S.openMouna(''); S.stopShare(); st.sure = ''; paint(); },
       send: async (el) => {
         const url = S.shareLink(el.dataset.k === 'join');
-        if (navigator.share) { try { await navigator.share({ title: 'Mouna', text: S.myShare().name, url }); } catch { /* they changed their mind */ } } else copyText(url, t('linkCopied'));
+        if (droid) droid.share(S.myShare().name, url); else if (navigator.share) { try { await navigator.share({ title: 'Mouna', text: S.myShare().name, url }); } catch { /* they changed their mind */ } } else copyText(url, t('linkCopied'));
       },
       link: (el) => copyText(S.shareLink(el.dataset.k === 'join'), t('linkCopied')),
       scan: (el) => { st.qr = st.qr === el.dataset.k ? '' : el.dataset.k; paint(); },
@@ -568,7 +571,7 @@ ${mine ? `<p class="line small"><i class="dot ${state()[0]}"></i>${state()[1]}</
     input: (el) => { st[el.dataset.f] = el.value; st.bad = false; },
   });
 }
-async function copyText(text, say) { try { await navigator.clipboard.writeText(text); toast(say); } catch { toast(t('copyFail')); } }
+async function copyText(text, say) { try { if (droid) droid.copy(text); else await navigator.clipboard.writeText(text); toast(say); } catch { toast(t('copyFail')); } }
 function visit(id) { ui.find = ''; S.openMouna(id); loadTicks(); settle(); go('home'); }
 /** A link was opened: add that Mouna and show it. */
 function welcomeLink() {
@@ -661,7 +664,7 @@ const scenes = {
 };
 function playHouse() { if (!S.status.demo) S.startDemo(demoHouse()); ui.ticked = new Set(); ui.next = false; ui.back = 0; }
 function leaveHouse() { shut(); S.stopDemo(); ui.next = false; ui.back = 0; loadTicks(); }
-tour.setup({ t, icon, scenes, begin: playHouse, wide: () => wide.matches, web: () => !window.claude && !matchMedia('(display-mode:standalone)').matches, end: (all) => { leaveHouse(); if (S.items().length && !all) { go('settings'); learnPage(); } else go(S.items().length ? 'settings' : 'home'); } });
+tour.setup({ t, icon, scenes, begin: playHouse, wide: () => wide.matches, web: () => !window.claude && !droid && !matchMedia('(display-mode:standalone)').matches, end: (all) => { leaveHouse(); if (S.items().length && !all) { go('settings'); learnPage(); } else go(S.items().length ? 'settings' : 'home'); } });
 const fresh = () => tour.chapters().some((c) => c.fresh);
 const learnPage = () => panel(t('tutorial'), () => `<p class="quiet">${t('tutorialNote')}</p><div class="cells">${tour.chapters().map((c) => `<button class="cell" data-a="chapter" data-k="${c.k}">${icon(c.icon)}<span>${t(c.k)}</span>${c.done ? `<span class="good">${icon('check')}</span>` : c.fresh ? `<em>${t('isNew')}</em>` : ''}${icon('next')}</button>`).join('')}</div>
 <button class="main" style="margin-top:20px" data-a="tour">${t('startTour')}</button><button class="plain" data-a="demo">${S.status.demo ? t('stopDemo') : t('lookAround')}</button>`, {
@@ -670,13 +673,31 @@ const learnPage = () => panel(t('tutorial'), () => `<p class="quiet">${t('tutori
 async function backup() {
   const filename = `mouna-${new Date().toLocaleDateString('en-CA')}.json`, data = S.backup();
   try {
-    if (window.claude?.use) { const d = await claude.use('downloads'); if (!d) throw 0; await d.save({ filename, data }); }
+    if (droid) droid.save(filename, data);
+    else if (window.claude?.use) { const d = await claude.use('downloads'); if (!d) throw 0; await d.save({ filename, data }); }
     else { const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([data], { type: 'application/json' })), download: filename }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
   } catch { toast(t('backupFail')); }
 }
+const told = [];
 function theme() {
-  const t = S.settings().theme, root = document.documentElement;
-  if (t === 'auto') { if (root.dataset.mine) { delete root.dataset.theme; delete root.dataset.mine; } } else { root.dataset.theme = t; root.dataset.mine = 1; }
+  const mode = S.settings().theme, root = document.documentElement;
+  if (mode === 'auto') { if (root.dataset.mine) { delete root.dataset.theme; delete root.dataset.mine; } } else { root.dataset.theme = mode; root.dataset.mine = 1; }
+  if (!droid) return;
+  const c = getComputedStyle($('#screen')).backgroundColor, words = [t('quickAsk'), t('toBuy')];
+  if (c !== told[0]) { told[0] = c; droid.bars(...c.match(/\d+/g).map(Number)); }
+  if (words.join() !== told[1]) { told[1] = words.join(); droid.shortcuts(...words); }
+}
+if (droid) {
+  matchMedia('(prefers-color-scheme:dark)').addEventListener('change', theme);
+  // the back button: out of the tutorial, out of a page, then Home, then out of the app
+  window.mounaBack = () => {
+    if (tour.on || layer) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    else if (ui.tab !== 'home') go('home');
+    else if (S.status.demo) { leaveHouse(); go('home'); }
+    else return false;
+    return true;
+  };
+  window.mounaSaved = (ok) => toast(t(ok ? 'saved' : 'backupFail'));
 }
 
 /* ---------- taps ---------- */
@@ -768,17 +789,17 @@ S.onChange((what) => {
   if (layer?.live && !document.activeElement?.matches('#over input') && layer.html() !== layer.shown) paint();
   if (what === 'share') { if (S.status.house || S.mounas().length) render(); return; }
   theme(); fit(); render();
-  speaking = useLang(S.settings().lang).then((fresh) => { if (fresh) { fit(); render(); if (layer) paint(); tour.show(); } });
+  speaking = useLang(S.settings().lang).then((fresh) => { if (fresh) { theme(); fit(); render(); if (layer) paint(); tour.show(); } });
 });
 await useLang(S.savedLang()).catch(() => {});
 fit();
 S.start().then(() => {
-  loadTicks(); settle(); render(); welcomeLink();
+  loadTicks(); settle(); theme(); render(); welcomeLink();
   // the shortcuts on the app's icon
   const want = new URLSearchParams(location.search).get('go');
   if (want) { history.replaceState(null, '', location.pathname); if (want === 'buy') go('buy'); else if (want === 'quick' && !S.status.look && S.items().some((it) => S.left(it.id))) quickPage(); }
 });
-if ('serviceWorker' in navigator && window.top === window && !window.claude) {
+if ('serviceWorker' in navigator && window.top === window && !window.claude && !droid) {
   // a new version takes over by itself, but never in the middle of something
   if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => { if (!layer && !tour.on && !S.status.demo) location.reload(); }, { once: true });
   navigator.serviceWorker.register('sw.js').catch(() => {});

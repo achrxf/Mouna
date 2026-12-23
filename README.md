@@ -27,7 +27,11 @@ Open http://localhost:8000. Opening `index.html` by double click does not work, 
 
 Push this folder, then Settings > Pages > Deploy from a branch > `main` / root. Open the address on the phone and choose "Add to Home Screen". It then works without internet.
 
-After changing files, raise the version in `sw.js` (`mouna-8`, `mouna-9`...) so phones fetch the new ones.
+After changing files, raise the version in `sw.js` (`mouna-9`, `mouna-10`...) so phones fetch the new ones.
+
+## Android app
+
+`android/build.sh` makes an installable `android/mouna.apk` with every file inside, for Android 8 and later. The steps are at the top of that file. Updates must be signed with the same key, which is not in this repository.
 
 ## Files
 

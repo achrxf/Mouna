@@ -61,7 +61,7 @@ export const entriesOf = (id) => entries[id] || [];
 export const pricesOf = (id) => prices[id] || [];
 export const photoOf = (it) => (it.photo === '@' ? docs['pic.' + it.id]?.p || '' : it.photo);
 export const extras = () => Object.values(docs.list?.e || {}).filter((x) => !x.x).sort((a, b) => a.at - b.at);
-export const settings = () => ({ start: 1, money: 'DH', theme: 'auto', lang: 'auto', text: 'm', pics: 'm', prices: true, order: 'low', ahead: 10, device: 'everyday', frame: 'black', backdrop: 'green', turned: false, ...(docs.settings || {}), ...(status.house ? { start: docs.about?.start || 1, money: docs.about?.money || 'DH' } : {}) });
+export const settings = () => ({ start: 1, money: 'DH', theme: 'auto', lang: 'auto', text: 'm', pics: 'm', prices: true, order: 'low', ahead: 10, budget: 0, device: 'everyday', frame: 'black', backdrop: 'green', turned: false, ...(docs.settings || {}), ...(status.house ? { start: docs.about?.start || 1, money: docs.about?.money || 'DH' } : {}) });
 
 /** The chosen language, before anything else has loaded. */
 export function savedLang() { try { return JSON.parse(localStorage.getItem(KEY)).docs.settings.lang; } catch { return 'auto'; } }
@@ -125,6 +125,8 @@ export function log(list) {
   commit();
   return made;
 }
+/** Is there already an entry with this name, even a deleted one? */
+export const holds = (at, id) => !!docs['log.' + monthOf(at)]?.e?.[id];
 export function unlog(made) {
   for (const [key, id] of made) {
     const e = docs[key]?.e?.[id];
@@ -168,7 +170,7 @@ function partsOf(d) {
 }
 const id0 = /^[\w-]+$/, okNum = (n) => n === undefined || Number.isFinite(n);
 const goodEntry = (id, x) => id0.test(id) && x?.id === id && id0.test(x.i) && ['use', 'buy', 'count', 'price'].includes(x.t) && Number.isFinite(x.at) && okNum(x.q) && okNum(x.p);
-const goodItem = (id, x) => id0.test(id) && x?.id === id && typeof x.name === 'string' && x.need > 0 && x.pack > 0 && x.step > 0 && [x.need, x.pack, x.step].every(Number.isFinite);
+const goodItem = (id, x) => id0.test(id) && x?.id === id && typeof x.name === 'string' && x.need > 0 && x.pack > 0 && x.step > 0 && [x.need, x.pack, x.step].every(Number.isFinite) && okNum(x.keeps) && okNum(x.auto);
 const goodExtra = (id, x) => id0.test(id) && x?.id === id && Number.isFinite(x.n) && (!x.i || id0.test(x.i));
 const newer = (a, b) => (!a ? b : !b ? a : (a.u || 0) !== (b.u || 0) ? ((a.u || 0) > (b.u || 0) ? a : b) : canon(a) >= canon(b) ? a : b);
 /** Join one part that came in with what is here. The order they arrive in does not matter. Returns the changed documents. */

@@ -57,6 +57,8 @@ export const fmt = (n) => (Math.round(n * 100) / 100).toLocaleString(locale, { u
 /** Money: whole amounts stay short, the rest always shows two decimals. */
 export const fmtMoney = (n) => { const v = Math.round(n * 100) / 100; return v.toLocaleString(locale, Number.isInteger(v) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
 export const monthName = (d) => new Intl.DateTimeFormat(locale, { month: 'long' }).format(d);
+/** A month in one letter, for the bars. Where one letter says nothing, its number. */
+export const letter = (at, name) => { const d = new Date(at + 864e5 * 14); return /^(zh|hi|ar|ary)$/.test(code) ? String(d.getMonth() + 1) : cap(name).slice(0, 1); };
 export const dayName = (at) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(at);
 export const whenName = (at) => (new Date(at).toDateString() === new Date().toDateString() ? new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit' }).format(at) : dayName(at));
 export const clock = () => new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit' }).format(new Date()).replace(/\s?[^\d:.\s]+$/u, '');

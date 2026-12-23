@@ -1,5 +1,5 @@
 // The arithmetic: months, pace, what to buy, what it cost.
-import { settings, left, entriesOf, pricesOf, items } from './store.js';
+import { settings, left, entriesOf, pricesOf, items, holds } from './store.js';
 import { monthName } from './i18n.js';
 
 const DAY = 864e5;
@@ -64,3 +64,59 @@ export const priceNow = (id) => pricesOf(id).at(-1)?.p;
 export const guess = (it, n) => { const p = priceNow(it.id); return p ? (n * it.pack / per(it)) * p : 0; };
 export const touched = (id, p) => entriesOf(id).some((e) => inside(e, p));
 export const inMonth = (id, p) => entriesOf(id).filter((e) => inside(e, p));
+
+/** How many days what is left should last, at the usual pace. */
+export function daysLeft(it, now = Date.now()) { const p = pace(it, now); return p > 0 ? left(it.id) / p : Infinity; }
+/** Days until something that does not keep should be used. Nothing unless someone said how long it keeps. */
+export function useWithin(it, now = Date.now()) {
+  if (!(it.keeps > 0) || !left(it.id)) return null;
+  const came = entriesOf(it.id).filter((e) => e.t === 'buy' || (e.t === 'count' && e.q > 0)).at(-1);
+  return came ? Math.ceil((came.at + it.keeps * DAY - now) / DAY) : null;
+}
+
+/** Things that go down by themselves: one entry for each full day. The name of the entry is the day, so two phones never count it twice. */
+export function autoDue(now = Date.now()) {
+  const made = [];
+  for (const it of items()) {
+    if (!it.auto) continue;
+    let have = left(it.id);
+    const a = new Date(Math.max(it.auto, now - 62 * DAY));
+    for (let d = new Date(a.getFullYear(), a.getMonth(), a.getDate()); have > 0;) {
+      const end = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+      if (+end > now) break;
+      const at = +new Date(d.getFullYear(), d.getMonth(), d.getDate(), 20);
+      const id = `a-${it.id}-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+      if (at >= it.auto && !holds(at, id)) {
+        const q = Math.min(have, Math.round((it.need / month(0, d).days) * 1000) / 1000);
+        if (q > 0) { made.push({ id, i: it.id, t: 'use', q, at }); have = Math.round((have - q) * 1000) / 1000; }
+      }
+      d = end;
+    }
+  }
+  return made;
+}
+const byHand = (e) => e.t === 'use' && !e.id.startsWith('a-');
+export const usedOften = (id, now = Date.now()) => entriesOf(id).filter((e) => byHand(e) && e.at > now - 30 * DAY).length;
+/** What was logged on the last day before today that had anything. */
+export function lastTime(now = Date.now()) {
+  const n = new Date(now), start = +new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  let day = '', found = {};
+  for (const it of items()) for (const e of entriesOf(it.id)) {
+    if (!byHand(e) || e.at >= start) continue;
+    const d = new Date(e.at), k = d.getFullYear() * 1e4 + d.getMonth() * 100 + d.getDate();
+    if (k > day || day === '') { day = k; found = {}; }
+    if (k === day) found[it.id] = Math.round(((found[it.id] || 0) + e.q) * 1000) / 1000;
+  }
+  return found;
+}
+/** The last months that have anything in them, oldest first: [{ back, name, worth }]. */
+export function months(t, most = 12) {
+  const out = [];
+  let far = 0;
+  for (let back = 0; back < most; back += 1) {
+    const p = month(back), any = items().some((it) => moved(it.id, p, t) > 0);
+    if (any) far = back;
+    out.push({ back, p, worth: settings().prices ? total(p, t) : 0, share: items().reduce((s, it) => s + moved(it.id, p, t) / it.need, 0) });
+  }
+  return out.slice(0, far + 1).reverse();
+}

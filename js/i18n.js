@@ -36,6 +36,7 @@ export function t(key, holes = {}) {
 }
 export const shelfName = (s) => pack.shelves[s] || s;
 export const colourName = (k) => pack.colours[k] || '';
+export const deviceName = (k) => pack.devices?.[k] || k;
 export const nameOf = (id) => pack.names[id];
 
 /* ---------- units: stored in English, shown in the chosen language ---------- */

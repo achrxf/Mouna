@@ -5,8 +5,9 @@ A phone app for what the house uses each month: what is left, what to buy, what 
 - **Home**: the shelf. Tap an item to log what you used.
 - **Buy**: what runs out before the month ends, and what next month needs. Tick it when bought. Prices are optional.
 - **Log**: what was used each month, and each price next to the last one.
+- **Settings**: day or night colours, language, text and picture size, device, prices on or off, order of the shelf, month start, money, backup, and a demo house to try without touching your own shelf.
 
-On a phone it fills the screen. On a computer it sits inside a phone, with its other pages on the phones beside it.
+On a phone it fills the screen. On a computer it sits inside a device you choose from 11 phones and 6 tablets, with its other pages on the phones beside it.
 
 Languages: English, 中文, हिन्दी, Español, العربية (right to left), Français, Português, Deutsch. It opens in the language of the phone; Settings can change it.
 
@@ -24,7 +25,7 @@ Open http://localhost:8000. Opening `index.html` by double click does not work, 
 
 Push this folder, then Settings > Pages > Deploy from a branch > `main` / root. Open the address on the phone and choose "Add to Home Screen". It then works without internet.
 
-After changing files, raise the version in `sw.js` (`mouna-2`, `mouna-3`...) so phones fetch the new ones.
+After changing files, raise the version in `sw.js` (`mouna-3`, `mouna-4`...) so phones fetch the new ones.
 
 ## Files
 
@@ -33,6 +34,8 @@ After changing files, raise the version in `sw.js` (`mouna-2`, `mouna-3`...) so 
 | `js/catalog.js` | The products: name, shelf, unit, monthly amount, pack size, search words |
 | `js/plan.js` | Months, usual pace, what to buy, price comparison |
 | `js/store.js` | Saving, backup, photos |
+| `js/devices.js` | The phones and tablets shown on a computer |
+| `js/demo.js` | The demo house |
 | `js/app.js` | Screens |
 | `js/i18n.js` | Choosing the language, units, dates and numbers |
 | `lang/` | One file of words per language |

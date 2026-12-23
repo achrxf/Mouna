@@ -10,7 +10,8 @@ let dirty = new Set();
 let remote = null; // the private collection, once it has answered
 let localOk = true;
 
-export const status = { ready: false, cloud: false, saved: true, problem: '' };
+let real = null; // the true shelf, set aside while the demo runs
+export const status = { ready: false, demo: false, cloud: false, saved: true, problem: '' };
 
 function readLocal() {
   try {
@@ -21,7 +22,7 @@ function readLocal() {
 }
 function writeLocal() {
   try {
-    localStorage.setItem(KEY, JSON.stringify({ docs, dirty: [...dirty] }));
+    localStorage.setItem(KEY, JSON.stringify(real ? { docs: real.docs, dirty: [...real.dirty] } : { docs, dirty: [...dirty] }));
     localOk = true;
   } catch { localOk = false; }
 }
@@ -47,7 +48,7 @@ export const item = (id) => docs['item.' + id];
 export const left = (id) => Math.max(0, Math.round((stock[id] || 0) * 1000) / 1000);
 export const entriesOf = (id) => entries[id] || [];
 export const pricesOf = (id) => prices[id] || [];
-export const settings = () => ({ start: 1, money: 'DH', theme: 'auto', lang: 'auto', ...(docs.settings || {}) });
+export const settings = () => ({ start: 1, money: 'DH', theme: 'auto', lang: 'auto', text: 'm', pics: 'm', prices: true, order: 'low', ahead: 10, device: 'everyday', frame: 'black', backdrop: 'green', turned: false, beside: true, ...(docs.settings || {}) });
 
 /** The chosen language, before anything else has loaded. */
 export function savedLang() { try { return JSON.parse(localStorage.getItem(KEY)).docs.settings.lang; } catch { return 'auto'; } }
@@ -68,7 +69,26 @@ function commit() { writeLocal(); changed(); push(); }
 
 export function saveItem(it) { put('item.' + it.id, { ...it }); commit(); }
 export function saveItems(list) { list.forEach((it) => put('item.' + it.id, { ...it })); commit(); }
-export function saveSettings(patch) { put('settings', { ...(docs.settings || {}), ...patch }); commit(); }
+export function saveSettings(patch) {
+  put('settings', { ...(docs.settings || {}), ...patch });
+  if (real) { real.docs.settings = docs.settings; real.dirty.add('settings'); } // choices outlive the demo
+  commit();
+}
+/** Play with a made-up house. The true shelf waits untouched, and nothing done here is saved. */
+export function startDemo(sample) {
+  if (real) return;
+  real = { docs, dirty };
+  docs = { ...sample, ...(docs.settings ? { settings: docs.settings } : {}) };
+  dirty = new Set();
+  status.demo = true;
+  changed();
+}
+export function stopDemo() {
+  if (!real) return;
+  ({ docs, dirty } = real);
+  real = null; status.demo = false;
+  commit();
+}
 
 const monthOf = (at) => { const d = new Date(at); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
 /** Add entries. Returns their ids so the caller can undo them. */
@@ -111,10 +131,10 @@ export function eraseAll() { for (const id in docs) clear(id); commit(); }
 /* ---------- keeping the private copy in step ---------- */
 let pushing = false;
 async function push() {
-  if (!remote || pushing) return;
+  if (!remote || pushing || real) return;
   pushing = true;
   try {
-    while (dirty.size) {
+    while (!real && dirty.size) {
       const id = dirty.values().next().value;
       const body = docs[id];
       await remote.doc(id).set(JSON.parse(JSON.stringify(body)));
@@ -130,6 +150,15 @@ async function push() {
   status.saved = !dirty.size;
 }
 function merge(snap) {
+  if (!real) { mergeInto(snap); return; }
+  const played = { docs, dirty };
+  ({ docs, dirty } = real);
+  real = null;
+  mergeInto(snap);
+  real = { docs, dirty };
+  ({ docs, dirty } = played);
+}
+function mergeInto(snap) {
   const seen = new Set();
   for (const d of snap.docs) {
     seen.add(d.id);
@@ -167,7 +196,7 @@ async function connect() {
 
 /** Save a photo and return the address to show it from. */
 export async function savePhoto(blob, dataUrl) {
-  if (window.claude?.use) {
+  if (window.claude?.use && !real) {
     const assets = await claude.use('assets');
     if (!assets) throw new Error('photoNo');
     return '/_blob/' + (await assets.upload(blob)).id;

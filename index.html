@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mouna</title>
+<meta name="claude:search" content="A household stock app for monthly groceries and consumables. Tap a picture to log what was used, see what is running low, get a shopping list for now and for next month, and compare what each product cost last time. Also a pantry tracker, grocery list and home inventory with 3D product pictures.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eef1f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141615" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="stage">
+<div class="phone main-phone"><div class="screen" id="screen"><div id="bar"></div>
+<div id="app" class="app">
+<div id="view" class="view" tabindex="-1"><h1>Mouna</h1></div>
+<nav class="tabs" aria-label="Main"></nav>
+</div>
+<div id="over"></div>
+<div id="toast" role="status"></div>
+</div></div>
+<div class="side first"></div>
+<div class="side last"></div>
+</div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

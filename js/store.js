@@ -1,0 +1,187 @@
+// Everything the app remembers.
+//
+// Documents: 'settings', 'item.<id>' and 'log.<yyyy-mm>' (one per calendar month, holding that month's entries).
+// They always live in this browser. When the app runs as a claude.ai artifact they are also kept in the
+// owner's private store there, so a phone and a computer show the same shelf.
+const KEY = 'mouna.v1';
+const listeners = new Set();
+let docs = {};
+let dirty = new Set();
+let remote = null; // the private collection, once it has answered
+let localOk = true;
+
+export const status = { ready: false, cloud: false, saved: true, problem: '' };
+
+function readLocal() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+    docs = saved.docs || {};
+    dirty = new Set(saved.dirty || []);
+  } catch { localOk = false; }
+}
+function writeLocal() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ docs, dirty: [...dirty] }));
+    localOk = true;
+  } catch { localOk = false; }
+}
+function changed() { index(); listeners.forEach((fn) => fn()); }
+export const onChange = (fn) => listeners.add(fn);
+
+/* ---------- reading ---------- */
+let stock = {}, prices = {}, entries = {};
+function index() {
+  stock = {}; prices = {}; entries = {};
+  const all = [];
+  for (const id in docs) if (id.startsWith('log.')) for (const e of Object.values(docs[id].e || {})) if (!e.x) all.push(e);
+  all.sort((a, b) => a.at - b.at);
+  for (const e of all) {
+    (entries[e.i] ||= []).push(e);
+    if (e.t === 'use') stock[e.i] = (stock[e.i] || 0) - e.q;
+    else if (e.t === 'buy' || e.t === 'count') stock[e.i] = (stock[e.i] || 0) + e.q;
+    if (e.p > 0) (prices[e.i] ||= []).push({ at: e.at, p: e.p });
+  }
+}
+export const items = () => Object.keys(docs).filter((k) => k.startsWith('item.') && !docs[k].gone).map((k) => docs[k]);
+export const item = (id) => docs['item.' + id];
+export const left = (id) => Math.max(0, Math.round((stock[id] || 0) * 1000) / 1000);
+export const entriesOf = (id) => entries[id] || [];
+export const pricesOf = (id) => prices[id] || [];
+export const settings = () => ({ start: 1, money: 'DH', theme: 'auto', lang: 'auto', ...(docs.settings || {}) });
+
+/** The chosen language, before anything else has loaded. */
+export function savedLang() { try { return JSON.parse(localStorage.getItem(KEY)).docs.settings.lang; } catch { return 'auto'; } }
+/** Run something against a made-up shelf, then put the real one back. Nothing is saved. */
+export function pretend(sample, run) {
+  const real = docs;
+  docs = { ...sample, ...(real.settings ? { settings: real.settings } : {}) }; index();
+  try { run(); } finally { docs = real; index(); }
+}
+
+/* ---------- writing ---------- */
+export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+function put(id, body) {
+  docs[id] = body;
+  dirty.add(id);
+}
+function commit() { writeLocal(); changed(); push(); }
+
+export function saveItem(it) { put('item.' + it.id, { ...it }); commit(); }
+export function saveItems(list) { list.forEach((it) => put('item.' + it.id, { ...it })); commit(); }
+export function saveSettings(patch) { put('settings', { ...(docs.settings || {}), ...patch }); commit(); }
+
+const monthOf = (at) => { const d = new Date(at); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
+/** Add entries. Returns their ids so the caller can undo them. */
+export function log(list) {
+  const made = [];
+  for (const raw of list) {
+    const e = { id: uid(), at: Date.now(), ...raw };
+    const key = 'log.' + monthOf(e.at);
+    put(key, { m: monthOf(e.at), e: { ...(docs[key]?.e || {}), [e.id]: e } });
+    made.push([key, e.id]);
+  }
+  commit();
+  return made;
+}
+export function unlog(made) {
+  for (const [key, id] of made) {
+    const e = docs[key]?.e?.[id];
+    if (e) put(key, { ...docs[key], e: { ...docs[key].e, [id]: { ...e, x: 1 } } });
+  }
+  commit();
+}
+export const removeEntry = (e) => unlog([['log.' + monthOf(e.at), e.id]]);
+
+export const backup = () => JSON.stringify({ app: 'mouna', version: 1, saved: new Date().toISOString(), docs }, null, 1);
+export function restore(text) {
+  const data = JSON.parse(text);
+  if (data.app !== 'mouna' || typeof data.docs !== 'object') throw new Error('not a backup');
+  const bad = Object.keys(data.docs).some((k) => !/^(settings|item\.[\w-]+|log\.\d{4}-\d\d)$/.test(k));
+  if (bad) throw new Error('not a backup');
+  for (const id in docs) if (!(id in data.docs)) clear(id);
+  for (const id in data.docs) put(id, data.docs[id]);
+  commit();
+}
+function clear(id) {
+  if (id.startsWith('item.')) put(id, { ...docs[id], gone: 1 });
+  else if (id.startsWith('log.')) put(id, { m: docs[id].m, e: {} , wiped: Date.now() });
+}
+export function eraseAll() { for (const id in docs) clear(id); commit(); }
+
+/* ---------- keeping the private copy in step ---------- */
+let pushing = false;
+async function push() {
+  if (!remote || pushing) return;
+  pushing = true;
+  try {
+    while (dirty.size) {
+      const id = dirty.values().next().value;
+      const body = docs[id];
+      await remote.doc(id).set(JSON.parse(JSON.stringify(body)));
+      if (docs[id] === body) dirty.delete(id);
+      writeLocal();
+    }
+    status.problem = '';
+  } catch (err) {
+    status.problem = err?.code === 'quota_exceeded' ? 'full' : 'notSynced';
+    setTimeout(push, 20000);
+  }
+  pushing = false;
+  status.saved = !dirty.size;
+}
+function merge(snap) {
+  const seen = new Set();
+  for (const d of snap.docs) {
+    seen.add(d.id);
+    const theirs = d.data();
+    if (!dirty.has(d.id)) docs[d.id] = theirs;
+    else if (d.id.startsWith('log.') && !docs[d.id]?.wiped) {
+      // both sides added entries: keep every one, and keep deletions
+      const e = { ...theirs.e };
+      for (const [k, v] of Object.entries(docs[d.id].e || {})) if (!e[k]?.x) e[k] = v;
+      docs[d.id] = { ...docs[d.id], e };
+    }
+  }
+  // anything this device has that the online copy never got
+  for (const id in docs) if (!seen.has(id)) dirty.add(id);
+  writeLocal();
+}
+async function connect() {
+  const claude = window.claude;
+  if (!claude?.use) return;
+  const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
+  const id = await user?.id();
+  if (!db || !id) return;
+  const mine = db.collection('data/users/' + id);
+  await new Promise((resolve) => {
+    const slow = setTimeout(() => { status.problem = 'slow'; resolve(); }, 10000);
+    mine.onSnapshot((snap) => {
+      if (snap.metadata.fromCache) return;
+      clearTimeout(slow);
+      merge(snap);
+      remote = mine; status.cloud = true; status.problem = '';
+      changed(); push(); resolve();
+    }, () => { clearTimeout(slow); remote = null; status.cloud = false; status.problem = 'offline'; resolve(); });
+  });
+}
+
+/** Save a photo and return the address to show it from. */
+export async function savePhoto(blob, dataUrl) {
+  if (window.claude?.use) {
+    const assets = await claude.use('assets');
+    if (!assets) throw new Error('photoNo');
+    return '/_blob/' + (await assets.upload(blob)).id;
+  }
+  return dataUrl;
+}
+
+export async function start() {
+  readLocal();
+  index();
+  const known = items().length > 0;
+  if (known) { status.ready = true; changed(); }
+  try { await connect(); } catch { /* this device's copy still works */ }
+  if (!status.cloud && !localOk) status.problem = 'noSave';
+  status.ready = true;
+  changed();
+}

@@ -187,7 +187,9 @@ function render() {
   view.scrollTop = y;
   if (back) $(back)?.focus({ preventScroll: true });
   // a long title gets smaller before it breaks
-  const h = $('.top h1', view); for (let z = 28; h && h.scrollWidth > h.clientWidth + 1 && z > 19;) h.style.fontSize = `${(z -= 1) / 16}rem`;
+  const h = $('.top h1', view), chip = $('.top .chip:not(.tight)', view);
+  if (chip && h.scrollWidth > h.clientWidth + 1) { chip.classList.add('tight'); chip.innerHTML = icon('x'); }
+  for (let z = 28; h && h.scrollWidth > h.clientWidth + 1 && z > 17;) h.style.fontSize = `${(z -= 1) / 16}rem`;
   $('.tabs').innerHTML = TABS.map((k) => `<button data-a="tab" data-k="${k}" ${k === ui.tab ? 'aria-current="page"' : ''}>${icon(k)}<span>${t(k)}</span></button>`).join('');
   awake(); badge(); tour.place(); guard();
 }

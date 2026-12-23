@@ -405,7 +405,7 @@ footer.two{display:flex;gap:10px}
 .did .heap .pic{width:38px;margin-inline:-11px}
 .rows .row{padding-block:9px}
 .row .small{line-height:1.4}
-.nb{display:block;white-space:nowrap}
+.nb{display:block}
 .did small,.did .small{line-height:1.45}
 .dock .bill{margin-bottom:0}
 .dock .bill+.main,.dock .missing+.main{margin-top:12px}

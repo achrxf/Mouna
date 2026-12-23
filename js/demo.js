@@ -36,6 +36,6 @@ export function demoHouse(now = Date.now()) {
   });
   const own = { id: 'demo-harissa', name: 'Harissa', unit: 'g', need: 200, pack: 200, step: 25, word: '', made: first + 90, shape: 'can', colour: 'C4473A' };
   docs['item.' + own.id] = own;
-  add(own.id, 'buy', 200, Math.max(month().from + 36e5, now - 9 * DAY), 0.06); add(own.id, 'use', 75, now - 3600e3);
+  add(own.id, 'buy', 200, Math.max(month().from + 36e5, now - 9 * DAY), 60); add(own.id, 'use', 75, now - 3600e3);
   return docs;
 }

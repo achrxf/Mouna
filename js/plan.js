@@ -38,8 +38,10 @@ export function toBuy(it, now = Date.now()) {
   return { now: soon, next: packs(it.need - after), low: soon > 0 };
 }
 
-/** Prices are per pack, or per unit for things sold loose. */
-export const per = (it) => (it.word ? it.pack : 1);
+/** Prices are per pack; for things sold loose, per kilo, litre or piece. */
+const BIG = { g: 'kg', gr: 'kg', ml: 'L' };
+export const soldBy = (u) => BIG[String(u).toLowerCase()] || u;
+export const per = (it) => (it.word ? it.pack : soldBy(it.unit) === it.unit ? 1 : 1000);
 export function priceAt(id, at) {
   const list = pricesOf(id);
   let found = list[0]?.p;
@@ -51,9 +53,14 @@ export function compare(id, at) {
   const list = pricesOf(id).filter((x) => x.at <= at);
   return { now: list.at(-1)?.p, was: list.at(-2)?.p };
 }
-export function cost(it, p) {
-  return entriesOf(it.id).reduce((s, e) => (e.t === 'use' && inside(e, p) ? s + (e.q / per(it)) * (priceAt(it.id, e.at) || 0) : s), 0);
+/** How much went ('use') or came in ('buy') in a month, and what it was worth. */
+export const moved = (id, p, t) => entriesOf(id).reduce((s, e) => s + (e.t === t && inside(e, p) ? e.q : 0), 0);
+export function cost(it, p, t = 'use') {
+  return entriesOf(it.id).reduce((s, e) => (e.t === t && inside(e, p) ? s + (e.q / per(it)) * ((t === 'buy' && e.p) || priceAt(it.id, e.at) || 0) : s), 0);
 }
-export const total = (p) => items().reduce((s, it) => s + cost(it, p), 0);
+export const total = (p, t) => items().reduce((s, it) => s + cost(it, p, t), 0);
+export const priceNow = (id) => pricesOf(id).at(-1)?.p;
+/** What `n` packs should cost at the last price. Nothing when there is no price. */
+export const guess = (it, n) => { const p = priceNow(it.id); return p ? (n * it.pack / per(it)) * p : 0; };
 export const touched = (id, p) => entriesOf(id).some((e) => inside(e, p));
 export const inMonth = (id, p) => entriesOf(id).filter((e) => inside(e, p));

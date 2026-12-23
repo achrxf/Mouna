@@ -102,6 +102,57 @@ toothpaste|Toothpaste|Bathroom|tubes|2|1|0.25|tube|dentifrice
 toothbrush|Toothbrushes|Bathroom|pcs|1|1|1||brosse a dents
 razor|Razors|Bathroom|pcs|4|1|1||rasoir
 deodorant|Deodorant|Bathroom|pcs|1|1|0.5||deo
+mushroom|Mushrooms|Vegetables|g|500|250|100||champignon fgi3
+broccoli|Broccoli|Vegetables|pcs|2|1|0.5||brocoli
+corn|Corn|Vegetables|pcs|4|1|1||mais dra maize
+peas|Peas|Vegetables|kg|1|0.5|0.25||petits pois jelbana
+radish|Radishes|Vegetables|bunches|2|1|0.5|bunch|radis fjel
+turnip|Turnips|Vegetables|kg|1|0.5|0.25||navet left
+sweetpotato|Sweet potatoes|Vegetables|kg|1|0.5|0.5||patate douce btata hlouwa
+spinach|Spinach|Vegetables|bunches|2|1|1|bunch|epinard
+kiwi|Kiwis|Fruit|kg|1|0.5|0.25||
+pineapple|Pineapple|Fruit|pcs|1|1|0.5||ananas
+mango|Mangoes|Fruit|kg|1|0.5|0.5||mangue
+cherry|Cherries|Fruit|kg|1|0.5|0.25||cerise hab lmlouk
+apricot|Apricots|Fruit|kg|1|0.5|0.25||abricot mechmach
+plum|Plums|Fruit|kg|1|0.5|0.25||prune berqouq
+fig|Figs|Fruit|kg|1|0.5|0.25||figue kermous
+cream|Cream|Fresh|pcs|2|1|0.5|piece|creme fraiche
+sausage|Sausages|Fresh|kg|0.5|0.5|0.25||saucisse merguez sosis
+icecream|Ice cream|Fresh|L|1|1|0.25|box|glace
+smen|Smen|Fresh|g|250|250|25|jar|aged butter ghee
+kefta|Minced meat|Fresh|kg|2|0.5|0.25||viande hachee kefta
+cereal|Cereal|Pantry|boxes|2|1|0.25|box|cereales corn flakes
+oats|Oats|Pantry|g|500|500|50|bag|avoine khertal
+peanuts|Peanuts|Pantry|g|500|250|50|bag|cacahuete kawkaw
+walnuts|Walnuts|Pantry|g|250|250|50|bag|noix guerga3
+raisins|Raisins|Pantry|g|250|250|50|bag|raisins secs zbib
+vermicelli|Vermicelli|Pantry|kg|1|0.5|0.25|bag|cheveux d ange cha3riya
+harissa|Harissa|Pantry|tubes|1|1|0.25|tube|hrissa
+peanutbutter|Peanut butter|Pantry|g|350|350|25|jar|beurre de cacahuete amlou
+mustard|Mustard|Pantry|jars|1|1|0.25|jar|moutarde
+chips|Chips|Pantry|bags|4|1|1|bag|crisps
+yeast|Yeast|Pantry|packs|4|1|1|pack|levure khmira
+rashanout|Ras el hanout|Pantry|g|50|50|5|jar|spice epices
+louiza|Verbena|Pantry|g|50|50|5|bag|verveine louiza herbal tea
+sesame|Sesame|Pantry|g|250|250|25|bag|zenjlan janjlan
+toiletcleaner|Toilet cleaner|Home|bottles|1|1|0.25|bottle|gel wc
+steelwool|Steel wool|Home|pcs|4|1|1||jex paille de fer
+matches|Matches|Home|boxes|2|1|0.25|box|allumettes wqid
+candle|Candles|Home|pcs|2|1|1||bougie chme3
+clingfilm|Cling film|Home|rolls|1|1|0.25|roll|film alimentaire
+insect|Insect spray|Home|cans|1|1|0.25|can|raid insecticide namous
+broom|Broom|Home|pcs|1|1|1||balai chettaba
+catfood|Cat food|Home|kg|2|1|0.25|bag|croquettes chat qtat
+diapers|Diapers|Bathroom|pcs|120|40|5|pack|couches pampers
+wipes|Wet wipes|Bathroom|packs|2|1|0.25|pack|lingettes
+pads|Pads|Bathroom|packs|2|1|0.25|pack|serviettes always
+cottonbuds|Cotton buds|Bathroom|boxes|1|1|0.25|box|coton tige
+conditioner|Conditioner|Bathroom|bottles|1|1|0.25|bottle|apres shampoing
+mouthwash|Mouthwash|Bathroom|bottles|1|1|0.25|bottle|bain de bouche
+handsoap|Hand soap|Bathroom|bottles|1|1|0.25|bottle|savon liquide
+facecream|Cream|Bathroom|jars|1|1|0.1|jar|creme nivea
+plasters|Plasters|Bathroom|boxes|1|1|0.25|box|pansement sparadrap
 `;
 
 export const SHELVES = ['Vegetables', 'Fruit', 'Fresh', 'Pantry', 'Home', 'Bathroom'];

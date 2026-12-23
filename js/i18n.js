@@ -1,6 +1,6 @@
 // Languages. The words live in lang/<code>.json; to add a language, add that file and one line here.
-export const LANGS = { en: 'English', zh: '中文', hi: 'हिन्दी', es: 'Español', ar: 'العربية', fr: 'Français', pt: 'Português', de: 'Deutsch' };
-const HOME = { ar: 'ar-MA', pt: 'pt-BR' }; // which country's month names to use when the phone does not say
+export const LANGS = { en: 'English', zh: '中文', hi: 'हिन्दी', es: 'Español', ar: 'العربية', ary: 'الدارجة', arl: 'Darija', fr: 'Français', pt: 'Português', de: 'Deutsch' };
+const HOME = { ar: 'ar-MA', ary: 'ar-MA', arl: 'fr-MA', pt: 'pt-BR' }; // which country's month names to use when the phone does not say
 
 let pack = { words: {}, shelves: {}, colours: [], units: {}, nouns: {}, names: {} };
 let code = '', locale = 'en-GB';
@@ -19,14 +19,14 @@ export async function useLang(choice) {
   pack = data; code = got;
   locale = wanted().find((l) => l.slice(0, 2).toLowerCase() === code && l.length > 3) || HOME[code] || (code === 'en' ? 'en-GB' : code);
   locale = new Intl.Locale(locale, { numberingSystem: 'latn' }).toString();
-  document.documentElement.lang = code;
-  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+  document.documentElement.lang = code === 'arl' ? 'ary-Latn' : code;
+  document.documentElement.dir = code.slice(0, 3) !== 'arl' && code.startsWith('ar') ? 'rtl' : 'ltr';
   return true;
 }
 export const lang = () => code;
 
 /** One thing or many, by the habits of each language. */
-const many = (n) => (code === 'ar' ? n >= 3 && n <= 10 : code === 'fr' ? n >= 2 : !(n > 0 && n <= 1));
+const many = (n) => (code.startsWith('ar') ? n >= 3 && n <= 10 : code === 'fr' ? n >= 2 : !(n > 0 && n <= 1));
 
 /** A sentence, with {holes} filled. "one || many" picks by `n`. */
 export function t(key, holes = {}) {
@@ -54,7 +54,10 @@ export function unitFrom(text) {
 
 /* ---------- numbers and dates ---------- */
 export const fmt = (n) => (Math.round(n * 100) / 100).toLocaleString(locale, { useGrouping: false });
+/** Money: whole amounts stay short, the rest always shows two decimals. */
+export const fmtMoney = (n) => { const v = Math.round(n * 100) / 100; return v.toLocaleString(locale, Number.isInteger(v) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
 export const monthName = (d) => new Intl.DateTimeFormat(locale, { month: 'long' }).format(d);
 export const dayName = (at) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(at);
+export const whenName = (at) => (new Date(at).toDateString() === new Date().toDateString() ? new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit' }).format(at) : dayName(at));
 export const clock = () => new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit' }).format(new Date()).replace(/\s?[^\d:.\s]+$/u, '');
 export const cap = (s) => s.charAt(0).toLocaleUpperCase(locale) + s.slice(1);

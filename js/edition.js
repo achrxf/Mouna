@@ -1,0 +1,8 @@
+// What this edition of Mouna has. The free one never loses anything it has here: what is off was never promised.
+export const EDITION = {
+  prices: false, // prices, totals and the budget
+  log: false, // the Log tab: months side by side, what was used and bought
+  card: false, // the shopping list as a picture or a PDF; without it, the list is sent as text
+  homes: 1, // profiles of one's own
+  editors: 2, // people who can change one home, its owner included; anyone can look
+};

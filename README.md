@@ -1,11 +1,11 @@
 # Mouna
 
-A phone app for what the house uses each month: what is left, what to buy, what was used, and what prices did.
+A phone app for what the house uses each month: what is left, what to buy, and what was used.
 
-- **Profiles**: each home is a profile with a name, a face, a country and a currency. It is the first thing the app asks for. Have several, share one to live in it together, or add the home of someone else and look in on it.
+- **Profiles**: a home is a profile with a name, a face and a country. It is the first thing the app asks for. Two people can change it, its owner included; anyone with the looking link can follow it. The home of someone else can be added too.
 - **Home**: the shelf. "What did you use?" logs a day, a week or a month at once by tapping pictures, or you only say what is left. Hold a picture for everything you can do with it. Removing a thing keeps its past months.
-- **Buy**: what is needed for the next 7 days, for the rest of the month, or with the next month too, with how much and why. Tap what is in the basket. The list can be sent as a picture, a PDF or text.
-- **Log**: what was used or bought each month, what it cost, and each price next to the last one. History has every entry, each with its own undo.
+- **Buy**: what is needed for the next 7 days, for the rest of the month, or with the next month too, with how much and why. Tap what is in the basket. The list can be sent as a message.
+- **History**: everything logged in this month and the last one, each with its own undo. From the logging page or Settings.
 - **Products**: 227 drawn products. Everyday ones are always there; those of 12 countries are switched on and off in Settings. Anything else gets a container and a name, or a photo.
 - **Units**: kilos and litres, or pounds and gallons, and each product can have its own.
 - **Items** can go down by themselves (soap, salt), and can say how many days they keep, so the shelf warns in time.
@@ -29,7 +29,7 @@ Open http://localhost:8000. Opening `index.html` by double click does not work, 
 
 Push this folder, then Settings > Pages > Deploy from a branch > `main` / root. Open the address on the phone and choose "Add to Home Screen". It then works without internet.
 
-After changing files, raise the version in `sw.js` (`mouna-10`, `mouna-11`...) so phones fetch the new ones.
+After changing files, raise the version in `sw.js` (`mouna-11`, `mouna-12`...) so phones fetch the new ones.
 
 ## Android app
 
@@ -44,6 +44,7 @@ Links `mouna://` open the app. For the ordinary `https://` links to open it too,
 | `js/catalog.js` | The products: name, shelf, unit, monthly amount, pack size, search words |
 | `js/plan.js` | Months, usual pace, what to buy, price comparison |
 | `js/store.js` | Saving, profiles, backup, photos |
+| `js/edition.js` | What this edition has. Prices, the Log tab, the list as a picture or a PDF, and more homes are made but switched off here |
 | `js/units.js` | Kilos and pounds, litres and gallons |
 | `js/places.js` | Countries: currency, units, products |
 | `js/local.js` | Pack sizes by country, British words, other names people search with |

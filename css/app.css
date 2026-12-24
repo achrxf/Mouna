@@ -416,3 +416,6 @@ footer.two{display:flex;gap:10px}
 .chips{-webkit-mask:linear-gradient(90deg,#000 calc(100% - 44px),#0003);mask:linear-gradient(90deg,#000 calc(100% - 44px),#0003)}
 [dir=rtl] .chips{-webkit-mask:linear-gradient(270deg,#000 calc(100% - 44px),#0003);mask:linear-gradient(270deg,#000 calc(100% - 44px),#0003)}
 #view .hint{min-height:32px;margin-block:-4px}
+.seat{display:flex;align-items:center;gap:12px;min-height:52px}
+.seat b{flex:1;font-weight:500;line-height:1.35}
+.seat .pill{background:var(--ground)}

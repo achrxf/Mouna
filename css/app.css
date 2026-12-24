@@ -341,7 +341,6 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-width:0}
 .top h1{line-height:1.15}
 .top h1 small{display:block;font-size:13px;font-weight:400;letter-spacing:0;color:var(--quiet);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .newcomer .tabs{display:none}
-.first{padding-top:max(3vh,10px)}
 .bigface .face{width:112px;margin:2px auto 12px}
 .faces{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;justify-items:center}
 .faces button{border-radius:50%;padding:3px;border:2px solid transparent}
@@ -366,8 +365,6 @@ footer.two{display:flex;gap:10px}
 .take .row{flex:1}
 .take .round{background:none;color:var(--quiet);margin-inline-end:-10px}
 .row .end>b{font-size:16px;font-weight:600}
-.got .row{opacity:.5}
-.got .row[aria-pressed=true]>:not(.tick){opacity:1}
 #card canvas{display:block;width:100%;border-radius:22px;margin-top:12px}
 #card{min-height:300px}
 .words{white-space:pre-wrap;font:inherit;background:var(--field);border-radius:22px;padding:18px;margin:12px 0 0;-webkit-user-select:text;user-select:text}
@@ -395,7 +392,6 @@ footer.two{display:flex;gap:10px}
 :lang(ar) h1,:lang(ary) h1,:lang(hi) h1{line-height:1.5}
 .field select{padding-inline-end:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23808785' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
 [dir=rtl] .field select{background-position:left 14px center}
-.first{min-height:100%;justify-content:center;padding-block:0 24px}
 .row b,.did b,.person b{overflow-wrap:break-word;hyphens:manual}
 @container screen (max-width:400px){.seg button{font-size:14px;letter-spacing:-.01em}.take .round{margin-inline-start:-6px}}
 
@@ -478,9 +474,6 @@ footer.two{display:flex;gap:10px}
 .min small{display:block;font-weight:400;font-size:13px;margin-top:2px}
 .sheet .guess{margin:0 0 14px}
 .every{width:auto;margin-inline-start:auto;padding:0 4px;min-height:44px;font-size:15px;color:var(--ink)}
-.door{display:flex;flex-direction:column;justify-content:center;gap:12px}
-.door .trio{display:flex;justify-content:center;margin-bottom:24px}
-.door .trio .pic{width:112px;margin:0 -6px}
 .finish{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;margin-top:16px;border-radius:24px;background:var(--field);text-align:start}
 .finish .face{width:52px;height:52px;flex:none}
 .finish>span:nth-of-type(2){flex:1}
@@ -490,3 +483,50 @@ footer.two{display:flex;gap:10px}
 .stock b,.rows .row b{hyphens:auto}
 @media (max-width:350px){.stock{gap:6px}.stock .pic{flex-basis:42px;width:42px}.stock b{font-size:15px}.stock .lots{gap:0}.stock .lots label{width:50px}.stock .lots .round{width:40px;height:40px}.rows .row .choose{max-width:36%}.rows .row .choose select{padding-inline:12px 32px}.rows .row .choose svg{inset-inline-end:10px}.rows .row:has(.choose){gap:8px}}
 @media (max-height:700px){.sheet .hero .pic{width:150px}}
+
+/* the first page: a shelf that shows what Mouna is for */
+.newcomer .view{padding-block:calc(14px + var(--up)) calc(22px + var(--down))}
+.hello{display:flex;flex-direction:column;height:100%;min-height:500px;max-width:520px;margin:0 auto;text-align:center}
+.hello>*{flex:none}
+.crown{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.crown b{font-size:20px;font-weight:600;letter-spacing:-.02em}
+.crown label{position:relative;display:flex;align-items:center;gap:7px;color:var(--quiet)}
+.crown svg{width:18px;height:18px}
+.crown select{field-sizing:content;appearance:none;-webkit-appearance:none;border:0;background:none;color:inherit;font:inherit;font-size:15px;font-weight:500;min-height:44px;text-align:end;cursor:pointer}
+.crown option{background:var(--field);color:var(--ink)}
+.scene{flex:1 1 0;min-height:0;container-type:size;display:grid;place-items:center;margin:6px -6px 0}
+.boards{--k:min(41cqw,27.5cqh);width:min(100%,calc(var(--k)*2.75));display:grid;gap:calc(var(--k)*.13)}
+.board{display:flex;align-items:flex-end;justify-content:space-evenly;height:calc(var(--k)*.93);position:relative;padding:0 calc(var(--k)*.08)}
+.board::after{content:"";position:absolute;inset:100% 0 auto;height:max(7px,calc(var(--k)*.065));border-radius:4px;background:var(--field);box-shadow:0 10px 18px -6px rgb(0 0 0/.16),inset 0 -1px 0 rgb(0 0 0/.05)}
+.thing{position:relative;width:calc(var(--k)*var(--w));height:calc(var(--k)*var(--h));flex:none;z-index:1;animation:set .6s cubic-bezier(.2,.9,.3,1) backwards;animation-delay:calc(var(--n)*55ms)}
+.thing img{position:absolute;left:calc(var(--k)*var(--x));top:calc(var(--k)*var(--y));width:var(--k);height:var(--k);max-width:none}
+.need,.here{position:absolute;top:50%;left:50%;width:34px;height:34px;margin:-17px;border-radius:50%;display:grid;place-items:center;opacity:0}
+.need{background:var(--low);color:var(--ground)}.here{background:var(--ink);color:var(--on)}
+.need svg,.here svg{width:18px;height:18px;stroke-width:2.4}
+.runs img{animation:out 12s ease-in-out infinite both}.need{animation:need 12s ease-in-out infinite both}.here{animation:here 12s ease-in-out infinite both}
+.runs img,.need,.here{animation-delay:calc(1.6s + var(--run)*4s)}
+@keyframes set{from{opacity:0;transform:translateY(-22px)}}
+@keyframes out{0%{opacity:1;filter:none}11%,21%{opacity:.25;filter:grayscale(.6)}25%,100%{opacity:1;filter:none}}
+@keyframes need{0%,9%{opacity:0;transform:scale(.5)}12%,19%{opacity:1;transform:none}21%,100%{opacity:0;transform:none}}
+@keyframes here{0%,20%{opacity:0;transform:scale(.7)}22%,29%{opacity:1;transform:none}32%,100%{opacity:0;transform:none}}
+.hello h1{font-size:clamp(26px,8.2cqw,36px);line-height:1.08;letter-spacing:-.03em;margin-top:26px;text-wrap:balance}
+.hello p{font-size:17px;margin:10px auto 22px;text-wrap:balance}
+.hello .main+.main{margin-top:10px}
+@container (max-height:250px){.boards{--k:min(41cqw,41cqh)}.board:last-child{display:none}}
+@media (prefers-reduced-motion:reduce){.thing,.runs img,.need,.here{animation:none}}
+/* adding straight to the list */
+.addrow{display:flex;align-items:center;gap:12px;height:54px;margin-top:14px;padding-inline:16px 5px;border-radius:27px;background:var(--field)}
+.addrow>svg{color:var(--quiet);flex:none}
+.addrow:focus-within{box-shadow:0 0 0 2px var(--ink)}
+.addrow input{flex:1;min-width:0;height:100%;border:0;background:none;color:var(--ink);font:inherit;font-size:17px;font-weight:500;outline:0}
+.addrow .round{background:var(--ink);color:var(--on)}
+.addrow .round[hidden]{display:none}
+#ideas .row{padding-inline:4px 10px}
+#ideas:not(:empty){margin-bottom:10px;border-bottom:1px solid var(--line)}
+.take.new{animation:new 1.4s ease-out}
+@keyframes new{0%,45%{background:var(--field);box-shadow:0 0 0 8px var(--field);border-radius:12px}}
+.desk.newcomer .view{padding-block:6px 18px}
+/* the ticks stay in one line; the x of what was added by hand is just before them */
+.take{position:relative}
+.take .round{position:absolute;inset-inline-end:34px;margin:0}
+.take:has(>.round) .end{padding-inline-end:38px}

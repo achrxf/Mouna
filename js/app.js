@@ -66,7 +66,7 @@ const face = (o) => { const f = FACES[o.face] ? o.face : 'avocado'; return `<spa
 const homeOf = (o) => esc(o.name || t('myHome'));
 
 /* ---------- pages ---------- */
-const ui = { tab: 'home', back: 0, ticked: new Set(), side: 'use', find: '' };
+const ui = { tab: 'home', back: 0, ticked: new Set(), side: 'use', find: '', add: '' };
 /** The top of every tab: whose home it is, what this is, and what can be done here. */
 const head = (title, right = '') => { const o = S.me(), all = S.mounas(), many = all.length > 0 || EDITION.homes > 1; return `<div class="top">${many ? `<button class="me" data-a="profiles" aria-label="${t('profiles')}, ${homeOf(o)}">${face(o)}${all.some((x) => x.news) ? '<i class="dot new"></i>' : ''}</button>` : ''}<h1>${many && title !== homeOf(o) ? `<small>${homeOf(o)}</small>` : ''}${title}</h1>${right}</div>${houseNote()}`; };
 /** A choice that is right most of the time: it says what it is, and opens when touched. */
@@ -92,20 +92,10 @@ ${order === 'kind' ? kinds.map((k) => { const some = seen.filter((x) => kind(x.i
 ${look ? '' : `<div class="float"><button class="main" data-a="quick">${t('update')}</button></div>`}`;
   },
   buy() {
-    const look = S.status.look, show = S.settings().prices, { list } = wanted(), any = list.length > 0;
-    const got = list.filter((x) => ui.ticked.has(x.key)), rest = list.filter((x) => !ui.ticked.has(x.key));
-    const line = (x) => {
-      const inside = `${pic(x.it || { name: x.name, shape: 'bag', colour: 'DADBDC' })}<div><b>${x.it ? label(x.it) : esc(x.name)}</b>${x.it ? `<span class="quiet small">${x.extra ? t('byHand') : S.left(x.it.id) ? t('youHave', { n: amount(S.left(x.it.id), x.it) }) : t('noneLeft')}</span>` : ''}</div><span class="end"><b>${x.it ? packs(x.n, x.it) : ''}</b>${show && x.worth ? `<span class="quiet small">${money(x.worth)}</span>` : ''}</span>`;
-      if (look) return `<div class="row">${inside}</div>`;
-      return `<div class="take"><button class="row" data-a="tick" data-k="${x.key}" aria-pressed="${ui.ticked.has(x.key)}">${inside}<span class="tick">${icon('check')}</span></button>${x.extra ? `<button class="round" data-a="untake" data-k="${x.extra}" aria-label="${t('takeOff')}, ${esc(x.it ? named(x.it) : x.name)}">${icon('x')}</button>` : ''}</div>`;
-    };
-    const count = got.length ? got : list, sum = count.reduce((a, x) => a + x.worth, 0), none = count.filter((x) => x.it && !priceNow(x.it.id)).length;
-    return `${head(t('toBuy'), any ? round('send', t('shareTheList'), 'sendList') : '')}
-${any ? (look ? '' : `<p class="quiet small" style="margin:12px 2px 0">${t('tapBasket')}</p>`) : `<p class="quiet" style="margin-top:14px">${S.items().length ? t('enough') : t('listEmpty')}</p>`}
-<div class="rows">${rest.map(line).join('')}</div>
-${look ? '' : `<button class="plain start" data-a="extra">${icon('plus')}${t('addToList')}</button>`}
-${got.length ? `<h2 class="head">${t('inBasket')}</h2><div class="rows got">${got.map(line).join('')}</div>` : ''}
-${any && (show || got.length) ? `<div class="dock">${show && list.some((x) => x.it) ? `<div class="bill"><span>${got.length ? t('inBasket') : t('total')}</span><b>${sum ? `≈ ${money(sum)}` : '–'}</b></div>${none ? missing(none) : ''}` : ''}${look || !got.length ? '' : `<button class="main" data-a="bought">${t('doneShopping', { n: got.length })}</button>`}</div>` : ''}`;
+    const look = S.status.look;
+    return `${head(t('toBuy'), wanted().list.length ? round('send', t('shareTheList'), 'sendList') : '')}
+${look ? '' : `<div class="addrow">${icon('plus')}<input data-add enterkeyhint="done" autocapitalize="sentences" autocomplete="off" maxlength="60" placeholder="${t('addTo')}" aria-label="${t('addToList')}" value="${esc(ui.add)}"><button class="round" data-a="addTyped" aria-label="${t('addToList')}" ${ui.add.trim() ? '' : 'hidden'}>${icon('check')}</button></div><div class="rows" id="ideas">${ideas()}</div>`}
+<div id="buy">${buyList()}</div>`;
   },
   log() {
     const side = ui.side, show = S.settings().prices, p = month(ui.back), q = month(ui.back + 1), sum = total(p, side), before = total(q, side);
@@ -132,12 +122,53 @@ ${ready ? '' : `<button class="finish" data-a="editHome">${face(S.me())}<span><b
 <div class="cells">${look ? '' : cell('unitsPage', 'scale', t('unitsLog'), t(now.measure === 'us' ? 'imperial' : 'metric'))}${cell('morePage', 'settings', t('options'))}</div>`;
   },
 };
+/* the list itself. A tick is enough: things stay where they are */
+function buyList() {
+  const look = S.status.look, show = S.settings().prices, { list } = wanted(), got = list.filter((x) => ui.ticked.has(x.key));
+  if (!list.length) return `<p class="quiet" style="margin-top:14px">${S.items().length ? t('enough') : t('listEmpty')}</p>`;
+  const line = (x) => {
+    const inside = `${pic(x.it || x.make || { name: x.name, shape: 'bag', colour: 'DADBDC' })}<div><b>${x.it ? label(x.it) : esc(x.name)}</b>${x.it ? `<span class="quiet small">${x.extra ? t('byHand') : S.left(x.it.id) ? t('youHave', { n: amount(S.left(x.it.id), x.it) }) : t('noneLeft')}</span>` : ''}</div><span class="end"><b>${x.it || x.make ? packs(x.n, x.it || x.make) : ''}</b>${show && x.worth ? `<span class="quiet small">${money(x.worth)}</span>` : ''}</span>`;
+    if (look) return `<div class="row">${inside}</div>`;
+    return `<div class="take" data-line="${x.key}"><button class="row" data-a="tick" data-k="${x.key}" aria-pressed="${ui.ticked.has(x.key)}">${inside}<span class="tick">${icon('check')}</span></button>${x.extra ? `<button class="round" data-a="untake" data-k="${x.extra}" aria-label="${t('takeOff')}, ${esc(x.it ? named(x.it) : x.name)}">${icon('x')}</button>` : ''}</div>`;
+  };
+  const count = got.length ? got : list, sum = count.reduce((a, x) => a + x.worth, 0), none = count.filter((x) => x.it && !priceNow(x.it.id)).length;
+  return `<div class="rows">${list.map(line).join('')}</div>
+${show || got.length ? `<div class="dock">${show && list.some((x) => x.it) ? `<div class="bill"><span>${got.length ? t('inBasket') : t('total')}</span><b>${sum ? `≈ ${money(sum)}` : '–'}</b></div>${none ? missing(none) : ''}` : ''}${look || !got.length ? '' : `<button class="main" data-a="bought">${t('doneShopping', { n: got.length })}</button>`}</div>` : ''}`;
+}
+/* what someone may be typing: first what is on the shelf, then what could be */
+const listed = () => new Set(wanted().list.map((x) => x.it?.pic || x.make?.id || x.it?.id).filter(Boolean));
+function guesses(q) {
+  if (!q) return [];
+  const on = listed(), fits = (words) => norm(words).split(/\s+/).some((w) => w.startsWith(q)) || norm(words).startsWith(q);
+  const mine = shelf().filter((it) => !on.has(it.pic || it.id) && fits(`${named(it)} ${BY_ID[it.pic]?.also || ''}`)).map((it) => ({ i: it.id, name: named(it), pic: it }));
+  const have = new Set(S.items().map((it) => it.pic)), places = S.settings().places;
+  const more = CATALOG.filter((c) => !have.has(c.id) && !on.has(c.id) && (!c.places.length || c.places.some((p) => places.includes(p))) && fits(`${nameOf(c.id)} ${c.also} ${alsoCalled(c.id)}`)).map((c) => ({ pic: { pic: c.id }, id: c.id, name: nameOf(c.id) }));
+  return [...mine, ...more].sort((a, b) => norm(b.name).startsWith(q) - norm(a.name).startsWith(q)).slice(0, 3);
+}
+const ideas = () => guesses(norm(ui.add.trim())).map((x) => `<button class="row" data-a="addIdea" data-i="${x.i || ''}" data-id="${x.id || ''}">${pic(x.pic)}<div><b>${esc(x.name)}</b></div>${icon('plus')}</button>`).join('');
+/** On the list at once, and ready for the next one. */
+function addToList(x) {
+  const e = S.saveExtra(x), box = $('[data-add]');
+  ui.add = ''; buzz();
+  if (!box) return;
+  box.value = ''; $('.addrow .round').hidden = true; $('#ideas').innerHTML = ''; $('#buy').innerHTML = buyList(); drawTabs();
+  $(`[data-line="also:${e.id}"]`)?.classList.add('new');
+}
+function addTyped() {
+  const text = ui.add.trim(), q = norm(text);
+  if (!q) return;
+  // the exact name of something we know is that thing
+  const on = wanted().list.find((x) => norm(x.it ? named(x.it) : x.name) === q);
+  if (on) { ui.add = ''; $('[data-add]').value = ''; $('.addrow .round').hidden = true; $('#ideas').innerHTML = ''; const el = $(`[data-line="${on.key}"]`); el?.scrollIntoView({ block: 'center' }); el?.classList.remove('new'); el?.offsetWidth; el?.classList.add('new'); return; }
+  const it = shelf().find((o) => norm(named(o)) === q), c = !it && CATALOG.find((o) => norm(nameOf(o.id)) === q);
+  addToList(it ? { i: it.id } : c ? { name: nameOf(c.id), pic: c.id } : { name: text });
+}
 const missing = (n) => (S.status.look ? `<p class="quiet small">${t('withoutPrice', { n })}</p>` : `<button class="missing" data-a="prices">${t('withoutPrice', { n })}<u>${t('addPrices')}</u></button>`);
 /** What the list has: everything that is at its minimum, and what was added by hand. */
 function wanted() {
   const aisle = (it) => { const k = SHELVES.indexOf(BY_ID[it.pic]?.shelf); return k < 0 ? 99 : k; };
   const list = shelf().map((it) => { const n = toBuy(it).n; return { key: 'it:' + it.id, it, n, worth: guess(it, n) }; }).filter((x) => x.n > 0).sort((a, b) => aisle(a.it) - aisle(b.it));
-  for (const x of S.extras()) { const it = x.i && S.item(x.i); if (x.i && (!it || it.gone)) continue; list.push(it ? { key: 'also:' + x.id, extra: x.id, it, n: x.n, worth: guess(it, x.n) } : { key: 'also:' + x.id, extra: x.id, name: x.name || '', n: x.n, worth: 0 }); }
+  for (const x of S.extras()) { const it = x.i && S.item(x.i); if (x.i && (!it || it.gone)) continue; list.push(it ? { key: 'also:' + x.id, extra: x.id, it, n: x.n, worth: guess(it, x.n) } : { key: 'also:' + x.id, extra: x.id, name: BY_ID[x.pic] ? nameOf(x.pic) : x.name || '', n: x.n, worth: 0, ...(BY_ID[x.pic] ? { make: { ...asHere([x.pic])[x.pic], pic: x.pic } } : {}) }); }
   return { list };
 }
 /** Everything done in a month, each with its own undo. */
@@ -165,15 +196,15 @@ function emptyMouna() {
   return `${head(homeOf(S.me()))}<div class="empty"><h1>${esc(o.name)}</h1><p class="quiet">${say}</p>${o.write && line?.found ? `<button class="main" data-a="add">${t('chooseItems')}</button>` : ''}${o.gone || line?.missing ? `<button class="main soft" data-a="dropHouse" data-k="${o.id}">${t('leaveHouse')}</button>` : ''}</div>`;
 }
 const problem = () => (S.status.problem ? `<p class="note">${t(S.status.problem)}</p>` : '');
-/* the first screen of all */
-const welcome = () => `<div class="empty first"><div class="trio">${['tomato', 'milk', 'croissant'].map((id) => pic({ pic: id })).join('')}</div>
+/* the first screen of all: a shelf where things run out, are bought, and are back.
+   Each picture stands on the board: where it begins and ends inside its square, in hundredths */
+const STAND = { olive: [36, 3, 64, 90], coffee: [20, 8, 80, 95], milk: [28, 4, 72, 93], honey: [20, 15, 80, 94], tomato: [9, 20, 91, 92.5], pasta: [18, 5, 82, 95.5], banana: [24, 14, 85, 87], eggs: [7, 45, 93, 92], dish: [27, 8, 73, 91.5], rolls: [7, 20, 92, 94] };
+const BOARDS = [['coffee', 'milk', 'honey', 'olive'], ['tomato', 'pasta', 'banana'], ['rolls', 'dish', 'eggs']], RUNS = ['milk', 'banana', 'dish'];
+const stand = (id, k) => { const [l, top, r, b] = STAND[id], run = RUNS.indexOf(id); return `<span class="thing${run < 0 ? '' : ' runs'}" style="--w:${(r - l) / 100};--h:${(b - top) / 100};--x:${-l / 100};--y:${-top / 100};--n:${k};--run:${run}"><img src="img/${id}.webp" alt="">${run < 0 ? '' : `<i class="need">${icon('buy')}</i><i class="here">${icon('check')}</i>`}</span>`; };
+const welcome = () => `<div class="hello"><div class="crown"><b>Mouna</b><label>${icon('globe')}<select data-lang aria-label="${t('language')}">${tongues(lang(), false)}</select></label></div>
+<div class="scene" aria-hidden="true"><div class="boards">${BOARDS.map((row, n) => `<div class="board">${row.map((id, k) => stand(id, n * 3 + k)).join('')}</div>`).join('')}</div></div>
 <h1>${t('welcomeTitle')}</h1><p class="quiet">${t('welcomeNote')}</p>
-<button class="main" data-a="door">${t('start')}</button>${tongue(lang())}</div>`;
-/* the second one: new here, or not */
-const doorPage = () => open({ page: true, way: true, label: 'Mouna', html: () => `<header>${round('back', t('back'), 'close')}</header><main class="door"><div class="trio">${['banana', 'eggs', 'coffee'].map((id) => pic({ pic: id })).join('')}</div>
-<button class="main" data-a="firstHome">${t('createNew')}</button><button class="main soft" data-a="had">${t('haveMouna')}</button></main>` });
-/* someone who comes from another phone, or with a link */
-const hadPage = () => open({ label: t('haveMouna'), way: true, from: layer, html: () => `<div class="top"><h2 style="flex:1">${t('haveMouna')}</h2>${round('x', t('close'), 'close')}</div><div class="cells">${S.status.canShare ? `<button class="cell" data-a="follow">${icon('share')}<span>${t('haveLink')}</span>${icon('next')}</button>` : ''}<button class="cell" data-a="data">${icon('data')}<span>${t('haveBackup')}</span>${icon('next')}</button></div>` });
+<button class="main" data-a="firstHome">${t('startShelf')}</button><button class="main soft" data-a="follow">${t('joinShelf')}</button></div>`;
 /* a home with nothing in it yet */
 const emptyShelf = () => `${head(homeOf(S.me()))}<div class="empty"><div class="trio">${['tomato', 'milk', 'croissant'].map((id) => pic({ pic: id })).join('')}</div>
 <h1>${t('whatKeep')}</h1><p class="quiet">${t('tapPictures')}</p><button class="main" data-a="add">${t('chooseItems')}</button></div>`;
@@ -183,6 +214,7 @@ const tongues = (now, auto) => `${auto ? `<option value="auto" ${now === 'auto' 
 function render() {
   const view = $('#view'), y = view.scrollTop, at = document.activeElement;
   if (!S.status.ready) return;
+  if (at?.matches('[data-add]') && ui.tab === 'buy' && $('#buy')) { $('#buy').innerHTML = buyList(); drawTabs(); return; } // someone is adding: only the list under it is drawn again
   if (at?.matches('#view input:not([type=file])')) return; // someone is typing: the page is drawn again when they finish
   if (ui.back && !S.items().length) ui.back = 0;
   const back = at?.matches('#view [data-a]') && `#view [data-a="${at.dataset.a}"]` + ['k', 'v', 'id'].map((k) => (at.dataset[k] ? `[data-${k}="${at.dataset[k]}"]` : '')).join('');
@@ -194,9 +226,12 @@ function render() {
   // a long title gets smaller before it breaks
   const h = $('.top h1', view);
   for (let z = 28; h && h.scrollWidth > h.clientWidth + 1 && z > 17;) h.style.fontSize = `${(z -= 1) / 16}rem`;
-  const low = S.items().length ? wanted().list.length : 0;
-  $('.tabs').innerHTML = TABS.map((k) => `<button data-a="tab" data-k="${k}" ${k === ui.tab ? 'aria-current="page"' : ''}>${icon(k === 'home' ? 'shelf' : k)}${k === 'buy' && low ? `<i class="many">${fmt(low)}</i>` : ''}<span>${t(k)}</span></button>`).join('');
+  drawTabs();
   awake(); badge(); tour.place(); guard(); site.show();
+}
+function drawTabs() {
+  const low = wanted().list.length;
+  $('.tabs').innerHTML = TABS.map((k) => `<button data-a="tab" data-k="${k}" ${k === ui.tab ? 'aria-current="page"' : ''}>${icon(k === 'home' ? 'shelf' : k)}${k === 'buy' && low ? `<i class="many">${fmt(low)}</i>` : ''}<span>${t(k)}</span></button>`).join('');
 }
 /* keep the screen on while shopping, and show on the app's icon how many things to buy */
 let lamp = null;
@@ -218,7 +253,7 @@ function loadTicks() { try { const [h, ...k] = (JSON.parse(localStorage.getItem(
 
 function go(tab) {
   if (tab !== ui.tab && !calm.matches) $('#view').animate([{ opacity: 0.2, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.32,.72,0,1)' });
-  document.activeElement?.blur?.(); ui.tab = tab; ui.back = 0; ui.find = ''; hush(); render(); $('#view').scrollTop = 0; }
+  document.activeElement?.blur?.(); ui.tab = tab; ui.back = 0; ui.find = ui.add = ''; hush(); render(); $('#view').scrollTop = 0; }
 
 /* ---------- layers: one sheet or page at a time ---------- */
 let layer = null, came = null;
@@ -436,9 +471,10 @@ function addPage() {
 
 /* the products as this home buys them, and putting them on the shelf */
 const asHere = (ids, people = S.settings().people) => Object.fromEntries(ids.map((id) => [id, inMeasure(atHome(BY_ID[id], S.me().country || S.settings().country, people), S.settings().measure)]));
+const itemOf = (c, made) => ({ id: S.uid(), pic: c.id, name: c.name, unit: c.unit, need: c.need, pack: c.pack, step: c.step, word: c.word, made, ...(c.keeps ? { keeps: c.keeps } : {}) });
 function putNew(ids) {
   const at = Date.now(), of = asHere(ids);
-  S.saveItems(ids.map((id, k) => { const c = of[id]; return { id: S.uid(), pic: id, name: c.name, unit: c.unit, need: c.need, pack: c.pack, step: c.step, word: c.word, made: at + k, ...(c.keeps ? { keeps: c.keeps } : {}) }; }));
+  S.saveItems(ids.map((id, k) => itemOf(of[id], at + k)));
   ui.tab = 'home'; close(); $('#view').scrollTop = 0;
 }
 
@@ -491,7 +527,18 @@ async function shrink(file) {
   return S.savePhoto(blob, c.toDataURL('image/jpeg', 0.82));
 }
 
-/* after shopping */
+/* after shopping: what was ticked is on the shelf. A new product gets its place there */
+function shelve() {
+  const got = wanted().list.filter((x) => ui.ticked.has(x.key)), ticks = [...ui.ticked], done = got.filter((x) => x.extra).map((x) => S.extras().find((e) => e.id === x.extra));
+  const fresh = got.filter((x) => x.make).map((x, k) => ({ x, it: itemOf(x.make, Date.now() + k) }));
+  if (fresh.length) S.saveItems(fresh.map((f) => f.it));
+  const buy = [...got.filter((x) => x.it).map((x) => ({ i: x.it.id, t: 'buy', q: round3(x.n * x.it.pack) })), ...fresh.map(({ x, it }) => ({ i: it.id, t: 'buy', q: round3(x.n * it.pack) }))];
+  const made = buy.length ? S.log(buy) : null;
+  done.forEach((x) => S.saveExtra({ ...x, x: 1 })); ui.ticked.clear(); keepTicks(); buzz();
+  if (buy.length) go('home'); else render();
+  toast(buy.length ? t('onShelfN', { n: buy.length }) : t('saved'), () => { if (made) S.unlog(made); if (fresh.length) S.saveItems(fresh.map((f) => ({ ...f.it, gone: 1 }))); done.forEach((x) => S.saveExtra({ ...x, x: 0 })); ui.ticked = new Set(ticks); keepTicks(); go('buy'); });
+}
+/* after shopping, with prices */
 function boughtPage() {
   const list = {}, done = [];
   for (const x of wanted().list) {
@@ -546,19 +593,6 @@ function pricesPage() {
 }
 
 /* put something on the list by hand */
-function extraPage() {
-  const st = { q: '' };
-  const found = () => { const q = norm(st.q.trim()); return shelf().filter((it) => !q || norm(it.name + ' ' + named(it) + ' ' + (BY_ID[it.pic]?.also || '')).includes(q)); };
-  const body = () => { const q = st.q.trim(); return `${q ? `<button class="row" data-a="free">${pic({ name: q, shape: 'bag', colour: 'DADBDC' })}<div><b>${t('addNamed', { q: esc(q) })}</b></div>${icon('plus')}</button>` : ''}<div class="rows">${found().map((it) => `<button class="row" data-a="put" data-id="${it.id}">${pic(it)}<div><b>${label(it)}</b><span class="quiet small">${packs(1, it)}</span></div>${icon('plus')}</button>`).join('')}</div>`; };
-  const add = (x, name) => { const e = S.saveExtra(x); close(); toast(name, () => S.saveExtra({ ...e, x: 1 })); };
-  open({
-    page: true, label: t('addToList'),
-    html: () => `<header>${round('back', t('back'), 'close')}<h1>${t('addToList')}</h1></header><main><input class="search" type="search" placeholder="${t('search')}" aria-label="${t('search')}" autocomplete="off" value="${esc(st.q)}"><div id="found">${body()}</div></main>`,
-    on: { free: () => add({ name: st.q.trim() }, st.q.trim()), put: (el) => { const it = S.item(el.dataset.id); add({ i: it.id }, named(it)); } },
-    input: (el) => { st.q = el.value; $('#found').innerHTML = body(); },
-  });
-}
-
 /* sharing: the open profile, live; or only its list; or following someone */
 const WEB = 'https://achrxf.github.io/Mouna/';
 function qr(link) {
@@ -854,7 +888,7 @@ const scenes = {
   people: () => { shut(); profilesPage(); }, share: () => { shut(); sharePage(); }, look: () => { shut(); lookPage(); }, shopping: () => { shut(); shoppingPage(); }, units: () => { shut(); unitsPage(); }, places: () => { shut(); placesPage(); },
   data: () => { shut(); dataPage(); }, end: () => { shut(); go('home'); },
 };
-const fromStart = () => { ui.ticked = new Set(); ui.back = 0; ui.side = 'use'; ui.find = ''; };
+const fromStart = () => { ui.ticked = new Set(); ui.back = 0; ui.side = 'use'; ui.find = ui.add = ''; };
 let demo = '', aside = null; // the made-up home of the website that is open, and what became of it while the tutorial runs
 function playHouse() {
   if (demo && !aside) { aside = { id: demo, ...S.heldDemo() }; S.stopDemo(); demo = ''; }
@@ -916,8 +950,8 @@ if (droid) {
 
 /* ---------- taps ---------- */
 const acts = {
-  tab: (el) => go(el.dataset.k), had: hadPage, morePage,
-  add: addPage, bought: boughtPage, prices: pricesPage, extra: extraPage, share: sharePage, sendList: listPage, follow: followPage, profiles: profilesPage, unitsPage, placesPage, historyPage, privacy: privacyPage,
+  tab: (el) => go(el.dataset.k), addTyped, addIdea: (el) => addToList(el.dataset.i ? { i: el.dataset.i } : { name: nameOf(el.dataset.id), pic: el.dataset.id }), morePage,
+  add: addPage, bought: () => (EDITION.prices ? boughtPage() : shelve()), prices: pricesPage, share: sharePage, sendList: listPage, follow: followPage, profiles: profilesPage, unitsPage, placesPage, historyPage, privacy: privacyPage,
   editHome: () => homePage('edit'), firstHome: () => homePage('first'), house: (el) => visit(el.dataset.k),
   untake: (el) => { const x = S.extras().find((e) => e.id === el.dataset.k); if (!x) return; S.saveExtra({ ...x, x: 1 }); toast(t('removed', { name: x.i ? named(S.item(x.i)) : x.name }), () => S.saveExtra({ ...x, x: 0 })); },
   undoOne: (el) => { const g = [ui.back, 0, 1].flatMap((n) => history(month(n))).find((x) => x.key === el.dataset.k); if (!g) return; const again = g.list.map(({ e }) => e); again.forEach((e) => S.removeEntry(e)); buzz(); toast(t('undone'), () => { const b = again.length > 1 ? S.uid() : undefined; S.log(again.map((e) => ({ ...e, id: S.uid(), ...(b ? { b } : {}) }))); }, t('redo')); },
@@ -930,7 +964,7 @@ const acts = {
   use: (el) => useSheet(el.dataset.id),
   history: (el) => historySheet(el.dataset.id),
   tick: (el) => { const k = el.dataset.k; ui.ticked.has(k) ? ui.ticked.delete(k) : ui.ticked.add(k); buzz(); keepTicks(); render(); $(`[data-k="${k}"]`)?.focus({ preventScroll: true }); },
-  close: () => { const from = layer?.from; if (from && !tour.on) open(from); else close(); }, door: doorPage,
+  close: () => { const from = layer?.from; if (from && !tour.on) open(from); else close(); },
 };
 function filterShelf() {
   const q = norm(ui.find.trim());
@@ -949,10 +983,15 @@ document.addEventListener('click', (e) => {
 });
 document.addEventListener('input', (e) => {
   if (e.target.matches('select')) return; // told by 'change' below
+  if (e.target.matches('[data-add]')) { ui.add = e.target.value; $('.addrow .round').hidden = !ui.add.trim(); $('#ideas').innerHTML = ideas(); return; }
   if (e.target.matches('[data-find]')) { ui.find = e.target.value; filterShelf(); } if (layer && e.target.closest('#over')) layer.input?.(e.target); });
 document.addEventListener('focusin', (e) => { if (e.target.matches('#over input:not([type=file]):not([type=search])')) e.target.select?.(); });
+// a finger on a suggestion must not close the keyboard, and the page catches up after the typing
+document.addEventListener('pointerdown', (e) => { if (e.target.closest('#ideas,.addrow .round')) e.preventDefault(); });
+document.addEventListener('focusout', (e) => { if (e.target.matches('[data-add]')) setTimeout(() => { if (ui.tab === 'buy' && !layer && !tour.on && !document.activeElement?.matches('[data-add]')) render(); }, 350); });
 document.addEventListener('keydown', (e) => {
   if (tour.on) return;
+  if (e.key === 'Enter' && e.target.matches('[data-add]') && !e.isComposing) { e.preventDefault(); if (ui.add.trim()) addTyped(); else e.target.blur(); return; }
   if (e.key === 'Escape' && layer) acts.close();
   if (e.key === 'Enter' && e.target.matches('#over input:not([type=search]),#view input')) { e.preventDefault(); e.target.blur(); }
 });

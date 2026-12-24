@@ -137,12 +137,14 @@ export function startDemo(sample, friends = {}) {
   if (status.demo) return;
   if (status.house) openMouna('');
   real = { docs, dirty };
-  docs = { ...sample, settings: { ...(docs.settings || {}), span: 'month' } };
+  docs = { ...sample, settings: { ...(docs.settings || {}), ...(sample.settings || {}), span: 'month' } };
   dirty = new Set();
   play = { home: docs, others: friends };
   status.demo = true;
   changed();
 }
+/** The made-up house as it is now, to come back to it. */
+export function heldDemo() { openMouna(''); return { docs: play.home, friends: play.others }; }
 export function stopDemo() {
   if (!status.demo) return;
   ({ docs, dirty } = real);
@@ -201,6 +203,14 @@ function clear(id) {
   else if (id.startsWith('log.')) put(id, { m: docs[id].m, e: {} , wiped: Date.now() });
 }
 export function eraseAll() { openMouna(''); stopShare(); Object.keys(others).forEach(dropMouna); for (const id in docs) clear(id); commit(); }
+/** As on the first day, but for the language and the phone drawn around it. */
+export function startAgain() {
+  if (status.demo) stopDemo();
+  eraseAll();
+  const { lang, device, frame, backdrop, turned } = docs.settings || {};
+  put('settings', JSON.parse(JSON.stringify({ lang, device, frame, backdrop, turned })));
+  commit();
+}
 
 /* ---------- sharing ---------- */
 // The parts that travel. Settings such as colours stay on each phone.

@@ -1,6 +1,8 @@
 // A made-up house: a whole year of buying and using, always ending today. And two friends to follow.
 import { BY_ID } from './catalog.js';
 import { inMeasure } from './units.js';
+import { atHome } from './local.js';
+import { measureOf, moneyOf, placeOf } from './places.js';
 
 const DAY = 864e5;
 // product, usual price of one pack (or of one kilo, litre or piece when sold loose), how much of the plan is really used, how it is logged: d(ay), w(eek), m(onth), a(uto)
@@ -12,23 +14,23 @@ dish 2.4 .9 a|deterg 7.9 .8 m|sponge .8 1 m|trashbags 2.5 1 m|papertowel 1.4 1 w
 const dice = (seed) => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 const r3 = (n) => Math.round(n * 1000) / 1000;
 
-function build(list, months, now, measure, about, seed) {
+function build(list, months, now, measure, about, seed, home = null) {
   const docs = { about: { ...about, u: 1 } }, d0 = new Date(now), any = dice(seed);
   let n = 0;
   const add = (e) => { const d = new Date(e.at), m = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'), id = e.id || 'demo' + (n += 1); (docs['log.' + m] ||= { m, e: {} }).e[id] = { ...e, id }; };
   const start = new Date(d0.getFullYear(), d0.getMonth() - months, 1);
   list.forEach(([pic, price0, share, how], k) => {
-    const c = inMeasure(BY_ID[pic], measure), id = 'demo-' + pic, rate = (c.need * share) / 30;
+    const c = inMeasure(home ? atHome(BY_ID[pic], home.country, home.people) : BY_ID[pic], measure), id = 'demo-' + pic, rate = (c.need * share) / 30;
     // the price in this measure: a pound costs less than a kilo
     let price = price0 * (measure === 'us' && !c.word ? (c.unit === 'lb' ? 0.45 : 1) : 1), have = 0;
-    docs['item.' + id] = { id, pic, name: c.name, unit: c.unit, need: c.need, pack: c.pack, step: c.step, word: c.word, made: +start + k, ...(how === 'a' ? { auto: +start } : {}), ...({ strawberry: { keeps: 4 }, fish: { keeps: 2 }, lettuce: { keeps: 6 } }[pic] || {}) };
+    docs['item.' + id] = { id, pic, name: c.name, unit: c.unit, need: c.need, pack: c.pack, step: c.step, word: c.word, made: +start + k, ...(how === 'a' ? { auto: +start } : {}), ...(c.keeps ? { keeps: c.keeps } : { strawberry: { keeps: 4 }, fish: { keeps: 2 }, lettuce: { keeps: 6 } }[pic] || {}) };
     const every = { d: Math.max(1, Math.round(c.step / rate)), w: 7, m: 30, a: 1 }[how];
     for (let day = new Date(start), i = 0; +day <= now; day = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1), i += 1) {
       const shop = +day + (17.5 + (k % 3) * 0.02) * 36e5, eve = +day + (20 + any() * 1.5) * 36e5, ahead = (now - +day) / DAY;
       if (day.getDate() === 1 && i) price = Math.round(price * (1 + (any() < 0.3 ? (any() < 0.75 ? 0.05 : -0.04) : 0)) * 100) / 100;
       // the big shop on the 2nd, a small one every Saturday; nothing is bought in the last days, so the list has something on it
       const big = day.getDate() === 2, small = day.getDay() === 6 && have < rate * 7;
-      if (shop < now && (i === 0 || big || small) && !(ahead < 6 && k % 3 === 0)) {
+      if (shop < now && (i === 0 || big || small) && !(ahead < 6 && k % 3 === 0) && ahead >= (home?.dry || 0)) {
         const want = rate * (big || i === 0 ? (c.shelf === 'Vegetables' || c.shelf === 'Fruit' || c.shelf === 'Fresh' ? 9 : 34) : 8) - have, packs = Math.ceil(want / c.pack - 0.05);
         if (packs > 0) { add({ i: id, t: 'buy', q: r3(packs * c.pack), at: shop, p: price, b: 'shop' + +day }); have = r3(have + packs * c.pack); }
       }
@@ -58,4 +60,29 @@ export function demoFriends(now0, now = Date.now()) {
     'demo-emma': { name: 'Emma', write: 0, at: now - 11 * 6e4, news: 1, docs: build(some(['tomato', 'milk', 'eggs', 'banana', 'cheese', 'coffee', 'pasta', 'rolls', 'soap', 'chocolate']), 2, now, now0.measure, { name: 'Emma', face: 'strawberry', start: 1 }, 21).docs },
     'demo-noah': { name: 'Noah', write: 1, at: now - 3 * 36e5, news: 0, docs: build(some(['potato', 'apple', 'yogurt', 'chicken', 'rice', 'olive', 'tea', 'slicedbread', 'dish', 'shampoo']), 2, now, now0.measure, { name: 'Noah', face: 'pineapple', start: 1 }, 33).docs },
   };
+}
+
+/* ---------- the homes to try on the website ---------- */
+const ALL = HOUSE.map(([p]) => p).join(' ');
+export const DEMOS = {
+  new: null,
+  me: { country: 'DE', people: 1, every: 'week', months: 3, face: 'coffee', items: 'tomato potato onion banana apple milk eggs cheese yogurt ryebread bratwurst pasta coffee chocolate water rolls dish toothpaste' },
+  two: { country: 'GB', people: 2, every: 'day', months: 11, face: 'croissant', items: ALL + ' teabags crumpets bacon bakedbeans' },
+  five: { country: 'US', people: 5, every: 'day', months: 3, face: 'pineapple', items: ALL + ' corn sweetpotato grapes watermelon kefta bagels peanutbutter macncheese maplesyrup salsa ketchup chips cookies soda icecream tuna spaghetti tomatopaste diapers wipes softener conditioner deodorant facecream batteries catfood foil bleach' },
+  india: { country: 'IN', people: 4, every: 'day', months: 3, face: 'lemon', items: 'tomato potato onion eggplant chili garlic coriander banana mango lemon milk yogurt paneer eggs chicken atta rice toordal lentils chickpeas ghee mustardoil garammasala cardamom turmeric cumin mangopickle tea sugarjar salt soap deterg toothpaste matches' },
+  low: { country: 'FR', people: 4, every: 'day', months: 2, face: 'strawberry', dry: 13, items: ALL + ' baguette camembert' },
+  look: { friend: 'demo-emma' },
+};
+const HOW = { Vegetables: 'd', Fruit: 'd', Fresh: 'd', Pantry: 'w', Home: 'm' };
+const known = Object.fromEntries(HOUSE.map((x) => [x[0], x]));
+/** One of them, with its people to follow. */
+export function makeDemo(id, name, now0, now = Date.now()) {
+  const d = DEMOS[id];
+  if (!d) return { docs: {}, friends: {} };
+  if (d.friend) return { docs: demoHouse(name, now0, now), friends: demoFriends(now0, now), open: d.friend };
+  const { country, people, every, face } = d, measure = measureOf(country);
+  const list = d.items.split(' ').map((p) => { const [, price, share, how] = known[p] || [p, 2, 0.9, HOW[BY_ID[p].shelf] || 'w']; return [p, price, share, every === 'week' && how === 'd' ? 'w' : how]; });
+  const { docs } = build(list, d.months, now, measure, { name, face, country, start: 1, money: moneyOf(country) }, 11, d);
+  docs.settings = { country, people, every, measure, money: moneyOf(country), places: [placeOf(country)] };
+  return { docs, friends: id === 'two' ? demoFriends({ measure }, now) : {} };
 }

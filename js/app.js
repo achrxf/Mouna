@@ -7,7 +7,8 @@ import { draw, toBlob, toPdf } from './card.js';
 import * as S from './store.js';
 import { EDITION } from './edition.js';
 import { DEVICES, FRAMES, BACKDROPS, measure, styleOf, marksOf } from './devices.js';
-import { demoHouse, demoFriends } from './demo.js';
+import { demoHouse, demoFriends, makeDemo, DEMOS } from './demo.js';
+import { site, BAR } from './site.js';
 import { readLink } from './share.js';
 import { qrcode } from './lib/qrcode.js';
 import { month, used, toBuy, per, soldBy, compare, total, cost, moved, priceNow, guess, touched, inMonth, priceAt, daysLeft, useWithin, autoDue, usedOften, lastTime, months, history, monthly, until } from './plan.js';
@@ -65,7 +66,7 @@ const homeOf = (o) => esc(o.name || t('myHome'));
 /* ---------- pages ---------- */
 const ui = { tab: 'home', back: 0, ticked: new Set(), side: 'use', find: '' };
 /** The top of every tab: whose home it is, what this is, and what can be done here. */
-const head = (title, right = '') => { const o = S.me(), news = S.mounas().some((x) => x.news); return `<div class="top"><button class="me" data-a="profiles" aria-label="${t('profiles')}, ${homeOf(o)}">${face(o)}${news ? '<i class="dot new"></i>' : ''}</button><h1><small>${homeOf(o)}</small>${title}</h1>${demoChip(right.split('<button').length > 2)}${right}</div>${houseNote()}`; };
+const head = (title, right = '') => { const o = S.me(), news = S.mounas().some((x) => x.news); return `<div class="top"><button class="me" data-a="profiles" aria-label="${t('profiles')}, ${homeOf(o)}">${face(o)}${news ? '<i class="dot new"></i>' : ''}</button><h1><small>${homeOf(o)}</small>${title}</h1>${right}</div>${houseNote()}`; };
 const askWhat = () => t({ day: 'usedDay', week: 'usedWeek', month: 'usedMonth' }[S.settings().every] || 'usedDay');
 const TABS = ['home', 'buy', ...(EDITION.log ? ['log'] : []), 'settings'];
 const shelf = () => S.items().sort((a, b) => (S.settings().order === 'name' ? named(a).localeCompare(named(b), lang()) : (a.made || 0) - (b.made || 0)));
@@ -163,7 +164,6 @@ function emptyMouna() {
   const say = o.gone ? t('wasStopped') : line?.found ? t('listEmpty') : line?.missing && line.live ? t('notFound') : t('looking');
   return `${head(cap(month().name))}<div class="empty"><h1>${esc(o.name)}</h1><p class="quiet">${say}</p>${o.write && line?.found ? `<button class="main" data-a="add">${t('chooseItems')}</button>` : ''}${o.gone || line?.missing ? `<button class="main soft" data-a="dropHouse" data-k="${o.id}">${t('leaveHouse')}</button>` : ''}</div>`;
 }
-const demoChip = (tight) => (S.status.demo ? `<button class="chip${tight ? ' tight' : ''}" data-a="demo" aria-label="${t('stopDemo')}">${tight ? '' : t('demo')}${icon('x')}</button>` : '');
 const problem = () => (S.status.problem ? `<p class="note">${t(S.status.problem)}</p>` : '');
 /* the first screen of all */
 const welcome = () => `<div class="empty first"><div class="trio">${['tomato', 'milk', 'croissant'].map((id) => pic({ pic: id })).join('')}</div>
@@ -182,17 +182,16 @@ function render() {
   if (at?.matches('#view input:not([type=file])')) return; // someone is typing: the page is drawn again when they finish
   if (ui.back && !S.items().length) ui.back = 0;
   const back = at?.matches('#view [data-a]') && `#view [data-a="${at.dataset.a}"]` + ['k', 'v', 'id'].map((k) => (at.dataset[k] ? `[data-${k}="${at.dataset[k]}"]` : '')).join('');
-  document.documentElement.classList.toggle('newcomer', ui.tab === 'home' && !S.status.house && !S.status.demo && !S.items().length && !S.me().name);
+  document.documentElement.classList.toggle('newcomer', ui.tab === 'home' && !S.status.house && !S.items().length && !S.me().name);
   view.innerHTML = views[ui.tab]();
   if (ui.find && ui.tab === 'home') filterShelf();
   view.scrollTop = y;
   if (back) $(back)?.focus({ preventScroll: true });
   // a long title gets smaller before it breaks
-  const h = $('.top h1', view), chip = $('.top .chip:not(.tight)', view);
-  if (chip && h.scrollWidth > h.clientWidth + 1) { chip.classList.add('tight'); chip.innerHTML = icon('x'); }
+  const h = $('.top h1', view);
   for (let z = 28; h && h.scrollWidth > h.clientWidth + 1 && z > 17;) h.style.fontSize = `${(z -= 1) / 16}rem`;
   $('.tabs').innerHTML = TABS.map((k) => `<button data-a="tab" data-k="${k}" ${k === ui.tab ? 'aria-current="page"' : ''}>${icon(k)}<span>${t(k)}</span></button>`).join('');
-  awake(); badge(); tour.place(); guard();
+  awake(); badge(); tour.place(); guard(); site.show();
 }
 /* keep the screen on while shopping, and show on the app's icon how many things to buy */
 let lamp = null;
@@ -903,12 +902,35 @@ const scenes = {
   people: () => { shut(); profilesPage(); }, share: () => { shut(); sharePage(); }, look: () => { shut(); lookPage(); }, shopping: () => { shut(); shoppingPage(); }, units: () => { shut(); unitsPage(); }, places: () => { shut(); placesPage(); },
   data: () => { shut(); dataPage(); }, end: () => { shut(); go('home'); },
 };
-function playHouse() { if (!S.status.demo) S.startDemo(demoHouse(t('myHome'), S.settings()), demoFriends(S.settings())); else if (S.status.house) S.openMouna(''); ui.ticked = new Set(); ui.back = 0; ui.side = 'use'; }
-function leaveHouse() { shut(); S.stopDemo(); ui.back = 0; ui.side = 'use'; loadTicks(); }
+const fromStart = () => { ui.ticked = new Set(); ui.back = 0; ui.side = 'use'; ui.find = ''; };
+let demo = '', aside = null; // the made-up home of the website that is open, and what became of it while the tutorial runs
+function playHouse() {
+  if (demo && !aside) { aside = { id: demo, ...S.heldDemo() }; S.stopDemo(); demo = ''; }
+  if (!S.status.demo) S.startDemo(demoHouse(t('myHome'), S.settings()), demoFriends(S.settings())); else if (S.status.house) S.openMouna('');
+  fromStart();
+}
+function leaveHouse() {
+  shut(); S.stopDemo(); demo = ''; fromStart(); loadTicks();
+  if (aside) { const { id, docs, friends } = aside; aside = null; demo = id; S.startDemo(docs, friends); }
+}
+/* the homes to try on the website: k is one of DEMOS, or nothing for one's own */
+function tryHome(k) {
+  if (tour.on) $('#coach .stop').click();
+  shut(); hush(); S.stopDemo(); demo = ''; fromStart(); loadTicks();
+  if (k in DEMOS) {
+    const { docs, friends, open: to } = makeDemo(k, t('demo' + k[0].toUpperCase() + k.slice(1)), S.settings());
+    demo = k; S.startDemo(docs, friends); if (to) S.openMouna(to); fromStart();
+  }
+  setHash(demo); go('home');
+}
+const setHash = (k) => { if (!window.claude && (k || location.hash.startsWith('#demo-'))) window.history.replaceState(window.history.state, '', k ? '#demo-' + k : location.pathname + location.search); };
+const hashDemo = () => { const k = /^#demo-(\w+)$/.exec(location.hash)?.[1]; return site.on && k in DEMOS ? k : ''; };
+site.setup({ t, icon, now: () => demo || aside?.id || '', demo: tryHome, empty: () => !S.items().length && !S.me().name && !S.mounas().length,
+  reset: () => { if (tour.on) $('#coach .stop').click(); shut(); S.startAgain(); tour.forget(); fromStart(); keepTicks(); go('home'); toast(t('siteDone')); } });
 tour.setup({ t, icon, scenes, prices: () => EDITION.prices, card: () => EDITION.card, words: () => !EDITION.card, free: () => !EDITION.prices, log: () => EDITION.log, homes: () => EDITION.homes > 1, begin: playHouse, web: () => !window.claude && !droid && !matchMedia('(display-mode:standalone)').matches, end: (all) => { leaveHouse(); if (S.items().length && !all) { go('settings'); learnPage(); } else go(S.items().length ? 'settings' : 'home'); } });
 const fresh = () => tour.chapters().some((c) => c.fresh);
 const learnPage = () => panel(t('tutorial'), () => `<p class="quiet">${t('tutorialNote')}</p><div class="cells">${tour.chapters().map((c) => `<button class="cell" data-a="chapter" data-k="${c.k}">${icon(c.icon)}<span>${t(c.k)}</span>${c.done ? `<span class="good">${icon('check')}</span>` : c.fresh ? `<em>${t('isNew')}</em>` : ''}${icon('next')}</button>`).join('')}</div>
-<button class="main" style="margin-top:20px" data-a="tour">${t('startTour')}</button><button class="main soft" style="margin-top:10px" data-a="film">${t('playItself')}</button><button class="plain" data-a="demo">${S.status.demo ? t('stopDemo') : t('lookAround')}</button>`, {
+<button class="main" style="margin-top:20px" data-a="tour">${t('startTour')}</button><button class="main soft" style="margin-top:10px" data-a="film">${t('playItself')}</button>`, {
   on: { chapter: (el) => { shut(); tour.start(el.dataset.k); }, film: () => { shut(); tour.start('', true); } },
 });
 async function backup() {
@@ -932,7 +954,7 @@ function theme() {
 function stepBack() {
   if (tour.on || layer) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   else if (ui.tab !== 'home') go('home');
-  else if (S.status.demo) { leaveHouse(); go('home'); }
+  else if (S.status.demo) tryHome('');
   else return false;
   return true;
 }
@@ -959,7 +981,6 @@ const acts = {
   side: (el) => { ui.side = el.dataset.k; render(); }, backup, device: devicePage,
   set: (el) => { const { k, v } = el.dataset; S.saveSettings({ [k]: v }); if (layer?.again) refocus(el); },
   toggle: (el) => { S.saveSettings({ [el.dataset.k]: !S.settings()[el.dataset.k] }); if (layer?.again) refocus(el); },
-  demo: () => { shut(); if (S.status.demo) leaveHouse(); else playHouse(); go('home'); },
   use: (el) => useSheet(el.dataset.id),
   history: (el) => historySheet(el.dataset.id),
   tick: (el) => { const k = el.dataset.k; ui.ticked.has(k) ? ui.ticked.delete(k) : ui.ticked.add(k); buzz(); keepTicks(); render(); $(`[data-k="${k}"]`)?.focus({ preventScroll: true }); },
@@ -991,7 +1012,7 @@ document.addEventListener('keydown', (e) => {
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) return; S.wake(); settle(); if (!layer) render(); });
 addEventListener('online', () => S.wake());
-addEventListener('hashchange', welcomeLink);
+addEventListener('hashchange', () => { const k = hashDemo(); if (k && k !== demo) tryHome(k); else welcomeLink(); });
 
 document.addEventListener('change', (e) => {
   const el = e.target;
@@ -1013,8 +1034,11 @@ function fit() {
   root.classList.toggle('desk', on);
   $('#screen').style.setProperty('--text', now.text === 'l' ? 1.14 : 1);
   $('#screen').style.setProperty('--pics', { s: '76px', m: '102px', l: '150px' }[now.pics] || '102px');
-  if (!on) { main.removeAttribute('style'); bars.innerHTML = ''; return; }
-  const high = innerHeight - 56, m = measure(now.device, now.turned, high, innerWidth - 56);
+  if (!on) { site.place(false); main.removeAttribute('style'); bars.innerHTML = ''; return; }
+  let m = measure(now.device, now.turned, innerHeight - 56, innerWidth - 56);
+  const beside = (innerWidth - m.width) / 2 > 320;
+  site.place(beside);
+  if (site.on && !beside) m = measure(now.device, now.turned, innerHeight - 56 - BAR, innerWidth - 56);
   main.style.cssText = styleOf(m, now.frame);
   Object.assign(main.dataset, { cam: m.d.cam, extra: m.d.extra || '' });
   main.toggleAttribute('data-over', m.over);
@@ -1039,7 +1063,7 @@ S.onChange((what) => {
 await useLang(S.savedLang()).catch(() => {});
 fit();
 S.start().then(() => {
-  wordsOf(S.settings().country); loadTicks(); settle(); theme(); render(); welcomeLink();
+  wordsOf(S.settings().country); loadTicks(); settle(); theme(); render(); hashDemo() ? tryHome(hashDemo()) : welcomeLink();
   // the shortcuts on the app's icon
   const want = new URLSearchParams(location.search).get('go');
   if (want) { history0(); if (want === 'buy') go('buy'); else if (want === 'quick' && !S.status.look && S.items().some((it) => S.left(it.id))) quickPage(); }

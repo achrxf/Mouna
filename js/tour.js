@@ -67,6 +67,7 @@ export const tour = {
     });
   },
   chapters: () => CHAPTERS.filter(([, , all]) => all.some(([, , , when]) => !when || app[when]())).map(([k, icon, all]) => ({ k, icon, done: learnt.includes(k), fresh: !learnt.includes(k) && all.some((s) => s[4]) })),
+  forget() { learnt.length = 0; try { localStorage.removeItem(DONE); } catch { /* fine */ } },
   /** One chapter, or everything from the start. */
   start(chapter, byItself = false) {
     whole = !chapter || chapter === 'short'; alone = byItself; tour.on = true; scene = ''; at = 0;

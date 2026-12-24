@@ -419,3 +419,32 @@ footer.two{display:flex;gap:10px}
 .seat{display:flex;align-items:center;gap:12px;min-height:52px}
 .seat b{flex:1;font-weight:500;line-height:1.35}
 .seat .pill{background:var(--ground)}
+
+/* the website around the app: homes to try, and starting again */
+#site{font-size:15px;line-height:1.35}
+#site button{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:500;text-align:start}
+#site svg{width:20px;height:20px;flex:none}
+#site .list button[data-k=demo]{display:block;width:100%;padding:9px 12px;border-radius:14px}
+#site .list button[data-k=demo]:hover{background:var(--ground)}
+#site .list [aria-current]{background:var(--ink)!important;color:var(--ground)}
+#site .list b{display:block;font-weight:500}
+#site small,#site p{color:var(--quiet);font-size:13px;line-height:1.4}
+#site [aria-current] small{color:inherit;opacity:.8}
+#site h2{font-size:15px;font-weight:600;margin:16px 12px 2px}
+#site p{margin:0 12px 8px}
+#site .again{width:100%;padding:0 12px;margin-top:8px;border-radius:14px;border-top:0}
+.site-side #site{position:fixed;inset-inline-start:24px;top:50%;transform:translateY(-50%);width:272px;max-height:calc(100% - 48px);overflow:auto;background:var(--field);border-radius:28px;padding:12px;z-index:5}
+.site-side #site .line{display:none}
+.site-bar body{display:flex;flex-direction:column}
+.site-bar #stage{flex:1;min-height:0;height:auto}
+.site-bar #site{position:relative;z-index:20;flex:none;background:var(--field);padding-top:env(safe-area-inset-top)}
+.site-bar:not(.desk) .screen{--up:0px}
+.site-bar #site .line{display:flex;margin:0;justify-content:space-between;height:48px;padding:0 10px;border-bottom:1px solid var(--line)}
+.site-bar #site .line button{padding:0 8px;min-width:0}
+.site-bar #site .line span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.site-bar #site .line button:last-child{flex:none}
+.site-bar #site .line button:first-child svg:last-child{width:16px;transform:rotate(90deg)}
+.site-bar #site .list{position:absolute;inset-inline:8px;top:calc(100% + 8px);max-width:420px;max-height:calc(100vh - 80px);max-height:calc(100dvh - 80px);overflow:auto;background:var(--field);border-radius:24px;padding:10px;box-shadow:0 18px 50px #0003}
+.site-bar #pick{top:62px}
+#site .list[hidden]{display:none}
+#site small,#site p{text-wrap:pretty}

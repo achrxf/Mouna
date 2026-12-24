@@ -482,7 +482,6 @@ footer.two{display:flex;gap:10px}
 .rows .row .choose{margin:0;flex:0 1 auto;max-width:46%}
 .stock b,.rows .row b{hyphens:auto}
 @media (max-width:350px){.stock{gap:6px}.stock .pic{flex-basis:42px;width:42px}.stock b{font-size:15px}.stock .lots{gap:0}.stock .lots label{width:50px}.stock .lots .round{width:40px;height:40px}.rows .row .choose{max-width:36%}.rows .row .choose select{padding-inline:12px 32px}.rows .row .choose svg{inset-inline-end:10px}.rows .row:has(.choose){gap:8px}}
-@media (max-height:700px){.sheet .hero .pic{width:150px}}
 
 /* the first page: a shelf that shows what Mouna is for */
 .newcomer .view{padding-block:calc(14px + var(--up)) calc(22px + var(--down))}
@@ -613,3 +612,4 @@ footer.two{display:flex;gap:10px}
 #menu .sheet:has(.search){height:82%}
 @media (max-width:350px){.plan .round{width:40px;height:40px}.plan .lots label{width:50px}.plan>b{font-size:15px}.plan{gap:4px}}
 @media (max-height:640px){.hero .filled{width:96px}.plan{min-height:58px}.hero h2{font-size:22px}}
+.sheet .hero .filled .pic{width:100%}

@@ -11,7 +11,7 @@ import { demoHouse, demoFriends, makeDemo, DEMOS } from './demo.js';
 import { site, BAR } from './site.js';
 import { readLink } from './share.js';
 import { qrcode } from './lib/qrcode.js';
-import { month, used, toBuy, per, soldBy, compare, total, cost, moved, priceNow, guess, touched, inMonth, priceAt, daysLeft, useWithin, months, history, lowest, target, quarter, byMonth, full } from './plan.js';
+import { month, used, toBuy, per, soldBy, compare, total, cost, moved, priceNow, guess, touched, inMonth, priceAt, daysLeft, useWithin, months, history, lowest, quarter } from './plan.js';
 import { BOUNDS, OWN } from './bounds.js';
 import { tour } from './tour.js';
 
@@ -140,8 +140,7 @@ function buyList() {
     return `<div class="take" data-line="${x.key}"><button class="row" data-a="tick" data-k="${x.key}" aria-pressed="${ui.ticked.has(x.key)}">${inside}<span class="tick">${icon('check')}</span></button>${x.extra ? `<button class="round" data-a="untake" data-k="${x.extra}" aria-label="${t('takeOff')}, ${esc(x.it ? named(x.it) : x.name)}">${icon('x')}</button>` : ''}</div>`;
   };
   const count = got.length ? got : list, sum = count.reduce((a, x) => a + x.worth, 0), none = count.filter((x) => x.it && !priceNow(x.it.id)).length;
-  const now = list.filter((x) => !x.due), later = list.filter((x) => x.due), title = (l) => (now.length && later.length ? `<h2 class="head">${l}</h2>` : '');
-  return `${now.length ? `${title(t('runOut'))}<div class="rows">${now.map(line).join('')}</div>` : ''}${later.length ? `<h2 class="head">${t('monthShop', { m: month().name })}</h2><div class="rows">${later.map(line).join('')}</div>` : ''}
+  return `<div class="rows">${list.map(line).join('')}</div>
 ${show || got.length ? `<div class="dock">${show && list.some((x) => x.it) ? `<div class="bill"><span>${got.length ? t('inBasket') : t('total')}</span><b>${sum ? `≈ ${money(sum)}` : '–'}</b></div>${none ? missing(none) : ''}` : ''}${look || !got.length ? '' : `<button class="main" data-a="bought">${t('doneShopping', { n: got.length })}</button>`}</div>` : ''}`;
 }
 /* what someone may be typing: first what is on the shelf, then what could be */
@@ -176,7 +175,7 @@ const missing = (n) => (S.status.look ? `<p class="quiet small">${t('withoutPric
 /** What the list has: everything that is at its minimum, and what was added by hand. */
 function wanted() {
   const aisle = (it) => { const k = SHELVES.indexOf(BY_ID[it.pic]?.shelf); return k < 0 ? 99 : k; };
-  const list = shelf().map((it) => { const { n, due } = toBuy(it); return { key: 'it:' + it.id, it, n, due, worth: guess(it, n) }; }).filter((x) => x.n > 0).sort((a, b) => aisle(a.it) - aisle(b.it));
+  const list = shelf().map((it) => { const { n } = toBuy(it); return { key: 'it:' + it.id, it, n, worth: guess(it, n) }; }).filter((x) => x.n > 0).sort((a, b) => aisle(a.it) - aisle(b.it));
   for (const x of S.extras()) { const it = x.i && S.item(x.i); if (x.i && (!it || it.gone)) continue; list.push(it ? { key: 'also:' + x.id, extra: x.id, it, n: x.n, worth: guess(it, x.n) } : { key: 'also:' + x.id, extra: x.id, name: BY_ID[x.pic] ? nameOf(x.pic) : x.name || '', n: x.n, worth: 0, ...(BY_ID[x.pic] ? { make: { ...asHere([x.pic])[x.pic], pic: x.pic } } : {}) }); }
   return { list };
 }
@@ -369,26 +368,25 @@ const unitAfter = (it, n) => (it.unit === 'pcs' ? '' : unitName(it.unit, n));
 /* one product: how much there is, how much a month takes, and when to buy. Closing it keeps the changes too. */
 function useSheet(id) {
   const it = S.item(id), have = S.left(id), step = { have: it.step, need: Math.max(it.step, half(it)), min: it.step };
-  const st = { have, need: it.need, min: it.min >= 0 ? it.min : -1, monthly: byMonth(it) }, was = { ...st };
-  const all = () => (st.monthly ? st.need : full(it)), low = () => (st.min >= 0 ? st.min : quarter(all(), it.step)), value = (k) => (k === 'min' ? low() : st[k]);
-  const show = () => { for (const k of ['have', 'need', 'min']) { const el = $(`.plan [data-f=${k}]`); if (el && el !== document.activeElement) el.value = fmt(value(k)); if (el) el.nextElementSibling.textContent = unitAfter(it, value(k)); } refill($('.hero'), it, st.have, Math.max(all(), low() + it.step), low()); };
+  const st = { have, need: it.need, min: it.min >= 0 ? it.min : -1 }, was = { ...st };
+  const low = () => (st.min >= 0 ? st.min : quarter(st.need, it.step)), value = (k) => (k === 'min' ? low() : st[k]);
+  const show = () => { for (const k of ['have', 'need', 'min']) { const el = $(`.plan [data-f=${k}]`); if (el && el !== document.activeElement) el.value = fmt(value(k)); if (el) el.nextElementSibling.textContent = unitAfter(it, value(k)); } refill($('.hero'), it, st.have, Math.max(st.need, low() + it.step), low()); };
   const keep = () => {
     const now = S.item(id), made = told2(id, st.have);
-    if (st.need !== was.need || st.min !== was.min || st.monthly !== was.monthly) { const { min: _, monthly: __, ...rest } = now; S.saveItem({ ...rest, need: st.need > 0 ? st.need : now.need, ...(st.min >= 0 ? { min: st.min } : {}), ...(st.monthly ? {} : { monthly: false }) }); }
+    if (st.need !== was.need || st.min !== was.min) S.saveItem({ ...now, need: st.need > 0 ? st.need : now.need, ...(st.min >= 0 ? { min: st.min } : {}) });
     if (made.length) { const back = S.log(made); buzz(); return () => toast(`${named(it)}: ${plainText(t('left', { n: amount(st.have, it) }))}`, () => S.unlog(back)); }
     return () => {};
   };
-  const row = (k, l, more = '') => `<div class="plan" data-row="${k}"><b>${l}</b>${more}<div class="lots"><button class="round" data-a="less" data-k="${k}" aria-label="${t('less')}, ${l}">${icon('minus')}</button><label><input data-f="${k}" inputmode="decimal" autocomplete="off" aria-label="${l}" value="${fmt(value(k))}"><small class="quiet">${esc(unitAfter(it, value(k)))}</small></label><button class="round" data-a="more" data-k="${k}" aria-label="${t('more')}, ${l}">${icon('plus')}</button></div></div>`;
+  const row = (k, l) => `<div class="plan" data-row="${k}"><b>${l}</b><div class="lots"><button class="round" data-a="less" data-k="${k}" aria-label="${t('less')}, ${l}">${icon('minus')}</button><label><input data-f="${k}" inputmode="decimal" autocomplete="off" aria-label="${l}" value="${fmt(value(k))}"><small class="quiet">${esc(unitAfter(it, value(k)))}</small></label><button class="round" data-a="more" data-k="${k}" aria-label="${t('more')}, ${l}">${icon('plus')}</button></div></div>`;
   open({
     label: named(it), leave: keep,
     html: () => `<div class="grab acts">${round('dots', t('options'), 'menu')}<i></i>${round('x', t('close'), 'close')}</div>
-<div class="hero">${filled(it, st.have, Math.max(all(), low() + it.step), low())}<h2>${label(it)}</h2></div>
-<div class="plans ${st.monthly ? '' : 'off'}">${row('have', t('leftNow'))}${row('need', t('perMonth'), `<button data-a="monthly" role="switch" aria-checked="${st.monthly}" aria-label="${t('perMonth')}"><i class="switch"></i></button>`)}${row('min', t('minimum'))}</div>
+<div class="hero">${filled(it, st.have, Math.max(st.need, low() + it.step), low())}<h2>${label(it)}</h2></div>
+<div class="plans">${row('have', t('leftNow'))}${row('need', t('whenFull'))}${row('min', t('minimum'))}</div>
 <button class="main" data-a="save">${t('save')}</button>`,
     on: {
       less: ({ dataset: { k } }) => { st[k] = stepTo(value(k), step[k], false); if (k === 'need') st.need = Math.max(step.need, st.need); show(); buzz(); },
       more: ({ dataset: { k } }) => { st[k] = stepTo(value(k), step[k], true); show(); buzz(); },
-      monthly: (el) => { st.monthly = !st.monthly; el.setAttribute('aria-checked', st.monthly); $('.plans').classList.toggle('off', !st.monthly); show(); },
       menu: () => { const say = keep(); menuSheet(id); say(); }, save: () => close(),
     },
     input: (el) => { const v = num(el.value), { f } = el.dataset; if (Number.isNaN(v)) { if (!el.value.trim() && f === 'have') st.have = 0; } else if (f !== 'need' || v > 0) st[f] = v; show(); },
@@ -529,45 +527,34 @@ function addPage() {
 /* the products as this home buys them, and putting them on the shelf */
 const asHere = (ids) => Object.fromEntries(ids.map((id) => [id, inMeasure(atHome(BY_ID[id], S.me().country || S.settings().country), S.settings().measure)]));
 const itemOf = (c, made) => ({ id: S.uid(), pic: c.id, name: c.name, unit: c.unit, need: c.need, pack: c.pack, step: c.step, word: c.word, made, ...(c.keeps ? { keeps: c.keeps } : {}) });
-/* the second step, for each product: how much there is, what a month takes, and when to buy.
-   One of the three is chosen, and minus and plus are for that one. A second tap on a number is for typing it. */
+/* the next two steps, one question each: how much there is when the shelf is full (a guess, to change), then how much there is now */
 const half = (it) => Math.max(it.step, round3(Math.round(it.pack / 2 / it.step) * it.step));
-function amountsPage(list, st, from) {
-  st.plan ||= {}; st.monthly ??= S.settings().monthly !== false;
-  list.forEach((it) => { st.plan[it.id] ||= { have: 0, need: it.need, min: -1, on: 'have' }; });
-  const of = (id) => list.find((x) => x.id === id), all = (it) => { const p = st.plan[it.id]; return st.monthly ? p.need : Math.max(it.pack, p.have); }, low = (it) => { const p = st.plan[it.id]; return p.min >= 0 ? p.min : quarter(all(it), it.step); };
-  const value = (it, k) => (k === 'min' ? low(it) : st.plan[it.id][k]), names = { have: t('leftNow'), need: t('perMonth'), min: t('minimum') };
-  const boxes = (it) => ['have', ...(st.monthly ? ['need'] : []), 'min'].map((k) => `<button data-a="box" data-id="${it.id}" data-k="${k}" aria-pressed="${st.plan[it.id].on === k}"><small>${names[k]}</small><span><b>${fmt(value(it, k))}</b> ${esc(unitAfter(it, value(it, k)))}</span></button>`).join('');
-  const card = (it) => `<div class="setup" data-id="${it.id}"><div class="who">${filled(it, st.plan[it.id].have, all(it), low(it))}<b>${label(it)}</b><div class="lots"><button class="round" data-a="less" data-id="${it.id}" aria-label="${t('less')}, ${label(it)}">${icon('minus')}</button><button class="round" data-a="more" data-id="${it.id}" aria-label="${t('more')}, ${label(it)}">${icon('plus')}</button></div></div><div class="boxes">${boxes(it)}</div></div>`;
-  const show = (it) => { const el = $(`.setup[data-id="${it.id}"]`); $('.boxes', el).innerHTML = boxes(it); refill(el, it, st.plan[it.id].have, Math.max(all(it), low(it) + it.step), low(it)); };
-  const move = (id, up) => { const it = of(id), p = st.plan[id], k = p.on, by = k === 'min' ? it.step : half(it), n = stepTo(value(it, k), by, up); p[k] = k === 'need' ? Math.max(by, n) : n; buzz(); show(it); };
-  const type = (el, it, k) => {
-    const old = $('b', el), box = Object.assign(document.createElement('input'), { inputMode: 'decimal', autocomplete: 'off', value: fmt(value(it, k)) });
-    box.setAttribute('aria-label', names[k]); old.replaceWith(box); box.focus(); box.select();
-    box.onblur = () => { const v = num(box.value); if (!Number.isNaN(v) && (k !== 'need' || v > 0)) st.plan[it.id][k] = v; if ($(`.setup[data-id="${it.id}"]`)) show(it); };
-  };
-  open({
-    page: true, label: t('howMuchHave'), from,
-    html: () => `<header>${round('back', t('back'), 'close')}<h1>${t('howMuchHave')}</h1></header><main>
-<button class="flip-row whole" data-a="monthly" role="switch" aria-checked="${st.monthly}"><span>${t('planMonth')}<small class="quiet">${t(st.monthly ? 'planOn' : 'planOff')}</small></span><i class="switch"></i></button>
-${list.map(card).join('')}</main><footer><button class="main" data-a="save">${t('putShelf')}</button></footer>`,
+function amountsPage(list, st, from, k = 'need') {
+  st.plan ||= {};
+  list.forEach((it) => { st.plan[it.id] ||= { need: it.need, have: 0 }; });
+  const now = k === 'have', of = (id) => list.find((x) => x.id === id);
+  const row = (it) => { const v = st.plan[it.id]; return `<div class="stock" data-id="${it.id}">${now ? filled(it, v.have, v.need, 0) : pic(it)}<b>${label(it)}</b><div class="lots"><button class="round" data-a="less" data-id="${it.id}" aria-label="${t('less')}, ${label(it)}">${icon('minus')}</button><label><input data-id="${it.id}" inputmode="decimal" autocomplete="off" aria-label="${label(it)}" value="${fmt(v[k])}"><small class="unit quiet">${esc(unitAfter(it, v[k]))}</small></label><button class="round" data-a="more" data-id="${it.id}" aria-label="${t('more')}, ${label(it)}">${icon('plus')}</button></div></div>`; };
+  const show = (it, typing) => { const el = $(`.stock[data-id="${it.id}"]`), v = st.plan[it.id]; if (!typing) $('input', el).value = fmt(v[k]); $('.unit', el).textContent = unitAfter(it, v[k]); if (now) refill(el, it, v.have, v.need, 0); };
+  const move = (id, up) => { const it = of(id), v = st.plan[id], n = stepTo(v[k], half(it), up); v[k] = now ? n : Math.max(half(it), n); buzz(); show(it); };
+  const self = {
+    page: true, label: t(now ? 'haveTitle' : 'needTitle'), from,
+    html: () => `<header>${round('back', t('back'), 'close')}<h1>${t(now ? 'haveTitle' : 'needTitle')}</h1></header><main><p class="quiet" style="margin:0 2px 8px">${t(now ? 'haveNote' : 'needNote')}</p><div class="rows">${list.map(row).join('')}</div></main><footer><button class="main" data-a="save">${t(now ? 'putShelf' : 'nextStep')}</button></footer>`,
     on: {
       less: (el) => move(el.dataset.id, false), more: (el) => move(el.dataset.id, true),
-      box: (el) => { const it = of(el.dataset.id), p = st.plan[it.id], { k } = el.dataset; if (el.querySelector('input')) return; if (p.on === k) { type(el, it, k); return; } p.on = k; show(it); $(`.setup[data-id="${it.id}"] [data-k=${k}]`).focus({ preventScroll: true }); },
-      monthly: () => { st.monthly = !st.monthly; list.forEach((it) => { const p = st.plan[it.id]; if (p.on === 'need') p.on = 'have'; }); paint(); $('.whole').focus({ preventScroll: true }); },
       save: () => {
-        document.activeElement?.blur?.();
+        if (!now) { amountsPage(list, st, self, 'have'); return; }
         // the first time: what was guessed from the phone stays, wherever it travels
         if (!S.me().name) { const { country, measure, money, places } = S.settings(); S.saveProfile({ name: t('myHome'), face: 'avocado', country }); S.saveSettings({ country, measure, money, places }); }
-        if ((S.settings().monthly !== false) !== st.monthly) S.saveSettings({ monthly: st.monthly });
-        S.saveItems(list.map((it) => { const p = st.plan[it.id]; return { ...it, need: p.need, ...(p.min >= 0 ? { min: p.min } : {}), ...(st.monthly ? {} : { monthly: false }) }; }));
+        S.saveItems(list.map((it) => ({ ...it, need: st.plan[it.id].need })));
         const log = [...list.filter((it) => st.plan[it.id].have > 0).map((it) => ({ i: it.id, t: 'count', q: st.plan[it.id].have })), ...list.filter((it) => st.paid[it.id]).map((it) => ({ i: it.id, t: 'price', p: st.paid[it.id] }))];
         if (log.length) S.log(log);
         if (!S.status.demo) navigator.storage?.persist?.().catch(() => {}); // ask the browser not to clear it by itself
         layer = null; ui.tab = 'home'; close(); $('#view').scrollTop = 0; buzz();
       },
     },
-  });
+    input: (el) => { const v = num(el.value), it = of(el.dataset.id); if (v > 0 || (now && (v === 0 || !el.value.trim()))) st.plan[it.id][k] = v || 0; show(it, true); },
+  };
+  open(self);
 }
 
 /* something with no picture */

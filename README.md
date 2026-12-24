@@ -3,9 +3,9 @@
 A phone app for what the house uses each month: what is left, what to buy, and what was used.
 
 - **Offline**: one home, kept on the phone. No account, and nothing is sent anywhere.
-- **Starting**: pick products from the pictures, then say for each how much there is, what a month takes, and when to buy. Everything but the first is filled in already and can be changed.
+- **Starting**: pick products from the pictures, say how much of each there is when the shelf is full (filled in already, to change), then how much there is now.
 - **Shelf**: every product and how much is left. Tap one for minus and plus, or "Update amounts" for many at once. What runs out fades. Closing keeps the change, with an undo.
-- **Buy**: "Running out" is what has reached its minimum. "For the month" is what is missing to have a month of it, once each month, for the products planned by the month (a switch, on at first; without it a product only waits for its minimum, and is bought up to what is usually there). Type anything else straight into the list. Tick what you bought, then put it on the shelf with one tap. The list can be sent as a message.
+- **Buy**: one list. A product is on it once it has reached its minimum, with enough to be full again. The minimum is a quarter of full, and can be changed on the product. Type anything else straight into the list. Tick what you bought, then put it on the shelf with one tap. The list can be sent as a message.
 - **History**: everything logged in this month and the last one, each with its own undo. In Settings.
 - **Products**: 227 drawn products. Everyday ones are always there, with those of the country in the profile; the others are found by searching. Anything else gets a container and a name, or a photo.
 - **Units**: kilos and litres, or pounds and gallons, and each product can have its own (Settings > Units).
@@ -30,7 +30,7 @@ Open http://localhost:8000. Opening `index.html` by double click does not work, 
 
 Push this folder, then Settings > Pages > Deploy from a branch > `main` / root. Open the address on the phone and choose "Add to Home Screen". It then works without internet.
 
-After changing files, raise the version in `sw.js` (`mouna-18`, `mouna-19`...) so phones fetch the new ones.
+After changing files, raise the version in `sw.js` (`mouna-19`, `mouna-20`...) so phones fetch the new ones.
 
 ## Android app
 

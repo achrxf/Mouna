@@ -24,37 +24,15 @@ export function pace(it, now = Date.now()) {
   return days < 7 || uses.length < 2 ? 0 : uses.reduce((a, e) => a + e.q, 0) / days;
 }
 
-/** What this home keeps when it is well stocked. Nobody is asked: it is how much there was, the last three times, before it went down again. */
-export function full(it) {
-  const some = entriesOf(it.id).filter((e) => e.q).slice(-150), up = (e) => (e.t === 'use' ? -e.q : e.t === 'price' ? 0 : e.q);
-  let have = left(it.id) - some.reduce((a, e) => a + up(e), 0), rising = true;
-  const tops = [];
-  for (const e of some) { const d = up(e); if (d < 0 && rising && have > 0) tops.push(have); if (d) rising = d > 0; have += d; }
-  if (rising && have > 0) tops.push(have);
-  return Math.max(it.pack, ...tops.slice(-3)); // the most of three: a small correction is not a refill
-}
 const inSteps = (n, step) => Math.round(Math.floor(n / step + 1e-6) * step * 1000) / 1000;
-/** Some products are planned by the month (the usual), others only wait for their minimum. */
-export const byMonth = (it) => it.monthly !== false;
-/** What there is when the shelf is as it should be. */
-export const target = (it) => (byMonth(it) ? it.need : full(it));
-/** The minimum when nobody chose one: a quarter, about a week, or one step when that is less. */
-export const quarter = (amount, step) => Math.max(inSteps(amount / 4, step), step <= amount / 3 + 1e-6 ? step : 0);
-export const lowest = (it) => (it.min >= 0 ? it.min : quarter(target(it), it.step));
-/** Whether this month's shopping was done for it: something was bought, or there was enough at some moment. */
-function stocked(it, now) {
-  const { from } = month(0, new Date(now)), some = entriesOf(it.id).filter((e) => e.at >= from && e.q);
-  if (some.some((e) => e.t === 'buy')) return true;
-  let have = left(it.id);
-  for (let k = some.length; k >= 0; k -= 1) { if (have >= it.need * 0.95) return true; if (k) have += some[k - 1].t === 'use' ? some[k - 1].q : -some[k - 1].q; }
-  return false;
-}
-/** Packs to buy, and why: 'low' when it is at its minimum, 'due' when the month began and there is not a month of it. */
-export function toBuy(it, now = Date.now()) {
-  const have = left(it.id), min = lowest(it), short = Math.round((Math.max(target(it), min + it.step) - have) / it.pack - 0.01);
-  if (have <= min) return { n: Math.max(1, short, Math.floor((min - have) / it.pack + 1e-6) + 1), low: true, due: false };
-  const due = byMonth(it) && short > 0 && !stocked(it, now);
-  return { n: due ? short : 0, low: false, due };
+/** The minimum when nobody chose one: a quarter of a full shelf, or one step when that is less. */
+export const quarter = (full, step) => Math.max(inSteps(full / 4, step), step <= full / 3 + 1e-6 ? step : 0);
+export const lowest = (it) => (it.min >= 0 ? it.min : quarter(it.need, it.step));
+/** Packs to buy. Nothing until it is at its minimum, then enough to be full again. `need` is how much there is when the shelf is full. */
+export function toBuy(it) {
+  const have = left(it.id), min = lowest(it);
+  if (have > min) return { n: 0, low: false };
+  return { n: Math.max(1, Math.round((Math.max(it.need, min + it.step) - have) / it.pack - 0.01), Math.floor((min - have) / it.pack + 1e-6) + 1), low: true };
 }
 
 /** Prices are per pack; for things sold loose, per kilo, pound, litre, gallon or piece. */

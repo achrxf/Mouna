@@ -22,7 +22,7 @@ const OTHER = { metric: { lb: 'kg', oz: 'g', gal: 'L', floz: 'L' }, us: { kg: 'l
 export function inUnit(it, to) {
   const f = SHOP[`${it.unit}>${to}`] || factor(it.unit, to);
   if (!f || it.unit === to) return { ...it, unit: to };
-  return { ...it, unit: to, need: nice(it.need * f), pack: nice(it.pack * f), step: nice(it.step * f), was: it.was || it.unit };
+  return { ...it, unit: to, need: nice(it.need * f), pack: nice(it.pack * f), step: nice(it.step * f), ...(it.min > 0 ? { min: nice(it.min * f) } : {}), was: it.was || it.unit };
 }
 /** An item, or a product from the catalogue, in kilos and litres or in pounds and gallons. */
 export function inMeasure(it, measure) {

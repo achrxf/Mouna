@@ -2,14 +2,15 @@
 
 A phone app for what the house uses each month: what is left, what to buy, and what was used.
 
-- **Profiles**: a home is a profile with a name, a face and a country. It is the first thing the app asks for. Two people can change it, its owner included; anyone with the looking link can follow it. The home of someone else can be added too.
-- **Home**: the shelf. "What did you use?" logs a day, a week or a month at once by tapping pictures, or you only say what is left. Hold a picture for everything you can do with it. Removing a thing keeps its past months.
-- **Buy**: what is needed for the next 7 days, for the rest of the month, or with the next month too, with how much and why. Tap what is in the basket. The list can be sent as a message.
-- **History**: everything logged in this month and the last one, each with its own undo. From the logging page or Settings.
+- **Profiles**: a home is a profile with a name, a face and a country. Only the name is asked at the start; the rest waits in Settings. Two people can change it, its owner included; anyone with the looking link can follow it. The home of someone else can be added too.
+- **Shelf**: every product and how much is left. Tap one for minus and plus, or "Update amounts" for many at once. What runs out fades. Closing keeps the change, with an undo.
+- **Buy**: whatever has reached its minimum, with how much to buy. The minimum is set by itself (a quarter of what is usually there) and can be changed on the product. Tap what is in the basket, then put it on the shelf. The list can be sent as a message.
+- **History**: everything logged in this month and the last one, each with its own undo. In Settings.
 - **Products**: 227 drawn products. Everyday ones are always there; those of 12 countries are switched on and off in Settings. Anything else gets a container and a name, or a photo.
-- **Units**: kilos and litres, or pounds and gallons, and each product can have its own.
-- **Items** can go down by themselves (soap, salt), and can say how many days they keep, so the shelf warns in time.
-- **Tutorial**: a short one, a full one by chapters, and one that plays by itself, in a made-up house with a year in it that never touches your own.
+- **Units**: kilos and litres, or pounds and gallons, and each product can have its own (Settings > Units).
+- **Fresh things** know about how many days they keep, so the shelf warns in time.
+
+The website also has demos, a reset button and a guided tour, which the installed app does not.
 
 On a phone it fills the screen. On a computer it sits inside a device you choose from 11 phones and 6 tablets.
 
@@ -29,7 +30,7 @@ Open http://localhost:8000. Opening `index.html` by double click does not work, 
 
 Push this folder, then Settings > Pages > Deploy from a branch > `main` / root. Open the address on the phone and choose "Add to Home Screen". It then works without internet.
 
-After changing files, raise the version in `sw.js` (`mouna-13`, `mouna-14`...) so phones fetch the new ones.
+After changing files, raise the version in `sw.js` (`mouna-14`, `mouna-15`...) so phones fetch the new ones.
 
 ## Android app
 

@@ -1,5 +1,5 @@
 // The arithmetic: months, pace, what to buy, what it cost.
-import { settings, left, entriesOf, pricesOf, items, holds, everything } from './store.js';
+import { settings, left, entriesOf, pricesOf, items, everything } from './store.js';
 import { soldBy, inOne } from './units.js';
 import { monthName } from './i18n.js';
 
@@ -34,17 +34,17 @@ export function pace(it, now = Date.now()) {
   return trust < 0.2 ? plan : plan * (1 - trust) + (used(it.id, p) / days) * trust;
 }
 
-/** How far the list looks: seven days, the rest of the month, or the next month too. */
-export function until(span, now = Date.now()) { return span === 'week' ? now + 7 * DAY : month(span === 'next' ? -1 : 0, new Date(now)).to; }
-/** Packs to buy to get that far. What does not keep is only bought for as long as it keeps, or a week. */
-export function toBuy(it, span = settings().span, now = Date.now()) {
-  const days = Math.max(0, (until(span, now) - now) / DAY), far = it.keeps > 0 ? Math.min(days, Math.max(7, it.keeps)) : days;
-  const short = pace(it, now) * far - left(it.id);
-  const n = short > 0 ? Math.max(0, Math.ceil(short / it.pack - 0.1)) : 0;
-  return { n, low: n > 0, days: far };
+/** What is kept at home: a month of it, or only what stays good. */
+const far = (it) => (it.keeps > 0 ? Math.min(30, Math.max(7, it.keeps)) : 30);
+/** At this much it goes on the list. Nobody has to set it: it is a quarter of what is usually there, in steps people use. */
+export const lowest = (it) => (it.min >= 0 ? it.min : Math.round(Math.floor((it.need * far(it)) / 30 / 4 / it.step + 1e-6) * it.step * 1000) / 1000);
+/** Packs to buy: enough to be full again, and always past the minimum. */
+export function toBuy(it, now = Date.now()) {
+  const have = left(it.id), min = lowest(it);
+  if (have > min) return { n: 0, low: false };
+  const full = Math.max(pace(it, now) * far(it), min + it.step);
+  return { n: Math.max(1, Math.ceil((full - have) / it.pack - 0.1), Math.floor((min - have) / it.pack + 1e-6) + 1), low: true };
 }
-/** What really goes in thirty days. */
-export const monthly = (it) => pace(it) * 30;
 
 /** Prices are per pack; for things sold loose, per kilo, pound, litre, gallon or piece. */
 export { soldBy };
@@ -82,41 +82,6 @@ export function useWithin(it, now = Date.now()) {
   return came ? Math.ceil((came.at + it.keeps * DAY - now) / DAY) : null;
 }
 
-/** Things that go down by themselves: one entry for each full day. The name of the entry is the day, so two phones never count it twice. */
-export function autoDue(now = Date.now()) {
-  const made = [];
-  for (const it of items()) {
-    if (!it.auto) continue;
-    let have = left(it.id);
-    const a = new Date(Math.max(it.auto, now - 62 * DAY));
-    for (let d = new Date(a.getFullYear(), a.getMonth(), a.getDate()); have > 0;) {
-      const end = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
-      if (+end > now) break;
-      const at = +new Date(d.getFullYear(), d.getMonth(), d.getDate(), 20);
-      const id = `a-${it.id}-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
-      if (at >= it.auto && !holds(at, id)) {
-        const q = Math.min(have, Math.round((it.need / month(0, d).days) * 1000) / 1000);
-        if (q > 0) { made.push({ id, i: it.id, t: 'use', q, at }); have = Math.round((have - q) * 1000) / 1000; }
-      }
-      d = end;
-    }
-  }
-  return made;
-}
-const byHand = (e) => e.t === 'use' && !e.id.startsWith('a-');
-export const usedOften = (id, now = Date.now()) => entriesOf(id).filter((e) => byHand(e) && e.at > now - 30 * DAY).length;
-/** What was logged the last time, for a day, a week or a month at once. Today does not count for a day. */
-export function lastTime(span = 1, now = Date.now()) {
-  const n = new Date(now), start = +new Date(n.getFullYear(), n.getMonth(), n.getDate());
-  let day = '', found = {};
-  for (const it of items()) for (const e of entriesOf(it.id)) {
-    if (!byHand(e) || (e.s || 1) !== span || (span === 1 && e.at >= start)) continue;
-    const d = new Date(e.at), k = d.getFullYear() * 1e4 + d.getMonth() * 100 + d.getDate();
-    if (k > day || day === '') { day = k; found = {}; }
-    if (k === day) found[it.id] = Math.round(((found[it.id] || 0) + e.q) * 1000) / 1000;
-  }
-  return found;
-}
 /** The last months that have anything in them, oldest first: [{ back, name, worth }]. */
 export function months(t, most = 12) {
   const out = [];

@@ -81,8 +81,10 @@ export const extras = () => Object.values(docs.list?.e || {}).filter((x) => !x.x
 const here = guessCountry();
 const HOUSE = ['start', 'money', 'budget']; // these belong to a profile, the rest to this phone
 const PHONE = ['theme', 'lang', 'text', 'pics', 'device', 'frame', 'backdrop', 'turned']; // the look of this phone stays even when it was changed in the demo
-const FIRST = { start: 1, money: moneyOf(here), budget: 0, country: here, measure: measureOf(here), every: 'day', places: placeOf(here) ? [placeOf(here)] : [], theme: 'auto', lang: 'auto', text: 'm', pics: 'm', prices: true, order: 'low', people: 4, span: 'month', who: '', device: 'everyday', frame: 'black', backdrop: 'green', turned: false };
+const FIRST = { start: 1, money: moneyOf(here), budget: 0, country: here, measure: measureOf(here), places: placeOf(here) ? [placeOf(here)] : [], theme: 'auto', lang: 'auto', text: 'm', pics: 'm', prices: true, order: 'low', people: 3, who: '', device: 'everyday', frame: 'black', backdrop: 'green', turned: false };
 export const settings = () => ({ ...FIRST, ...(docs.settings || {}), ...(status.house ? { start: docs.about?.start || 1, money: docs.about?.money || FIRST.money, budget: docs.about?.budget || 0 } : {}), ...(EDITION.prices ? {} : { prices: false }) });
+/** Whether this was ever said here, or is only the usual. */
+export const knows = (k) => docs.settings?.[k] !== undefined;
 /** The open profile. */
 export const me = () => ({ face: 'avocado', ...(docs.about || {}), name: docs.about?.name || docs.share?.name || others[status.house]?.name || '' });
 
@@ -230,7 +232,7 @@ function partsOf(d) {
 }
 const id0 = /^[\w-]+$/, okNum = (n) => n === undefined || Number.isFinite(n), okText = (x) => x === undefined || typeof x === 'string';
 const goodEntry = (id, x) => id0.test(id) && x?.id === id && id0.test(x.i) && ['use', 'buy', 'count', 'price'].includes(x.t) && Number.isFinite(x.at) && okNum(x.q) && okNum(x.p) && okText(x.w) && okText(x.b) && okText(x.n);
-const goodItem = (id, x) => id0.test(id) && x?.id === id && typeof x.name === 'string' && x.need > 0 && x.pack > 0 && x.step > 0 && [x.need, x.pack, x.step].every(Number.isFinite) && okText(x.unit) && okText(x.word) && okText(x.was) && okText(x.pic) && okText(x.photo) && okNum(x.keeps) && okNum(x.auto);
+const goodItem = (id, x) => id0.test(id) && x?.id === id && typeof x.name === 'string' && x.need > 0 && x.pack > 0 && x.step > 0 && [x.need, x.pack, x.step].every(Number.isFinite) && okText(x.unit) && okText(x.word) && okText(x.was) && okText(x.pic) && okText(x.photo) && okNum(x.keeps) && okNum(x.auto) && (x.min === undefined || x.min >= 0);
 const goodSeat = (id, x) => id0.test(id) && x?.id === id && Number.isFinite(x.at) && okText(x.w);
 const goodExtra = (id, x) => id0.test(id) && x?.id === id && Number.isFinite(x.n) && (!x.i || id0.test(x.i));
 const newer = (a, b) => (!a ? b : !b ? a : (a.u || 0) !== (b.u || 0) ? ((a.u || 0) > (b.u || 0) ? a : b) : canon(a) >= canon(b) ? a : b);

@@ -18,6 +18,7 @@ export const site = {
       if (!b) return;
       const { k, v } = b.dataset;
       if (k === 'open') { down = !down; sure = false; site.show(); return; }
+      if (k === 'tour') { sure = down = false; app.tour(); site.show(); return; }
       if (k === 'reset') {
         if (!app.now() && !app.empty() && !sure) { sure = true; site.show(); return; } // a second tap erases
         app.now() ? app.demo(app.now()) : app.reset();
@@ -36,6 +37,7 @@ export const site = {
     const key = (k) => 'demo' + k[0].toUpperCase() + k.slice(1);
     const html = `<div class="line"><button data-k="open" aria-expanded="${open}"><span>${t('siteDemos')}${now ? ` · ${t(key(now))}` : ''}</span>${icon('next')}</button></div>
 <div class="list" ${open ? '' : 'hidden'}>${row('', t('siteMine'), t('siteMineNote'))}<h2>${t('siteDemos')}</h2><p>${t('siteNote')}</p>${Object.keys(DEMOS).map((k) => row(k, t(key(k)), t(key(k) + 'Note'))).join('')}
+<button class="again" data-k="tour">${icon('learn')}${t('showMe')}</button>
 <button class="again${sure ? ' low' : ''}" data-k="reset">${icon(sure ? 'bin' : 'undo')}${t(sure ? 'tapErase' : now ? 'siteAgain' : 'siteReset')}</button><p>${t(now ? 'siteAgainNote' : 'siteResetNote')}</p></div>`;
     if (html === shown) return;
     const at = document.activeElement, back = box.contains(at) && `[data-k="${at.dataset.k}"]${at.dataset.v !== undefined ? `[data-v="${at.dataset.v}"]` : ''}`, y = $('.list', box)?.scrollTop || 0;

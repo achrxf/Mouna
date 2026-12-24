@@ -2,11 +2,11 @@
 // A step: [text in lang/, screen to show, what to point at, when it applies].
 const CHAPTERS = [
   ['ch1', 'home', [['home1', 'home', '#view .shelf>button'], ['home2', 'home', '#view .shelf small.low']]],
-  ['ch2', 'check', [['quick1', 'home', '.float .main'], ['quick2', 'quick', '.page .tap'], ['span1', 'quick', '.page .choose'], ['use1', 'use', '.count']]],
+  ['ch2', 'check', [['quick1', 'home', '.float .main'], ['quick2', 'quick', '.page .stock'], ['use1', 'use', '.count'], ['min1', 'use', '.sheet .guess']]],
   ['ch3', 'undo', [['undo1', 'diary', '.did .pill'], ['del1', 'hold', '.sheet .cells.low']]],
-  ['ch4', 'buy', [['buy1', 'buy', '#view .rows .row'], ['buy2', 'buy', '#view .got'], ['buy5', 'far', '#view .choose'], ['buy4', 'card', '#card', 'card'], ['buy6', 'card', '.page .words', 'words'], ['bought1', 'bought', '.page .price', 'prices'], ['bought2', 'bought', '.page .lots', 'free'], ['price2', 'buy', '.dock .bill', 'prices'], ['price1', 'prices', '.page .rows .row', 'prices']]],
+  ['ch4', 'buy', [['buy1', 'buy', '#view .rows .row'], ['buy2', 'buy', '#view .got'], ['buy4', 'card', '#card', 'card'], ['buy6', 'card', '.page .words', 'words'], ['bought1', 'bought', '.page .price', 'prices'], ['bought2', 'bought', '.page .lots', 'free'], ['price2', 'buy', '.dock .bill', 'prices'], ['price1', 'prices', '.page .rows .row', 'prices']]],
   ['ch5', 'log', [['log1', 'log', '.totals', 'log'], ['log2', 'log', '.bars', 'log'], ['log3', 'log', '#view .end .low,#view .end .good', 'log'], ['log4', 'history', '.sheet .months', 'log']]],
-  ['ch6', 'plus', [['add1', 'add', '.page .shelf'], ['add2', 'own', '#own'], ['edit1', 'edit', '.sheet .fields:nth-of-type(3)'], ['edit2', 'editMore', '.sheet .auto']]],
+  ['ch6', 'plus', [['add1', 'add', '.page .shelf'], ['add2', 'own', '#own']]],
   ['ch7', 'share', [['prof1', 'home', '.me'], ['prof2', 'people', '.page .cells', 'homes'], ['share1', 'share', '.page .way'], ['share2', 'share', '.page .way .seg', 'free'], ['share3', 'share', '.page [data-a=follow]']]],
   ['ch8', 'settings', [['unit1', 'units', '.page .card'], ['set3', 'shopping', '.page [data-set=budget]', 'prices'], ['set1', 'look', '.page .card'], ['set4', 'data', '.page .card'], ['set5', 'end', '', 'web']]],
 ];

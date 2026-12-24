@@ -1,4 +1,5 @@
 // A made-up house: a whole year of buying and using, always ending today. And two friends to follow.
+import { EDITION } from './edition.js';
 import { BY_ID } from './catalog.js';
 import { inMeasure } from './units.js';
 import { atHome } from './local.js';
@@ -55,6 +56,7 @@ export function demoHouse(name, now0, now = Date.now()) {
 }
 /** Two people to follow in the demo: one to look at, one kept together. */
 export function demoFriends(now0, now = Date.now()) {
+  if (!EDITION.share) return {};
   const some = (all) => HOUSE.filter(([p]) => all.includes(p));
   return {
     'demo-emma': { name: 'Emma', write: 0, at: now - 11 * 6e4, news: 1, docs: build(some(['tomato', 'milk', 'eggs', 'banana', 'cheese', 'coffee', 'pasta', 'rolls', 'soap', 'chocolate']), 2, now, now0.measure, { name: 'Emma', face: 'strawberry', start: 1 }, 21).docs },
@@ -73,6 +75,7 @@ export const DEMOS = {
   low: { country: 'FR', people: 4, every: 'day', months: 2, face: 'strawberry', dry: 13, items: ALL + ' baguette camembert' },
   look: { friend: 'demo-emma' },
 };
+if (!EDITION.share) delete DEMOS.look;
 const HOW = { Vegetables: 'd', Fruit: 'd', Fresh: 'd', Pantry: 'w', Home: 'm' };
 const known = Object.fromEntries(HOUSE.map((x) => [x[0], x]));
 /** One of them, with its people to follow. */

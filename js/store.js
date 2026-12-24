@@ -23,7 +23,7 @@ let localOk = true;
 let real = null; // the true shelf, set aside while the demo or someone else's Mouna is open
 let others = {}; // { id: { keys, name, docs, at, news, gone, mine, shared } }
 let play = null; // the other profiles of the made-up house: { home, others }
-export const status = { ready: false, demo: false, house: '', look: false, canShare: !window.claude, cloud: false, saved: true, problem: '' };
+export const status = { ready: false, demo: false, house: '', look: false, canShare: EDITION.share && !window.claude, cloud: false, saved: true, problem: '' };
 
 function readLocal() {
   try {
@@ -81,10 +81,8 @@ export const extras = () => Object.values(docs.list?.e || {}).filter((x) => !x.x
 const here = guessCountry();
 const HOUSE = ['start', 'money', 'budget']; // these belong to a profile, the rest to this phone
 const PHONE = ['theme', 'lang', 'text', 'pics', 'device', 'frame', 'backdrop', 'turned']; // the look of this phone stays even when it was changed in the demo
-const FIRST = { start: 1, money: moneyOf(here), budget: 0, country: here, measure: measureOf(here), places: placeOf(here) ? [placeOf(here)] : [], theme: 'auto', lang: 'auto', text: 'm', pics: 'm', prices: true, order: 'low', people: 3, who: '', device: 'everyday', frame: 'black', backdrop: 'green', turned: false };
+const FIRST = { start: 1, money: moneyOf(here), budget: 0, country: here, measure: measureOf(here), places: placeOf(here) ? [placeOf(here)] : [], theme: 'auto', lang: 'auto', text: 'm', pics: 'm', prices: true, order: 'low', who: '', device: 'everyday', frame: 'black', backdrop: 'green', turned: false };
 export const settings = () => ({ ...FIRST, ...(docs.settings || {}), ...(status.house ? { start: docs.about?.start || 1, money: docs.about?.money || FIRST.money, budget: docs.about?.budget || 0 } : {}), ...(EDITION.prices ? {} : { prices: false }) });
-/** Whether this was ever said here, or is only the usual. */
-export const knows = (k) => docs.settings?.[k] !== undefined;
 /** The open profile. */
 export const me = () => ({ face: 'avocado', ...(docs.about || {}), name: docs.about?.name || docs.share?.name || others[status.house]?.name || '' });
 
@@ -346,7 +344,7 @@ function keepOther() { const { settings: _, ...rest } = docs; others[status.hous
 
 const row = (id, o) => ({ id, name: o.name || 'Mouna', face: (status.house === id ? docs : o.docs).about?.face || 'avocado', write: play ? !!o.write : mayWrite(id), full: !play && !o.mine && !!o.keys?.sk && !mayWrite(id) && seated(status.house === id ? docs : o.docs).length > 0, mine: !!o.mine, shared: !!o.shared, at: o.at, news: o.news, gone: o.gone, open: status.house === id });
 /** The other profiles: more homes of mine, and the ones I follow. */
-export const mounas = () => (play ? Object.entries(play.others) : Object.entries(others)).map(([id, o]) => row(id, o));
+export const mounas = () => (play ? Object.entries(play.others) : Object.entries(others).filter(([, o]) => EDITION.share || o.mine)).map(([id, o]) => row(id, o));
 /** The first profile, whichever one is open. */
 export function first() {
   const d = play ? play.home : mineDocs(), a = (status.house ? d : docs).about || {};
@@ -536,5 +534,5 @@ export async function start() {
   dialMine();
   Object.keys(others).forEach(dialOther);
   let last = ''; try { last = localStorage.getItem('mouna.open') || ''; } catch { /* mine */ }
-  if (last && others[last] && !status.house) openMouna(last);
+  if (last && others[last] && (EDITION.share || others[last].mine) && !status.house) openMouna(last);
 }

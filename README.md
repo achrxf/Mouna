@@ -2,13 +2,13 @@
 
 A phone app for what the house uses each month: what is left, what to buy, and what was used.
 
-- **Profiles**: a home is a profile with a name, a face and a country. Only the name is asked at the start; the rest waits in Settings. Two people can change it, its owner included; anyone with the looking link can follow it. The home of someone else can be added too.
+- **Offline**: one home, kept on the phone. No account, and nothing is sent anywhere. A backup file is in Settings.
+- **Starting**: pick products from the pictures, say how much there is of each, and the shelf is ready.
 - **Shelf**: every product and how much is left. Tap one for minus and plus, or "Update amounts" for many at once. What runs out fades. Closing keeps the change, with an undo.
-- **Buy**: whatever has reached its minimum, with how much to buy. The minimum is set by itself (a quarter of what is usually there) and can be changed on the product. Type anything else straight into the list. Tick what you bought, then put it on the shelf with one tap. The list can be sent as a message.
+- **Buy**: whatever has reached its minimum, with how much to buy. Nobody is asked how much they use: how much was there the last few times is what "well stocked" means, a quarter of that is the minimum, and the list says what to buy to be back there. The minimum can be changed on the product. Type anything else straight into the list. Tick what you bought, then put it on the shelf with one tap. The list can be sent as a message.
 - **History**: everything logged in this month and the last one, each with its own undo. In Settings.
-- **Products**: 227 drawn products. Everyday ones are always there; those of 12 countries are switched on and off in Settings. Anything else gets a container and a name, or a photo.
+- **Products**: 227 drawn products. Everyday ones are always there, with those of the country in the profile; the others are found by searching. Anything else gets a container and a name, or a photo.
 - **Units**: kilos and litres, or pounds and gallons, and each product can have its own (Settings > Units).
-- **Fresh things** know about how many days they keep, so the shelf warns in time.
 
 The website also has demos, a reset button and a guided tour, which the installed app does not.
 
@@ -30,7 +30,7 @@ Open http://localhost:8000. Opening `index.html` by double click does not work, 
 
 Push this folder, then Settings > Pages > Deploy from a branch > `main` / root. Open the address on the phone and choose "Add to Home Screen". It then works without internet.
 
-After changing files, raise the version in `sw.js` (`mouna-15`, `mouna-16`...) so phones fetch the new ones.
+After changing files, raise the version in `sw.js` (`mouna-16`, `mouna-17`...) so phones fetch the new ones.
 
 ## Android app
 
@@ -71,6 +71,8 @@ To add a language, copy `lang/en.json`, translate it, then add its code in `js/i
 Saved in the browser of that phone only (`localStorage`). Settings has a backup file to save, or to move to another phone.
 
 ## Sharing
+
+Switched off for now (`share` in `js/edition.js`): Mouna is offline, for one person. This is how it works when it is on.
 
 A shared Mouna is locked on the phone (AES-GCM) and kept, scrambled, on public Nostr relays. The keys are only in the link: `#see-` links can read, `#join-` links can also write. Anyone who has a link can use it. "Stop sharing" empties the online copy.
 

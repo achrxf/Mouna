@@ -10,13 +10,27 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preload" href="fonts/readex-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/app.css">
+<link rel="modulepreload" href="js/store.js">
+<link rel="modulepreload" href="js/plan.js">
+<link rel="modulepreload" href="js/i18n.js">
+<link rel="modulepreload" href="js/catalog.js">
+<link rel="modulepreload" href="js/units.js">
+<link rel="modulepreload" href="js/places.js">
+<link rel="modulepreload" href="js/local.js">
+<link rel="modulepreload" href="js/share.js">
+<link rel="modulepreload" href="js/demo.js">
+<link rel="modulepreload" href="js/devices.js">
+<link rel="modulepreload" href="js/tour.js">
+<link rel="modulepreload" href="js/site.js">
+<link rel="modulepreload" href="js/edition.js">
 </head>
 <body>
 <div id="stage">
 <div class="phone main-phone"><div class="screen" id="screen"><div id="bar"></div>
 <div id="app" class="app">
-<div id="view" class="view" tabindex="-1"><h1>Mouna</h1></div>
+<div id="view" class="view" tabindex="-1"><h1 style="opacity:0">Mouna</h1></div>
 <nav class="tabs" aria-label="Main"></nav>
 </div>
 <div id="over"></div>

@@ -2,6 +2,7 @@
 import { settings, left, entriesOf, pricesOf, items, everything } from './store.js';
 import { soldBy, inOne } from './units.js';
 import { monthName } from './i18n.js';
+import { EDITION } from './edition.js';
 
 const DAY = 864e5;
 
@@ -17,33 +18,29 @@ export function month(back = 0, now = new Date()) {
 const inside = (e, p) => e.at >= p.from && e.at < p.to;
 export const used = (id, p) => entriesOf(id).reduce((s, e) => s + (e.t === 'use' && inside(e, p) ? e.q : 0), 0);
 
-/** The last time anyone said what was used. Between two logs we do not know, so those days do not count as "nothing used". */
-function lastTold() {
-  const n = items();
-  let at = 0;
-  for (const it of n) { const e = entriesOf(it.id).findLast((x) => x.t === 'use'); if (e && e.at > at) at = e.at; }
-  return at;
-}
-/** How much goes in a day: the plan at first, then more and more what really happens. */
+/** How much goes in a day, from what was really used in the last month. Nothing until there is a week to go by. */
 export function pace(it, now = Date.now()) {
-  const p = month(0, new Date(now));
-  const plan = it.need / p.days;
-  const since = Math.max(p.from, it.made || 0), until = Math.min(now, lastTold());
-  const days = Math.max(0, (until - since) / DAY);
-  const trust = Math.min(1, days / 15);
-  return trust < 0.2 ? plan : plan * (1 - trust) + (used(it.id, p) / days) * trust;
+  const all = entriesOf(it.id), from = Math.max(all[0]?.at || now, now - 30 * DAY), days = (now - from) / DAY, uses = all.filter((e) => e.t === 'use' && e.at >= from);
+  return days < 7 || uses.length < 2 ? 0 : uses.reduce((a, e) => a + e.q, 0) / days;
 }
 
-/** What is kept at home: a month of it, or only what stays good. */
-const far = (it) => (it.keeps > 0 ? Math.min(30, Math.max(7, it.keeps)) : 30);
-/** At this much it goes on the list. Nobody has to set it: it is a quarter of what is usually there, in steps people use. */
-export const lowest = (it) => (it.min >= 0 ? it.min : Math.round(Math.floor((it.need * far(it)) / 30 / 4 / it.step + 1e-6) * it.step * 1000) / 1000);
-/** Packs to buy: enough to be full again, and always past the minimum. */
-export function toBuy(it, now = Date.now()) {
+/** What this home keeps when it is well stocked. Nobody is asked: it is how much there was, the last three times, before it went down again. */
+export function full(it) {
+  const some = entriesOf(it.id).filter((e) => e.q).slice(-150), up = (e) => (e.t === 'use' ? -e.q : e.t === 'price' ? 0 : e.q);
+  let have = left(it.id) - some.reduce((a, e) => a + up(e), 0), rising = true;
+  const tops = [];
+  for (const e of some) { const d = up(e); if (d < 0 && rising && have > 0) tops.push(have); if (d) rising = d > 0; have += d; }
+  if (rising && have > 0) tops.push(have);
+  return Math.max(it.pack, ...tops.slice(-3)); // the most of three: a small correction is not a refill
+}
+const inSteps = (n, step) => Math.round(Math.floor(n / step + 1e-6) * step * 1000) / 1000;
+/** At this much it goes on the list: a quarter of what is usually there, or one step when that is less, unless someone chose another amount. */
+export const lowest = (it) => (it.min >= 0 ? it.min : Math.max(inSteps(full(it) / 4, it.step), it.step <= full(it) / 3 + 1e-6 ? it.step : 0));
+/** Packs to buy to be well stocked again, at least one, and always past the minimum. */
+export function toBuy(it) {
   const have = left(it.id), min = lowest(it);
   if (have > min) return { n: 0, low: false };
-  const full = Math.max(pace(it, now) * far(it), min + it.step);
-  return { n: Math.max(1, Math.ceil((full - have) / it.pack - 0.1), Math.floor((min - have) / it.pack + 1e-6) + 1), low: true };
+  return { n: Math.max(1, Math.round((Math.max(full(it), min + it.step) - have) / it.pack - 0.01), Math.floor((min - have) / it.pack + 1e-6) + 1), low: true };
 }
 
 /** Prices are per pack; for things sold loose, per kilo, pound, litre, gallon or piece. */
@@ -77,7 +74,7 @@ export const inMonth = (id, p) => entriesOf(id).filter((e) => inside(e, p));
 export function daysLeft(it, now = Date.now()) { const p = pace(it, now); return p > 0 ? left(it.id) / p : Infinity; }
 /** Days until something that does not keep should be used. Nothing unless someone said how long it keeps. */
 export function useWithin(it, now = Date.now()) {
-  if (!(it.keeps > 0) || !left(it.id)) return null;
+  if (!EDITION.keeps || !(it.keeps > 0) || !left(it.id)) return null;
   const came = entriesOf(it.id).filter((e) => e.t === 'buy' || (e.t === 'count' && e.q > 0)).at(-1);
   return came ? Math.ceil((came.at + it.keeps * DAY - now) / DAY) : null;
 }

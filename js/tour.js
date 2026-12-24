@@ -2,13 +2,13 @@
 // A step: [text in lang/, screen to show, what to point at, when it applies].
 const CHAPTERS = [
   ['ch1', 'home', [['home1', 'home', '#view .shelf>button'], ['home2', 'home', '#view .shelf small.low']]],
-  ['ch2', 'check', [['quick1', 'home', '.float .main'], ['quick2', 'quick', '.page .stock'], ['use1', 'use', '.count'], ['min1', 'use', '.sheet .guess']]],
+  ['ch2', 'check', [['quick1', 'home', '.float .main'], ['quick2', 'quick', '.page .stock'], ['use1', 'use', '.plan'], ['month1', 'use', '.plan[data-row=need]'], ['min1', 'use', '.plan[data-row=min]']]],
   ['ch3', 'undo', [['undo1', 'diary', '.did .pill'], ['del1', 'hold', '.sheet .cells.low']]],
   ['ch4', 'buy', [['buy1', 'buy', '#view .rows .row'], ['buy2', 'buy', '#view .dock .main'], ['buy3', 'buy', '#view .addrow'], ['buy4', 'card', '#card', 'card'], ['buy6', 'card', '.page .words', 'words'], ['bought1', 'bought', '.page .price', 'prices'], ['price2', 'buy', '.dock .bill', 'prices'], ['price1', 'prices', '.page .rows .row', 'prices']]],
   ['ch5', 'log', [['log1', 'log', '.totals', 'log'], ['log2', 'log', '.bars', 'log'], ['log3', 'log', '#view .end .low,#view .end .good', 'log'], ['log4', 'history', '.sheet .months', 'log']]],
-  ['ch6', 'plus', [['add1', 'add', '.page .shelf'], ['add2', 'own', '#own'], ['add3', 'amounts', '.page .stock']]],
+  ['ch6', 'plus', [['add1', 'add', '.page .shelf'], ['add2', 'own', '#own'], ['add3', 'amounts', '.page .setup']]],
   ['ch7', 'share', [['prof1', 'home', '.me', 'share'], ['prof2', 'people', '.page .cells', 'homes'], ['share1', 'share', '.page .way', 'share'], ['share2', 'share', '.page .way .seg', 'share'], ['share3', 'share', '.page [data-a=follow]', 'share']]],
-  ['ch8', 'settings', [['unit1', 'units', '.page .card'], ['set3', 'shopping', '.page [data-set=budget]', 'prices'], ['set1', 'look', '.page .card'], ['set4', 'data', '.page .card'], ['set5', 'end', '', 'web']]],
+  ['ch8', 'settings', [['unit1', 'units', '.page .card'], ['set3', 'shopping', '.page [data-set=budget]', 'prices'], ['set1', 'look', '.page .card'], ['set5', 'end', '', 'web']]],
 ];
 const DONE = 'mouna.learnt2';
 const $ = (q, root = document) => root.querySelector(q);

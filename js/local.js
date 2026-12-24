@@ -9,7 +9,7 @@ const PACKS = {
 // about how many days fresh things keep; people can change it
 const KEEPS = { lettuce: 6, spinach: 4, bokchoy: 5, mushroom: 6, broccoli: 7, coriander: 6, mint: 6, springonion: 7, cucumber: 8, strawberry: 4, cherry: 6, grapes: 7, banana: 6, avocado: 6, fig: 4, fish: 2, chicken: 3, meat: 3, kefta: 2, sausage: 5, bratwurst: 5, milk: 7, cream: 7, bread: 4, slicedbread: 6, baguette: 2, croissant: 3, tofu: 7, hummus: 7 };
 /** A product as it is sold in this country. The number of people only matters for the made-up homes. */
-export function atHome(c, country, people = 4) {
+export function atHome(c, country, people = 2) {
   const pack = PACKS[country]?.[c.id] || c.pack, eaten = c.shelf !== 'Home', k = eaten ? people / 4 : Math.sqrt(people / 4);
   let need = c.need * k;
   need = ['pcs', 'bottles', 'packs', 'boxes', 'cans', 'jars', 'rolls', 'tubes', 'bars', 'bunches', 'heads', 'bags', 'cones'].includes(c.unit) ? Math.max(1, Math.round(need)) : nice(need);

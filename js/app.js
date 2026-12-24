@@ -11,7 +11,8 @@ import { demoHouse, demoFriends, makeDemo, DEMOS } from './demo.js';
 import { site, BAR } from './site.js';
 import { readLink } from './share.js';
 import { qrcode } from './lib/qrcode.js';
-import { month, used, toBuy, per, soldBy, compare, total, cost, moved, priceNow, guess, touched, inMonth, priceAt, daysLeft, useWithin, months, history, lowest } from './plan.js';
+import { month, used, toBuy, per, soldBy, compare, total, cost, moved, priceNow, guess, touched, inMonth, priceAt, daysLeft, useWithin, months, history, lowest, target, quarter, byMonth, full } from './plan.js';
+import { BOUNDS, OWN } from './bounds.js';
 import { tour } from './tour.js';
 
 const $ = (q, root = document) => root.querySelector(q);
@@ -62,6 +63,13 @@ function pic(it) {
   return `<span class="pic"><img src="img/own/${shape}-${colour}.webp" alt="" loading="lazy">${size > 4 || it.big ? `<span data-print style="top:${s.top}%;font-size:${size}cqw;color:${COLOURS[colour]}">${label(it)}</span>` : ''}</span>`;
 }
 
+/* a picture that is as full as the shelf, with a line where it is time to buy */
+function filled(it, have, all, min) {
+  const [top, end] = it.photo ? [0, 100] : BOUNDS[it.pic] || OWN[SHAPES[it.shape] ? it.shape : 'jar'], at = (n) => (n >= all ? top : n <= 0 ? end : end - ((end - top) * n) / all);
+  return `<span class="filled" style="--cut:${have >= all ? 0 : have <= 0 ? 100 : at(have)}%;--at:${at(min)}%">${pic({ ...it, big: 1 })}${pic({ ...it, big: 1 })}<i ${min > 0 && min < all ? '' : 'hidden'}></i></span>`;
+}
+const refill = (box, it, have, all, min) => { const now = document.createElement('div'); now.innerHTML = filled(it, have, all, min); const a = $('.filled', box), b = now.firstChild; a.style.cssText = b.style.cssText; $('i', a).hidden = $('i', b).hidden; };
+
 const face = (o) => { const f = FACES[o.face] ? o.face : 'avocado'; return `<span class="face" style="background:${FACES[f]}"><img src="img/${f}.webp" alt=""></span>`; };
 const homeOf = (o) => esc(o.name || t('myHome'));
 
@@ -69,8 +77,8 @@ const homeOf = (o) => esc(o.name || t('myHome'));
 const ui = { tab: 'home', back: 0, ticked: new Set(), side: 'use', find: '', add: '' };
 /** The top of every tab: whose home it is, what this is, and what can be done here. */
 const head = (title, right = '') => { const o = S.me(), all = S.mounas(), many = all.length > 0 || EDITION.homes > 1; return `<div class="top">${many ? `<button class="me" data-a="profiles" aria-label="${t('profiles')}, ${homeOf(o)}">${face(o)}${all.some((x) => x.news) ? '<i class="dot new"></i>' : ''}</button>` : ''}<h1>${many && title !== homeOf(o) ? `<small>${homeOf(o)}</small>` : ''}${title}</h1>${right}</div>${houseNote()}`; };
-/** A choice that is right most of the time: it says what it is, and opens when touched. */
-const choose = (k, now, list, label) => `<label class="choose"><select data-choose="${k}" aria-label="${label}">${list.map(([v, l]) => `<option value="${v}" ${v === now ? 'selected' : ''}>${l}</option>`).join('')}</select>${icon('next')}</label>`;
+/** What was chosen, and a tap opens the choices (menu below). */
+const chosen = (act, text, label, more = '') => `<button class="chosen" data-a="${act}" aria-haspopup="listbox" aria-label="${esc(label)}, ${esc(text)}" ${more}><span>${esc(text)}</span>${icon('next')}</button>`;
 const TABS = ['home', 'buy', ...(EDITION.log ? ['log'] : []), 'settings'];
 const shelf = () => S.items().sort((a, b) => (S.settings().order === 'name' ? named(a).localeCompare(named(b), lang()) : (a.made || 0) - (b.made || 0)));
 
@@ -118,8 +126,8 @@ ${show && list.length ? `<div class="totals"><span class="quiet">${t('total')}</
     return `${head(t('settings'))}
 ${look ? '' : `<button class="mine" data-a="editHome">${face(S.me())}<span><b>${homeOf(S.me())}</b><small class="quiet">${t(S.status.cloud ? 'cloudNote' : 'onPhone')}</small></span>${icon('next')}</button>`}
 <div class="cells">${EDITION.share ? cell('share', 'share', t('share')) : ''}${EDITION.log ? '' : cell('historyPage', 'undo', t('history'))}${look ? '' : cell('unitsPage', 'scale', t('unitsLog'), t(now.measure === 'us' ? 'imperial' : 'metric'))}${EDITION.prices ? cell('shopping', 'buy', t('shopping')) : ''}${now.prices && S.items().length && !look ? cell('prices', 'list', t('showPrices')) : ''}</div>
-<div class="cells"><label class="cell">${icon('globe')}<span>${t('language')}</span><select data-lang aria-label="${t('language')}">${tongues(now.lang, true)}</select></label>${cell('look', 'look', t('look'))}${wide.matches ? cell('device', 'device', t('device'), deviceName(now.device)) : ''}</div>
-<div class="cells">${cell('data', 'data', t('data'), now.saved ? whenName(now.saved) : '')}${cell('privacy', 'lock', t('privacy'))}</div>`;
+<div class="cells">${cell('language', 'globe', t('language'), LANGS[now.lang] || LANGS[lang()])}${cell('look', 'look', t('look'))}${wide.matches ? cell('device', 'device', t('device'), deviceName(now.device)) : ''}</div>
+<div class="cells">${cell('privacy', 'lock', t('privacy'))}</div>`;
   },
 };
 /* the list itself. A tick is enough: things stay where they are */
@@ -132,7 +140,8 @@ function buyList() {
     return `<div class="take" data-line="${x.key}"><button class="row" data-a="tick" data-k="${x.key}" aria-pressed="${ui.ticked.has(x.key)}">${inside}<span class="tick">${icon('check')}</span></button>${x.extra ? `<button class="round" data-a="untake" data-k="${x.extra}" aria-label="${t('takeOff')}, ${esc(x.it ? named(x.it) : x.name)}">${icon('x')}</button>` : ''}</div>`;
   };
   const count = got.length ? got : list, sum = count.reduce((a, x) => a + x.worth, 0), none = count.filter((x) => x.it && !priceNow(x.it.id)).length;
-  return `<div class="rows">${list.map(line).join('')}</div>
+  const now = list.filter((x) => !x.due), later = list.filter((x) => x.due), title = (l) => (now.length && later.length ? `<h2 class="head">${l}</h2>` : '');
+  return `${now.length ? `${title(t('runOut'))}<div class="rows">${now.map(line).join('')}</div>` : ''}${later.length ? `<h2 class="head">${t('monthShop', { m: month().name })}</h2><div class="rows">${later.map(line).join('')}</div>` : ''}
 ${show || got.length ? `<div class="dock">${show && list.some((x) => x.it) ? `<div class="bill"><span>${got.length ? t('inBasket') : t('total')}</span><b>${sum ? `≈ ${money(sum)}` : '–'}</b></div>${none ? missing(none) : ''}` : ''}${look || !got.length ? '' : `<button class="main" data-a="bought">${t('doneShopping', { n: got.length })}</button>`}</div>` : ''}`;
 }
 /* what someone may be typing: first what is on the shelf, then what could be */
@@ -167,7 +176,7 @@ const missing = (n) => (S.status.look ? `<p class="quiet small">${t('withoutPric
 /** What the list has: everything that is at its minimum, and what was added by hand. */
 function wanted() {
   const aisle = (it) => { const k = SHELVES.indexOf(BY_ID[it.pic]?.shelf); return k < 0 ? 99 : k; };
-  const list = shelf().map((it) => { const n = toBuy(it).n; return { key: 'it:' + it.id, it, n, worth: guess(it, n) }; }).filter((x) => x.n > 0).sort((a, b) => aisle(a.it) - aisle(b.it));
+  const list = shelf().map((it) => { const { n, due } = toBuy(it); return { key: 'it:' + it.id, it, n, due, worth: guess(it, n) }; }).filter((x) => x.n > 0).sort((a, b) => aisle(a.it) - aisle(b.it));
   for (const x of S.extras()) { const it = x.i && S.item(x.i); if (x.i && (!it || it.gone)) continue; list.push(it ? { key: 'also:' + x.id, extra: x.id, it, n: x.n, worth: guess(it, x.n) } : { key: 'also:' + x.id, extra: x.id, name: BY_ID[x.pic] ? nameOf(x.pic) : x.name || '', n: x.n, worth: 0, ...(BY_ID[x.pic] ? { make: { ...asHere([x.pic])[x.pic], pic: x.pic } } : {}) }); }
   return { list };
 }
@@ -201,7 +210,7 @@ const problem = () => (S.status.problem ? `<p class="note">${t(S.status.problem)
 const STAND = { olive: [36, 3, 64, 90], coffee: [20, 8, 80, 95], milk: [28, 4, 72, 93], honey: [20, 15, 80, 94], tomato: [9, 20, 91, 92.5], pasta: [18, 5, 82, 95.5], banana: [24, 14, 85, 87], eggs: [7, 45, 93, 92], dish: [27, 8, 73, 91.5], rolls: [7, 20, 92, 94] };
 const BOARDS = [['coffee', 'milk', 'honey', 'olive'], ['tomato', 'pasta', 'banana'], ['rolls', 'dish', 'eggs']], RUNS = ['milk', 'banana', 'dish'];
 const stand = (id, k) => { const [l, top, r, b] = STAND[id], run = RUNS.indexOf(id); return `<span class="thing${run < 0 ? '' : ' runs'}" style="--w:${(r - l) / 100};--h:${(b - top) / 100};--x:${-l / 100};--y:${-top / 100};--n:${k};--run:${run}"><img src="img/${id}.webp" alt="">${run < 0 ? '' : `<i class="need">${icon('buy')}</i><i class="here">${icon('check')}</i>`}</span>`; };
-const welcome = () => `<div class="hello"><div class="crown"><b>Mouna</b><label>${icon('globe')}<select data-lang aria-label="${t('language')}">${tongues(lang(), false)}</select></label></div>
+const welcome = () => `<div class="hello"><div class="crown"><b>Mouna</b><button data-a="language" aria-haspopup="listbox" aria-label="${t('language')}, ${LANGS[lang()]}">${icon('globe')}${LANGS[lang()]}</button></div>
 <div class="scene" aria-hidden="true"><div class="boards">${BOARDS.map((row, n) => `<div class="board">${row.map((id, k) => stand(id, n * 3 + k)).join('')}</div>`).join('')}</div></div>
 <h1>${t('welcomeTitle')}</h1><p class="quiet">${t('welcomeNote')}</p>
 <button class="main" data-a="begin">${t('startShelf')}</button>${EDITION.share ? `<button class="main soft" data-a="follow">${t('joinShelf')}</button>` : ''}<small class="quiet">${t('noAccount')}</small></div>`;
@@ -216,8 +225,6 @@ function greet() {
 /* a home with nothing in it yet */
 const emptyShelf = () => `${head(homeOf(S.me()))}<div class="empty"><div class="trio">${['tomato', 'milk', 'croissant'].map((id) => pic({ pic: id })).join('')}</div>
 <h1>${t('whatKeep')}</h1><p class="quiet">${t('tapPictures')}</p><button class="main" data-a="add">${t('chooseItems')}</button></div>`;
-const tongue = (now, auto = false) => `<label class="tongue">${icon('globe')}<select data-lang aria-label="${t('language')}">${tongues(now, auto)}</select></label>`;
-const tongues = (now, auto) => `${auto ? `<option value="auto" ${now === 'auto' ? 'selected' : ''}>${t('auto')}</option>` : ''}${Object.entries(LANGS).map(([k, l]) => `<option value="${k}" ${k === now ? 'selected' : ''}>${l}</option>`).join('')}`;
 
 let welcomed = '';
 function render() {
@@ -305,6 +312,35 @@ function close() {
   came = null;
 }
 
+/* ---------- choosing one thing: a small sheet over whatever is open ---------- */
+let picking = null;
+function menu(m) {
+  const back = document.activeElement, box = $('#menu');
+  const row = ([v, l]) => `<button role="option" data-v="${esc(v)}" data-name="${esc(norm(l))}" aria-selected="${v === m.now}">${esc(l)}${m.pills ? '' : icon('check')}</button>`;
+  picking = m; m.back = back;
+  box.innerHTML = `<div class="scrim"></div><div class="sheet ${m.pills ? 'pills' : ''}" role="dialog" aria-modal="true" aria-label="${esc(m.label)}"><div class="top"><h2 style="flex:1">${m.label}</h2><button class="round" data-shut aria-label="${t('close')}">${icon('x')}</button></div>
+${m.find ? `<input class="search" type="search" placeholder="${t('search')}" aria-label="${t('search')}" autocomplete="off">` : ''}<div class="options" role="listbox" aria-label="${esc(m.label)}">${m.groups.map(([l, all]) => `${l ? `<h3>${l}</h3>` : ''}<div>${all.map(row).join('')}</div>`).join('')}</div></div>`;
+  box.hidden = false; $('#app').inert = $('#over').inert = true;
+  const on = $('[aria-selected=true]', box);
+  on?.scrollIntoView({ block: 'center' }); (on || $('[role=option]', box))?.focus({ preventScroll: true });
+  guard();
+}
+function shutMenu() {
+  const m = picking, box = $('#menu');
+  if (!m) return;
+  picking = null;
+  const node = $('.sheet', box), scrim = $('.scrim', box), done = () => { if (!picking) { box.hidden = true; box.innerHTML = ''; } };
+  $('#over').inert = false; $('#app').inert = !!layer;
+  if (calm.matches) done(); else { scrim.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); node.animate([{ transform: 'none' }, { transform: 'translateY(100%)' }], { duration: 230, easing: 'cubic-bezier(.4,0,.9,.6)', fill: 'forwards' }).finished.then(done, done); }
+  if (m.back?.isConnected) m.back.focus({ preventScroll: true });
+}
+$('#menu').addEventListener('click', (e) => {
+  const el = e.target.closest('[role=option]');
+  if (el && picking) { const m = picking, v = m.groups.flatMap(([, all]) => all).find(([x]) => String(x) === el.dataset.v)[0]; buzz(); shutMenu(); if (v !== m.now) m.pick(v); } else if (e.target.closest('[data-shut],.scrim')) shutMenu();
+});
+$('#menu').addEventListener('input', (e) => { const q = norm(e.target.value.trim()); document.querySelectorAll('#menu [role=option]').forEach((b) => { b.hidden = !!q && !b.dataset.name.includes(q); }); });
+const languageMenu = () => menu({ label: t('language'), now: S.settings().lang === 'auto' ? lang() : S.settings().lang, groups: [['', Object.entries(LANGS)]], pick: (l) => S.saveSettings({ lang: l }) });
+
 let toastTimer;
 const hush = () => { $('#toast').className = ''; };
 function toast(text, undo, word = t('undo')) {
@@ -327,33 +363,35 @@ const lasts = (it) => { const w = useWithin(it), n = Math.floor(daysLeft(it)); i
 const dateOf = (at) => new Date(at).toLocaleDateString('en-CA');
 /* what changed between before and now, as things to log */
 const told2 = (id, now) => { const d = round3(now - S.left(id)); return Math.abs(d) < 0.004 ? [] : [d < 0 ? { i: id, t: 'use', q: -d } : { i: id, t: 'count', q: d }]; };
-const whenLow = (it, min) => (min > 0 ? t('buyAt', { n: amount(min, it) }) : t('buyAtNone'));
-/* one product: how much there is. Less when some was used, more when there is more. Closing it keeps the change too. */
+// on the way down, 1.3 goes to 1.25 and then to 1: always a number people say
+const stepTo = (q, step, up) => { const k = q / step; return Math.max(0, round3((up ? Math.floor(k + 1.0001) : Math.ceil(k - 1.0001)) * step)); };
+const unitAfter = (it, n) => (it.unit === 'pcs' ? '' : unitName(it.unit, n));
+/* one product: how much there is, how much a month takes, and when to buy. Closing it keeps the changes too. */
 function useSheet(id) {
-  const it = S.item(id), have = S.left(id), low0 = lowest(it), st = { q: have, min: low0, ask: false };
-  const set = (q) => { st.q = Math.max(0, round3(q)); $('#amount').value = fmt(st.q); if (it.unit && it.unit !== 'pcs') $('#unit').textContent = unitName(it.unit, st.q); };
-  // on the way down, 1.3 goes to 1.25 and then to 1: always a number people say
-  const next = (q, step, up) => { const k = q / step; return round3((up ? Math.floor(k + 1.0001) : Math.ceil(k - 1.0001)) * step); };
+  const it = S.item(id), have = S.left(id), step = { have: it.step, need: Math.max(it.step, half(it)), min: it.step };
+  const st = { have, need: it.need, min: it.min >= 0 ? it.min : -1, monthly: byMonth(it) }, was = { ...st };
+  const all = () => (st.monthly ? st.need : full(it)), low = () => (st.min >= 0 ? st.min : quarter(all(), it.step)), value = (k) => (k === 'min' ? low() : st[k]);
+  const show = () => { for (const k of ['have', 'need', 'min']) { const el = $(`.plan [data-f=${k}]`); if (el && el !== document.activeElement) el.value = fmt(value(k)); if (el) el.nextElementSibling.textContent = unitAfter(it, value(k)); } refill($('.hero'), it, st.have, Math.max(all(), low() + it.step), low()); };
   const keep = () => {
-    const made = told2(id, st.q);
-    if (st.min !== low0) S.saveItem({ ...S.item(id), min: st.min });
-    if (made.length) { const back = S.log(made); buzz(); return () => toast(`${named(it)}: ${plainText(t('left', { n: amount(st.q, it) }))}`, () => S.unlog(back)); }
+    const now = S.item(id), made = told2(id, st.have);
+    if (st.need !== was.need || st.min !== was.min || st.monthly !== was.monthly) { const { min: _, monthly: __, ...rest } = now; S.saveItem({ ...rest, need: st.need > 0 ? st.need : now.need, ...(st.min >= 0 ? { min: st.min } : {}), ...(st.monthly ? {} : { monthly: false }) }); }
+    if (made.length) { const back = S.log(made); buzz(); return () => toast(`${named(it)}: ${plainText(t('left', { n: amount(st.have, it) }))}`, () => S.unlog(back)); }
     return () => {};
   };
+  const row = (k, l, more = '') => `<div class="plan" data-row="${k}"><b>${l}</b>${more}<div class="lots"><button class="round" data-a="less" data-k="${k}" aria-label="${t('less')}, ${l}">${icon('minus')}</button><label><input data-f="${k}" inputmode="decimal" autocomplete="off" aria-label="${l}" value="${fmt(value(k))}"><small class="quiet">${esc(unitAfter(it, value(k)))}</small></label><button class="round" data-a="more" data-k="${k}" aria-label="${t('more')}, ${l}">${icon('plus')}</button></div></div>`;
   open({
     label: named(it), leave: keep,
     html: () => `<div class="grab acts">${round('dots', t('options'), 'menu')}<i></i>${round('x', t('close'), 'close')}</div>
-<div class="hero ${have ? '' : 'out'}">${pic({ ...it, big: 1 })}<h2>${label(it)}</h2><p class="quiet">${have ? lasts(it).replace(' · ', '') || '&nbsp;' : S.entriesOf(id).length ? t('finished') : '&nbsp;'}</p></div>
-<div class="count"><button class="round big" data-a="less" aria-label="${t('less')}">${icon('minus')}</button><label>${t('leftNow')}<input id="amount" inputmode="decimal" autocomplete="off" value="${fmt(st.q)}"><span id="unit">${it.unit && it.unit !== 'pcs' ? esc(unitName(it.unit, st.q)) : '&nbsp;'}</span></label><button class="round big" data-a="more" aria-label="${t('more')}">${icon('plus')}</button></div>
-${st.ask ? `<div class="flip-row min"><span>${t('minimum')}<small class="quiet">${t('minimumNote')}</small></span><div class="lots"><button class="round" data-a="minLess" aria-label="${t('less')}, ${t('minimum')}">${icon('minus')}</button><span id="min">${amount(st.min, it)}</span><button class="round" data-a="minMore" aria-label="${t('more')}, ${t('minimum')}">${icon('plus')}</button></div></div>` : `<button class="plain guess" data-a="ask">${whenLow(it, st.min)}<u>${t('change')}</u></button>`}
+<div class="hero">${filled(it, st.have, Math.max(all(), low() + it.step), low())}<h2>${label(it)}</h2></div>
+<div class="plans ${st.monthly ? '' : 'off'}">${row('have', t('leftNow'))}${row('need', t('perMonth'), `<button data-a="monthly" role="switch" aria-checked="${st.monthly}" aria-label="${t('perMonth')}"><i class="switch"></i></button>`)}${row('min', t('minimum'))}</div>
 <button class="main" data-a="save">${t('save')}</button>`,
     on: {
-      less: () => set(next(st.q, it.step, false)), more: () => set(next(st.q, it.step, true)),
-      ask: () => { st.ask = true; paint(); $('.sheet [data-a=minMore]').focus({ preventScroll: true }); },
-      minLess: () => { st.min = Math.max(0, next(st.min, it.step, false)); $('#min').innerHTML = amount(st.min, it); }, minMore: () => { st.min = next(st.min, it.step, true); $('#min').innerHTML = amount(st.min, it); },
+      less: ({ dataset: { k } }) => { st[k] = stepTo(value(k), step[k], false); if (k === 'need') st.need = Math.max(step.need, st.need); show(); buzz(); },
+      more: ({ dataset: { k } }) => { st[k] = stepTo(value(k), step[k], true); show(); buzz(); },
+      monthly: (el) => { st.monthly = !st.monthly; el.setAttribute('aria-checked', st.monthly); $('.plans').classList.toggle('off', !st.monthly); show(); },
       menu: () => { const say = keep(); menuSheet(id); say(); }, save: () => close(),
     },
-    input: (el) => { const v = num(el.value); st.q = Number.isNaN(v) ? (el.value.trim() ? st.q : 0) : v; },
+    input: (el) => { const v = num(el.value), { f } = el.dataset; if (Number.isNaN(v)) { if (!el.value.trim() && f === 'have') st.have = 0; } else if (f !== 'need' || v > 0) st[f] = v; show(); },
   });
 }
 
@@ -365,9 +403,9 @@ function offShelf(id) {
 }
 /* rows with a minus, an amount and a plus */
 const stockRows = (list, now) => `<div class="rows">${list.map((it) => `<div class="stock ${now[it.id] ? '' : 'out'}" data-id="${it.id}">${pic(it)}<b>${label(it)}</b><div class="lots"><button class="round" data-a="less" data-id="${it.id}" aria-label="${t('less')}, ${label(it)}">${icon('minus')}</button><label><input data-id="${it.id}" inputmode="decimal" autocomplete="off" aria-label="${label(it)}" value="${fmt(now[it.id])}"><small class="unit quiet">${it.unit === 'pcs' ? '' : esc(unitName(it.unit, now[it.id]))}</small></label><button class="round" data-a="more" data-id="${it.id}" aria-label="${t('more')}, ${label(it)}">${icon('plus')}</button></div></div>`).join('')}</div>`;
-function stockMove(list, now, id, up, by) {
-  const it = list.find((x) => x.id === id), step = by?.[id] || it.step, k = now[id] / step, row = $(`.stock[data-id="${id}"]`);
-  now[id] = Math.max(0, round3((up ? Math.floor(k + 1.0001) : Math.ceil(k - 1.0001)) * step)); buzz();
+function stockMove(list, now, id, up) {
+  const it = list.find((x) => x.id === id), row = $(`.stock[data-id="${id}"]`);
+  now[id] = stepTo(now[id], it.step, up); buzz();
   $('input', row).value = fmt(now[id]); row.classList.toggle('out', !now[id]); $('.unit', row).textContent = it.unit === 'pcs' ? '' : unitName(it.unit, now[id]);
 }
 function stockType(now, el) { const v = num(el.value), { id } = el.dataset; now[id] = Number.isNaN(v) ? (el.value.trim() ? now[id] : 0) : v; el.closest('.stock').classList.toggle('out', !now[id]); }
@@ -435,11 +473,8 @@ document.addEventListener('pointermove', (e) => {
 
 /* the unit of a thing: chosen from a list, or typed */
 const unitWord = (u) => (u === '' ? '–' : WEIGHT.includes(u) || VOLUME.includes(u) ? unitName(u) : cap(unitName(u)));
-function unitField(st) {
-  const known = [...WEIGHT, ...VOLUME, ...COUNT], group = (l, all) => `<optgroup label="${l}">${all.map((u) => `<option value="${u}" ${u === st.unit && !st.own ? 'selected' : ''}>${esc(unitWord(u))}</option>`).join('')}</optgroup>`;
-  if (st.unit && !known.includes(st.unit)) st.own = true;
-  return `<label class="field">${t('unit')}<select data-f="unit">${group(t('weight'), WEIGHT)}${group(t('volume'), VOLUME)}${group(t('countUnit'), COUNT)}<option value="*" ${st.own ? 'selected' : ''}>${st.own && st.unit ? esc(unitName(st.unit)) : t('ownUnit')}</option></select></label>${st.own ? `<label class="field">${t('ownUnit')}<input data-f="own" autocomplete="off" maxlength="20" value="${esc(st.unit ? unitName(st.unit) : '')}"></label>` : ''}`;
-}
+const unitField = (st) => `<div class="field">${t('unit')}${chosen('unit', unitWord(st.unit), t('unit'))}</div>`;
+const unitMenu = (now, pick) => menu({ label: t('unit'), now, pick, pills: true, groups: [[t('weight'), WEIGHT], [t('volume'), VOLUME], [t('countUnit'), [...COUNT, ...(now && ![...WEIGHT, ...VOLUME, ...COUNT].includes(now) ? [now] : [])]]].map(([l, all]) => [l, all.map((u) => [u, unitWord(u)])]) });
 
 /* choose from the pictures */
 const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u064b-\u065f]/g, '');
@@ -448,7 +483,7 @@ const placeName = (p) => (p === 'ME' ? t('middleEast') : cap(countryName(p)));
 const BASICS = 'onion potato tomato banana milk eggs chicken slicedbread rice pasta tableoil sugarjar salt coffee tea rolls dish soap'.split(' ');
 function addPage() {
   const places = S.settings().places, basic = !S.items().length && BASICS.length ? [...BASICS, ...CATALOG.filter((c) => c.places.includes(places[0])).slice(0, 6).map((c) => c.id)].filter((x, k, all) => all.indexOf(x) === k) : [];
-  const tabs = [...(basic.length ? ['*'] : []), ...SHELVES, ...places], st = { shelf: tabs[0], q: '', picked: [], own: [], made: {}, now: {}, paid: {} }, title = basic.length ? t('whatUse') : t('addItems');
+  const tabs = [...(basic.length ? ['*'] : []), ...SHELVES, ...places], st = { shelf: tabs[0], q: '', picked: [], own: [], made: {}, paid: {} }, title = basic.length ? t('whatUse') : t('addItems');
   const mine = new Set(S.items().map((i) => i.pic));
   // the name first, then a word that starts like it, then anything that has it inside
   const rank = (c, q) => { const n = norm(nameOf(c.id)), all = norm(`${c.name} ${c.also} ${alsoCalled(c.id)}`); return n.startsWith(q) ? 1 : ` ${n} ${all}`.includes(' ' + q) ? 2 : q.length > 2 && `${n} ${all}`.includes(q) ? 3 : 0; };
@@ -494,32 +529,50 @@ function addPage() {
 /* the products as this home buys them, and putting them on the shelf */
 const asHere = (ids) => Object.fromEntries(ids.map((id) => [id, inMeasure(atHome(BY_ID[id], S.me().country || S.settings().country), S.settings().measure)]));
 const itemOf = (c, made) => ({ id: S.uid(), pic: c.id, name: c.name, unit: c.unit, need: c.need, pack: c.pack, step: c.step, word: c.word, made, ...(c.keeps ? { keeps: c.keeps } : {}) });
-/* the second step: how much there is of each. It goes up by half a pack; any number can be typed */
+/* the second step, for each product: how much there is, what a month takes, and when to buy.
+   One of the three is chosen, and minus and plus are for that one. A second tap on a number is for typing it. */
+const half = (it) => Math.max(it.step, round3(Math.round(it.pack / 2 / it.step) * it.step));
 function amountsPage(list, st, from) {
-  const by = Object.fromEntries(list.map((it) => [it.id, Math.max(it.step, round3(Math.round(it.pack / 2 / it.step) * it.step))])), now = st.now;
-  list.forEach((it) => { now[it.id] ??= 0; });
+  st.plan ||= {}; st.monthly ??= S.settings().monthly !== false;
+  list.forEach((it) => { st.plan[it.id] ||= { have: 0, need: it.need, min: -1, on: 'have' }; });
+  const of = (id) => list.find((x) => x.id === id), all = (it) => { const p = st.plan[it.id]; return st.monthly ? p.need : Math.max(it.pack, p.have); }, low = (it) => { const p = st.plan[it.id]; return p.min >= 0 ? p.min : quarter(all(it), it.step); };
+  const value = (it, k) => (k === 'min' ? low(it) : st.plan[it.id][k]), names = { have: t('leftNow'), need: t('perMonth'), min: t('minimum') };
+  const boxes = (it) => ['have', ...(st.monthly ? ['need'] : []), 'min'].map((k) => `<button data-a="box" data-id="${it.id}" data-k="${k}" aria-pressed="${st.plan[it.id].on === k}"><small>${names[k]}</small><span><b>${fmt(value(it, k))}</b> ${esc(unitAfter(it, value(it, k)))}</span></button>`).join('');
+  const card = (it) => `<div class="setup" data-id="${it.id}"><div class="who">${filled(it, st.plan[it.id].have, all(it), low(it))}<b>${label(it)}</b><div class="lots"><button class="round" data-a="less" data-id="${it.id}" aria-label="${t('less')}, ${label(it)}">${icon('minus')}</button><button class="round" data-a="more" data-id="${it.id}" aria-label="${t('more')}, ${label(it)}">${icon('plus')}</button></div></div><div class="boxes">${boxes(it)}</div></div>`;
+  const show = (it) => { const el = $(`.setup[data-id="${it.id}"]`); $('.boxes', el).innerHTML = boxes(it); refill(el, it, st.plan[it.id].have, Math.max(all(it), low(it) + it.step), low(it)); };
+  const move = (id, up) => { const it = of(id), p = st.plan[id], k = p.on, by = k === 'min' ? it.step : half(it), n = stepTo(value(it, k), by, up); p[k] = k === 'need' ? Math.max(by, n) : n; buzz(); show(it); };
+  const type = (el, it, k) => {
+    const old = $('b', el), box = Object.assign(document.createElement('input'), { inputMode: 'decimal', autocomplete: 'off', value: fmt(value(it, k)) });
+    box.setAttribute('aria-label', names[k]); old.replaceWith(box); box.focus(); box.select();
+    box.onblur = () => { const v = num(box.value); if (!Number.isNaN(v) && (k !== 'need' || v > 0)) st.plan[it.id][k] = v; if ($(`.setup[data-id="${it.id}"]`)) show(it); };
+  };
   open({
     page: true, label: t('howMuchHave'), from,
-    html: () => `<header>${round('back', t('back'), 'close')}<h1>${t('howMuchHave')}</h1></header><main><p class="quiet small" style="margin:0 2px 6px">${t('zeroNote')}</p>${stockRows(list, now)}</main><footer><button class="main" data-a="save">${t('putShelf')}</button></footer>`,
+    html: () => `<header>${round('back', t('back'), 'close')}<h1>${t('howMuchHave')}</h1></header><main>
+<button class="flip-row whole" data-a="monthly" role="switch" aria-checked="${st.monthly}"><span>${t('planMonth')}<small class="quiet">${t(st.monthly ? 'planOn' : 'planOff')}</small></span><i class="switch"></i></button>
+${list.map(card).join('')}</main><footer><button class="main" data-a="save">${t('putShelf')}</button></footer>`,
     on: {
-      less: (el) => stockMove(list, now, el.dataset.id, false, by), more: (el) => stockMove(list, now, el.dataset.id, true, by),
+      less: (el) => move(el.dataset.id, false), more: (el) => move(el.dataset.id, true),
+      box: (el) => { const it = of(el.dataset.id), p = st.plan[it.id], { k } = el.dataset; if (el.querySelector('input')) return; if (p.on === k) { type(el, it, k); return; } p.on = k; show(it); $(`.setup[data-id="${it.id}"] [data-k=${k}]`).focus({ preventScroll: true }); },
+      monthly: () => { st.monthly = !st.monthly; list.forEach((it) => { const p = st.plan[it.id]; if (p.on === 'need') p.on = 'have'; }); paint(); $('.whole').focus({ preventScroll: true }); },
       save: () => {
+        document.activeElement?.blur?.();
         // the first time: what was guessed from the phone stays, wherever it travels
         if (!S.me().name) { const { country, measure, money, places } = S.settings(); S.saveProfile({ name: t('myHome'), face: 'avocado', country }); S.saveSettings({ country, measure, money, places }); }
-        S.saveItems(list);
-        const log = [...list.filter((it) => now[it.id] > 0).map((it) => ({ i: it.id, t: 'count', q: now[it.id] })), ...list.filter((it) => st.paid[it.id]).map((it) => ({ i: it.id, t: 'price', p: st.paid[it.id] }))];
+        if ((S.settings().monthly !== false) !== st.monthly) S.saveSettings({ monthly: st.monthly });
+        S.saveItems(list.map((it) => { const p = st.plan[it.id]; return { ...it, need: p.need, ...(p.min >= 0 ? { min: p.min } : {}), ...(st.monthly ? {} : { monthly: false }) }; }));
+        const log = [...list.filter((it) => st.plan[it.id].have > 0).map((it) => ({ i: it.id, t: 'count', q: st.plan[it.id].have })), ...list.filter((it) => st.paid[it.id]).map((it) => ({ i: it.id, t: 'price', p: st.paid[it.id] }))];
         if (log.length) S.log(log);
         if (!S.status.demo) navigator.storage?.persist?.().catch(() => {}); // ask the browser not to clear it by itself
         layer = null; ui.tab = 'home'; close(); $('#view').scrollTop = 0; buzz();
       },
     },
-    input: (el) => stockType(now, el),
   });
 }
 
 /* something with no picture */
 function ownPage(name, from) {
-  const st = { name, shape: 'jar', colour: 'D9A441', photo: '', unit: 'pcs', own: false, price: '' };
+  const st = { name, shape: 'jar', colour: 'D9A441', photo: '', unit: 'pcs', price: '' };
   const f = (k, l, mode = 'decimal', ph = '') => `<label class="field">${l}<input data-f="${k}" inputmode="${mode}" autocomplete="off" value="${esc(st[k])}" placeholder="${ph}"></label>`;
   const show = () => pic({ ...st, name: st.name.trim() || t('name'), big: 1 });
   const by = () => `${t('priceFor', { x: oneOf({ unit: st.unit }) }).trim()} (${t('optional')})`;
@@ -534,6 +587,7 @@ function ownPage(name, from) {
 <footer><button class="main" data-a="save">${t('add')}</button></footer>`,
     on: {
       back: () => open(from),
+      unit: () => unitMenu(st.unit, (u) => { st.unit = u; paint(); }),
       shape: (el) => { st.shape = el.dataset.k; st.photo = ''; paint(); },
       colour: (el) => { st.colour = el.dataset.k; st.photo = ''; paint(); },
       save: () => {
@@ -543,8 +597,6 @@ function ownPage(name, from) {
       },
     },
     input: async (el) => {
-      if (el.dataset.f === 'unit') { st.own = el.value === '*'; st.unit = st.own ? '' : el.value; paint(); if (st.own) $('[data-f=own]').focus(); return; }
-      if (el.dataset.f === 'own') { st.unit = unitFrom(el.value) || el.value.trim(); return; }
       if (el.dataset.f !== 'photo') { st[el.dataset.f] = el.value; if (el.dataset.f === 'name') $('#own').innerHTML = show(); return; }
       if (!el.files[0]) return;
       try { st.photo = await shrink(el.files[0]); paint(); } catch (err) { toast(t(err?.message === 'photoNo' ? 'photoNo' : 'photoBad')); }
@@ -718,11 +770,12 @@ function homePage(way) {
     html: () => `<header>${round('back', t('back'), 'close')}<h1>${t(edit ? 'editProfile' : 'newProfile')}</h1></header><main>
 <button class="bigface" data-a="faces" aria-label="${t('pictures')}" aria-expanded="${st.faces}">${face(st)}<span class="round">${icon('pen')}</span></button>${!st.faces ? '' : `<div class="faces">${faces.map((f) => `<button data-a="pickOne" data-k="face" data-v="${f}" aria-label="${nameOf(f)}" aria-pressed="${st.face === f}">${face({ face: f })}</button>`).join('')}</div>`}
 <label class="field" style="margin-top:18px">${t('profileName')}<input data-f="name" autocomplete="off" maxlength="30" placeholder="${t('myHome')}" value="${esc(st.name)}"></label>
-${edit ? `<div class="fields"><label class="field">${t('country')}<select data-f="country">${list.map(([c, l]) => `<option value="${c}" ${c === st.country ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>${EDITION.prices ? `<label class="field" style="flex:0 0 96px">${t('money')}<input data-f="money" autocomplete="off" maxlength="6" value="${esc(st.money)}"></label>` : ''}</div>` : ''}
+${edit ? `<div class="fields"><div class="field">${t('country')}${chosen('country', countryName(st.country), t('country'))}</div>${EDITION.prices ? `<label class="field" style="flex:0 0 96px">${t('money')}<input data-f="money" autocomplete="off" maxlength="6" value="${esc(st.money)}"></label>` : ''}</div>` : ''}
 ${edit && other?.mine ? `<button class="plain low" data-a="dropHome">${icon('bin')}&nbsp;${st.sure ? t('tapDelete') : t('deleteProfile')}</button>` : ''}</main>
 <footer><button class="main" data-a="save">${t('save')}</button></footer>`,
     on: {
       faces: () => { st.faces = !st.faces; paint(); },
+      country: () => menu({ label: t('country'), now: st.country, find: true, groups: [['', list]], pick: (c) => { st.country = c; st.money = moneyOf(c); paint(); } }),
       pickOne: (el) => { st[el.dataset.k] = el.dataset.v; paint(); },
       dropHome: () => { if (!st.sure) { st.sure = true; paint(); return; } const id = S.status.house; close(); S.dropMouna(id); go('home'); },
       save: () => {
@@ -736,7 +789,6 @@ ${edit && other?.mine ? `<button class="plain low" data-a="dropHome">${icon('bin
     },
     input: (el) => {
       const k = el.dataset.f; st[k] = el.value;
-      if (k === 'country') { st.money = moneyOf(st.country); paint(); }
     },
   });
 }
@@ -780,7 +832,7 @@ async function giveFile(name, blob) {
     const file = new File([blob], name, { type: blob.type });
     if (handheld && navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file] }); } catch (e) { if (e?.name !== 'AbortError') throw e; } return; }
     const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast(t('saved'));
-  } catch (e) { if (e?.code !== 'declined') toast(t('backupFail')); }
+  } catch (e) { if (e?.code !== 'declined') toast(t('copyFail')); }
 }
 async function copyText(text, say) { try { if (droid) droid.copy(text); else await navigator.clipboard.writeText(text); toast(say); } catch { toast(t('copyFail')); } }
 function visit(id) { ui.find = ''; S.openMouna(id); loadTicks(); go('home'); }
@@ -859,8 +911,8 @@ ${now.prices ? f('budget', `${t('budget')} (${t('optional')})`, 'decimal', now.b
 /* a sensible month, pack and step for something in this unit */
 const usual = (u) => (['g', 'ml'].includes(u) ? { need: 500, pack: 500, step: 50 } : ['kg', 'L', 'lb', 'gal'].includes(u) ? { need: 1, pack: 0.5, step: 0.25 } : ['oz', 'floz'].includes(u) ? { need: 16, pack: 16, step: 2 } : { need: 1, pack: 1, step: 1 });
 const unitsPage = () => { const from = layer; panel(t('unitsLog'), () => `<div class="card">${set(t('measures'), `<div class="seg">${[['metric', t('metric')], ['us', t('imperial')]].map(([k, l]) => `<button data-a="measure" data-k="${k}" aria-pressed="${S.settings().measure === k}">${l}</button>`).join('')}</div>`)}<p class="quiet small">${t('convertNote')}</p></div>
-${shelf().length ? `<h2 class="head">${t('unitEach')}</h2><div class="rows">${shelf().map((it) => `<label class="row">${pic(it)}<div><b>${label(it)}</b></div><span class="choose"><select data-unit="${it.id}" aria-label="${t('unit')}, ${label(it)}">${[[t('weight'), WEIGHT], [t('volume'), VOLUME], [t('countUnit'), [...COUNT, ...([...WEIGHT, ...VOLUME, ...COUNT].includes(it.unit) ? [] : [it.unit])]]].map(([l, all]) => `<optgroup label="${l}">${all.map((u) => `<option value="${esc(u)}" ${u === it.unit ? 'selected' : ''}>${esc(unitWord(u))}</option>`).join('')}</optgroup>`).join('')}</select>${icon('next')}</span></label>`).join('')}</div>` : ''}`, {
-  from, on: { measure: (el) => { const k = el.dataset.k; if (k === S.settings().measure) return; S.saveSettings({ measure: k }); if (!S.status.look) { const list = S.items().map((it) => [it, inMeasure(it, k)]).filter(([a, b]) => a !== b).map(([, b]) => b); if (list.length) S.saveItems(list); } paint(); } },
+${shelf().length ? `<h2 class="head">${t('unitEach')}</h2><div class="rows">${shelf().map((it) => `<div class="row">${pic(it)}<div><b>${label(it)}</b></div>${chosen('oneUnit', unitWord(it.unit), `${t('unit')}, ${named(it)}`, `data-id="${it.id}"`)}</div>`).join('')}</div>` : ''}`, {
+  from, on: { oneUnit: ({ dataset: { id } }) => unitMenu(S.item(id).unit, (u) => { unitTo(id, u); paint(); }), measure: (el) => { const k = el.dataset.k; if (k === S.settings().measure) return; S.saveSettings({ measure: k }); if (!S.status.look) { const list = S.items().map((it) => [it, inMeasure(it, k)]).filter(([a, b]) => a !== b).map(([, b]) => b); if (list.length) S.saveItems(list); } paint(); } },
 }); };
 /** The same product counted in another unit. Kilos become pounds; kilos cannot become boxes, so there only the number stays. */
 function unitTo(id, to) {
@@ -875,32 +927,28 @@ function unitTo(id, to) {
   const next = loose(it.unit) && !loose(to) ? count(have / it.pack) : !loose(it.unit) && loose(to) ? have * like.pack : have, d = round3(next - S.left(id));
   if (d) S.log([{ i: id, t: 'count', q: d }]);
 }
-const privacyPage = () => { const from = layer; panel(t('privacy'), () => `<div class="card">${(EDITION.share ? ['priv1', 'priv2', 'priv3', 'priv4'] : ['priv1', 'priv4']).map((k) => `<p>${t(k)}</p>`).join('')}</div>`, { from }); };
-const historyPage = () => { const from = layer; panel(t('history'), () => diary([month(0), month(1)]), { from, live: true }); };
-function dataPage() {
+function privacyPage() {
   let sure = false;
-  panel(t('data'), () => `<div class="card"><p class="quiet small">${t('backupNote')}</p><p class="quiet small">${S.status.cloud ? t('cloudNote') : S.canInvite() ? t('sharedNote') : t('localNote')}</p>
-<button class="main soft" data-a="backup">${t('saveBackup')}</button>
-<label class="main soft">${t('openBackup')}<input class="hide" type="file" accept=".json,application/json" data-restore></label>
-${S.items().length || S.me().name ? `<button class="plain low" data-a="erase">${sure ? t('tapErase') : t('erase')}</button>` : ''}</div>${S.items().length && EDITION.share ? `<p class="quiet small" style="margin:16px 4px 0">${t('notBackup')}</p>` : ''}`, {
+  panel(t('privacy'), () => `<div class="card">${(EDITION.share ? ['priv1', 'priv2', 'priv3', 'priv4'] : ['priv1', 'priv4']).map((k) => `<p>${t(k)}</p>`).join('')}</div>
+${S.items().length || S.me().name ? `<button class="plain low" style="margin-top:12px" data-a="erase">${icon('bin')}&nbsp;${sure ? t('tapErase') : t('erase')}</button>` : ''}`, {
     dead: S.status.demo,
     on: { erase: () => { if (!sure) { sure = true; paint(); return; } S.eraseAll(); ui.ticked.clear(); keepTicks(); close(); go('home'); } },
   });
 }
-
+const historyPage = () => { const from = layer; panel(t('history'), () => diary([month(0), month(1)]), { from, live: true }); };
 /* the tutorial: every part of the app, shown in a made-up house */
 const DEMO = (pic) => 'demo-' + pic;
 const shut = () => { if (layer) { layer = null; paint(); } };
-const full = () => (S.items().find((it) => /-(milk|coffee|apple)$/.test(it.id) && S.left(it.id) > it.step) || S.items().find((it) => S.left(it.id) > it.step * 2)).id;
+const someFull = () => (S.items().find((it) => /-(milk|coffee|apple)$/.test(it.id) && S.left(it.id) > it.step) || S.items().find((it) => S.left(it.id) > it.step * 2)).id;
 const tick = (n) => { ui.ticked = new Set(wanted().list.slice(1, 1 + n).map((x) => x.key)); };
 const scenes = {
-  home: () => { shut(); go('home'); }, hold: () => { shut(); go('home'); menuSheet(full()); }, quick: () => { shut(); stockPage(); },
-  use: () => { shut(); useSheet(full()); }, buy: () => { shut(); tick(2); go('buy'); }, card: () => { shut(); go('buy'); listPage(); },
+  home: () => { shut(); go('home'); }, hold: () => { shut(); go('home'); menuSheet(someFull()); }, quick: () => { shut(); stockPage(); },
+  use: () => { shut(); useSheet(someFull()); }, buy: () => { shut(); tick(2); go('buy'); }, card: () => { shut(); go('buy'); listPage(); },
   bought: () => { shut(); go('buy'); tick(3); boughtPage(); }, prices: () => { shut(); pricesPage(); },
   log: () => { shut(); ui.side = 'use'; go('log'); }, diary: () => { shut(); if (EDITION.log) { ui.side = 'all'; go('log'); } else { go('settings'); historyPage(); } }, history: () => { shut(); historySheet(DEMO('milk')); },
-  add: () => { shut(); addPage(); }, own: () => { shut(); addPage(); ownPage('Granola', layer); }, amounts: () => { shut(); addPage(); const free = CATALOG.filter((c) => !c.places.length && !S.items().some((i) => i.pic === c.id)).slice(0, 6).map((c) => c.id), of = asHere(free); amountsPage(free.map((id) => itemOf(of[id], 0)), { now: {}, paid: {} }, layer); },
+  add: () => { shut(); addPage(); }, own: () => { shut(); addPage(); ownPage('Granola', layer); }, amounts: () => { shut(); addPage(); const free = CATALOG.filter((c) => !c.places.length && !S.items().some((i) => i.pic === c.id)).slice(0, 6).map((c) => c.id), of = asHere(free); amountsPage(free.map((id) => itemOf(of[id], 0)), { paid: {} }, layer); },
   people: () => { shut(); profilesPage(); }, share: () => { shut(); sharePage(); }, look: () => { shut(); lookPage(); }, shopping: () => { shut(); shoppingPage(); }, units: () => { shut(); unitsPage(); },
-  data: () => { shut(); dataPage(); }, end: () => { shut(); go('home'); },
+  end: () => { shut(); go('home'); },
 };
 const fromStart = () => { ui.ticked = new Set(); ui.back = 0; ui.side = 'use'; ui.find = ui.add = ''; };
 let demo = '', aside = null; // the made-up home of the website that is open, and what became of it while the tutorial runs
@@ -928,15 +976,6 @@ const hashDemo = () => { const k = /^#demo-(\w+)$/.exec(location.hash)?.[1]; ret
 site.setup({ t, icon, now: () => demo || aside?.id || '', demo: tryHome, tour: () => { shut(); hush(); tour.start(); }, empty: () => !S.items().length && !S.me().name && !S.mounas().length,
   reset: () => { if (tour.on) $('#coach .stop').click(); shut(); S.startAgain(); tour.forget(); fromStart(); keepTicks(); go('home'); toast(t('siteDone')); } });
 tour.setup({ t, icon, scenes, prices: () => EDITION.prices, card: () => EDITION.card, words: () => !EDITION.card, free: () => !EDITION.prices, log: () => EDITION.log, share: () => EDITION.share, homes: () => EDITION.homes > 1, begin: playHouse, web: () => !window.claude && !droid && !matchMedia('(display-mode:standalone)').matches, end: () => { leaveHouse(); go('home'); } });
-async function backup() {
-  const filename = `mouna-${new Date().toLocaleDateString('en-CA')}.json`, data = S.backup();
-  try {
-    if (droid) droid.save(filename, data);
-    else if (window.claude?.use) { const d = await claude.use('downloads'); if (!d) throw 0; await d.save({ filename, data }); }
-    else { const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([data], { type: 'application/json' })), download: filename }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
-    if (!S.status.demo) S.saveSettings({ saved: Date.now() });
-  } catch { toast(t('backupFail')); }
-}
 const told = [];
 function theme() {
   const mode = S.settings().theme, root = document.documentElement;
@@ -948,32 +987,32 @@ function theme() {
 }
 /** The back button: out of the tutorial, out of a page, then Home, then out of the app. */
 function stepBack() {
-  if (tour.on || layer) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  if (tour.on || layer || picking) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   else if (ui.tab !== 'home') go('home');
   else if (S.status.demo) tryHome('');
   else return false;
   return true;
 }
 // in a browser: one spare step in its history while there is something to go back from
-const guard = () => { if (!droid && !window.claude && !window.history.state?.in && (tour.on || layer || ui.tab !== 'home' || S.status.demo)) window.history.pushState({ in: 1 }, ''); };
+const guard = () => { if (!droid && !window.claude && !window.history.state?.in && (tour.on || layer || picking || ui.tab !== 'home' || S.status.demo)) window.history.pushState({ in: 1 }, ''); };
 addEventListener('popstate', () => { if (!droid && !window.claude && stepBack()) guard(); });
 if (droid) {
   matchMedia('(prefers-color-scheme:dark)').addEventListener('change', theme);
   window.mounaBack = stepBack;
-  window.mounaSaved = (ok) => toast(t(ok ? 'saved' : 'backupFail'));
+  window.mounaSaved = (ok) => toast(t(ok ? 'saved' : 'copyFail'));
 }
 
 /* ---------- taps ---------- */
 const acts = {
   tab: (el) => go(el.dataset.k), addTyped, addIdea: (el) => addToList(el.dataset.i ? { i: el.dataset.i } : { name: nameOf(el.dataset.id), pic: el.dataset.id }),
   add: addPage, bought: () => (EDITION.prices ? boughtPage() : shelve()), prices: pricesPage, share: sharePage, sendList: listPage, follow: followPage, profiles: profilesPage, unitsPage, historyPage, privacy: privacyPage,
-  editHome: () => homePage('edit'), begin: () => addPage(), house: (el) => visit(el.dataset.k),
+  editHome: () => homePage('edit'), begin: () => addPage(), language: languageMenu, house: (el) => visit(el.dataset.k),
   untake: (el) => { const x = S.extras().find((e) => e.id === el.dataset.k); if (!x) return; S.saveExtra({ ...x, x: 1 }); toast(t('removed', { name: x.i ? named(S.item(x.i)) : x.name }), () => S.saveExtra({ ...x, x: 0 })); },
   undoOne: (el) => { const g = [ui.back, 0, 1].flatMap((n) => history(month(n))).find((x) => x.key === el.dataset.k); if (!g) return; const again = g.list.map(({ e }) => e); again.forEach((e) => S.removeEntry(e)); buzz(); toast(t('undone'), () => { const b = again.length > 1 ? S.uid() : undefined; S.log(again.map((e) => ({ ...e, id: S.uid(), ...(b ? { b } : {}) }))); }, t('redo')); },
   dropHouse: (el) => { S.dropMouna(el.dataset.k); go('home'); },
-  quick: stockPage, look: lookPage, shopping: shoppingPage, data: dataPage, 
+  quick: stockPage, look: lookPage, shopping: shoppingPage, 
   back: (el) => { ui.back = +el.dataset.k; render(); },
-  side: (el) => { ui.side = el.dataset.k; render(); }, backup, device: devicePage,
+  side: (el) => { ui.side = el.dataset.k; render(); }, device: devicePage,
   set: (el) => { const { k, v } = el.dataset; S.saveSettings({ [k]: v }); if (layer?.again) refocus(el); },
   toggle: (el) => { S.saveSettings({ [el.dataset.k]: !S.settings()[el.dataset.k] }); if (layer?.again) refocus(el); },
   use: (el) => useSheet(el.dataset.id),
@@ -1005,6 +1044,7 @@ document.addEventListener('focusin', (e) => { if (e.target.matches('#over input:
 document.addEventListener('pointerdown', (e) => { if (e.target.closest('#ideas,.addrow .round')) e.preventDefault(); });
 document.addEventListener('focusout', (e) => { if (e.target.matches('[data-add]')) setTimeout(() => { if (ui.tab === 'buy' && !layer && !tour.on && !document.activeElement?.matches('[data-add]')) render(); }, 350); });
 document.addEventListener('keydown', (e) => {
+  if (picking) { if (e.key === 'Escape') shutMenu(); else if (/^Arrow(Down|Up|Left|Right)$/.test(e.key) && !e.target.matches('input')) { const all = [...document.querySelectorAll('#menu [role=option]:not([hidden])')], k = all.indexOf(document.activeElement); all[Math.max(0, Math.min(all.length - 1, k + (/Down|Right/.test(e.key) ? 1 : -1)))]?.focus(); e.preventDefault(); } return; }
   if (tour.on) return;
   if (e.key === 'Enter' && e.target.matches('[data-add]') && !e.isComposing) { e.preventDefault(); if (ui.add.trim()) addTyped(); else e.target.blur(); return; }
   if (e.key === 'Escape' && layer) acts.close();
@@ -1016,14 +1056,9 @@ addEventListener('hashchange', () => { const k = hashDemo(); if (k && k !== demo
 
 document.addEventListener('change', (e) => {
   const el = e.target;
-  if (el.matches('#over select[data-f]')) layer?.input?.(el);
-  if (el.matches('[data-choose]')) { const { choose: k } = el.dataset; if (layer) layer.choose?.(k, el.value); else S.saveSettings({ [k]: el.value }); }
-  if (el.matches('[data-unit]')) { unitTo(el.dataset.unit, el.value); paint(); }
-  if (el.matches('[data-lang]')) S.saveSettings({ lang: el.value });
   if (el.matches('[data-set=start]')) { const d = Math.round(num(el.value)); el.value = d >= 1 && d <= 28 ? d : 1; S.saveSettings({ start: +el.value }); }
   if (el.matches('[data-set=money]')) { el.value = el.value.trim() || moneyOf(S.settings().country); S.saveSettings({ money: el.value }); }
   if (el.matches('[data-set=budget]')) { const n = num(el.value); el.value = n > 0 ? fmt(n) : ''; S.saveSettings({ budget: n > 0 ? n : 0 }); }
-  if (el.matches('[data-restore]') && el.files[0]) el.files[0].text().then((text) => { S.restore(text); if (layer) close(); go('home'); toast(t('backupOpened')); }).catch(() => toast(t('backupBad')));
 });
 
 /* ---------- on a computer: the app inside the chosen device ---------- */

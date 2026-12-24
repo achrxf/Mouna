@@ -2,10 +2,10 @@
 
 A phone app for what the house uses each month: what is left, what to buy, and what was used.
 
-- **Offline**: one home, kept on the phone. No account, and nothing is sent anywhere. A backup file is in Settings.
-- **Starting**: pick products from the pictures, say how much there is of each, and the shelf is ready.
+- **Offline**: one home, kept on the phone. No account, and nothing is sent anywhere.
+- **Starting**: pick products from the pictures, then say for each how much there is, what a month takes, and when to buy. Everything but the first is filled in already and can be changed.
 - **Shelf**: every product and how much is left. Tap one for minus and plus, or "Update amounts" for many at once. What runs out fades. Closing keeps the change, with an undo.
-- **Buy**: whatever has reached its minimum, with how much to buy. Nobody is asked how much they use: how much was there the last few times is what "well stocked" means, a quarter of that is the minimum, and the list says what to buy to be back there. The minimum can be changed on the product. Type anything else straight into the list. Tick what you bought, then put it on the shelf with one tap. The list can be sent as a message.
+- **Buy**: "Running out" is what has reached its minimum. "For the month" is what is missing to have a month of it, once each month, for the products planned by the month (a switch, on at first; without it a product only waits for its minimum, and is bought up to what is usually there). Type anything else straight into the list. Tick what you bought, then put it on the shelf with one tap. The list can be sent as a message.
 - **History**: everything logged in this month and the last one, each with its own undo. In Settings.
 - **Products**: 227 drawn products. Everyday ones are always there, with those of the country in the profile; the others are found by searching. Anything else gets a container and a name, or a photo.
 - **Units**: kilos and litres, or pounds and gallons, and each product can have its own (Settings > Units).
@@ -30,7 +30,7 @@ Open http://localhost:8000. Opening `index.html` by double click does not work, 
 
 Push this folder, then Settings > Pages > Deploy from a branch > `main` / root. Open the address on the phone and choose "Add to Home Screen". It then works without internet.
 
-After changing files, raise the version in `sw.js` (`mouna-16`, `mouna-17`...) so phones fetch the new ones.
+After changing files, raise the version in `sw.js` (`mouna-17`, `mouna-18`...) so phones fetch the new ones.
 
 ## Android app
 
@@ -46,6 +46,7 @@ Links `mouna://` open the app. For the ordinary `https://` links to open it too,
 | `js/plan.js` | Months, usual pace, what to buy, price comparison |
 | `js/store.js` | Saving, profiles, backup, photos |
 | `js/site.js` | Only on the website: the demos and Reset, beside the phone or in a bar above the app. `#demo-two` and the like open a demo directly |
+| `js/bounds.js` | Where each picture begins and ends, so it can fill up |
 | `js/edition.js` | What this edition has. Prices, the Log tab, the list as a picture or a PDF, and more homes are made but switched off here |
 | `js/units.js` | Kilos and pounds, litres and gallons |
 | `js/places.js` | Countries: currency, units, products |
@@ -68,7 +69,7 @@ To add a language, copy `lang/en.json`, translate it, then add its code in `js/i
 
 ## Data
 
-Saved in the browser of that phone only (`localStorage`). Settings has a backup file to save, or to move to another phone.
+Saved in the browser of that phone only (`localStorage`). Clearing the site data erases it.
 
 ## Sharing
 

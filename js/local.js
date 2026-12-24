@@ -19,7 +19,7 @@ export function atHome(c, country, people = 2) {
 export const British = (c) => ['GB', 'IE', 'AU', 'NZ', 'ZA', 'IN', 'PK', 'KE', 'NG', 'SG', 'MY', 'LK', 'GH', 'UG', 'TZ'].includes(c);
 export const GB = {
   names: { zucchini: 'Courgettes', eggplant: 'Aubergines', beet: 'Beetroot', corn: 'Sweetcorn', chili: 'Chillies', chips: 'Crisps', cookies: 'Biscuits', tomatopaste: 'Tomato purée', dish: 'Washing-up liquid', coriander: 'Coriander', springonion: 'Spring onions', kefta: 'Mince', trashbags: 'Bin bags', papertowel: 'Kitchen roll', diapers: 'Nappies', soda: 'Fizzy drinks', whitebeans: 'Haricot beans', tableoil: 'Vegetable oil', deterg: 'Laundry detergent', foil: 'Kitchen foil', oats: 'Porridge oats', shallot: 'Shallots', ranch: 'Ranch dressing' },
-  words: { metric: 'Kilos, litres', colours: 'Colours', frame: 'Frame colour', add2: 'Not there? Pick a container and a colour, and its name is printed on it. A photo works too.', unit1: 'Kilos or pounds, litres or gallons. You can also change the unit of one product.' }, nouns: { can: ['tin', 'tins'] },
+  words: { metric: 'Kilos, litres', colours: 'Colours', frame: 'Frame colour', unit1: 'Kilos or pounds, litres or gallons. You can also change the unit of one product.' }, nouns: { can: ['tin', 'tins'] },
 };
 
 // words people search with that are not the name on the picture, in every language of the app

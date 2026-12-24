@@ -1,4 +1,5 @@
 @font-face{font-family:'Readex Pro';src:url(../fonts/readex-latin.woff2) format('woff2');font-weight:160 700;font-display:swap}
+@font-face{font-family:'Readex Pro';src:url(../fonts/readex-latin-ext.woff2) format('woff2');font-weight:160 700;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+20AD-20C0}
 @font-face{font-family:'Readex Pro';src:url(../fonts/readex-arabic.woff2) format('woff2');font-weight:160 700;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFC}
 :root{--up:env(safe-area-inset-top,0px);--down:env(safe-area-inset-bottom,0px);--stage:#c3d2ca}
 :root{color-scheme:light;--ground:#eef1f0;--field:#fff;--ink:#171a19;--quiet:#59615e;--line:#dbe1de;--low:#b3121d;--good:#1b7446;--on:#fff;--scrim:rgb(23 26 25/.45);--ease:cubic-bezier(.32,.72,0,1)}
@@ -459,9 +460,6 @@ footer.two{display:flex;gap:10px}
 .round[data-a=menu] svg{stroke-width:3.4}
 
 /* what runs out fades from the shelf, and comes back when it is full again */
-.shelf .pic,.stock .pic,.hero .pic{transition:opacity .4s,filter .4s}
-.shelf .few .pic{opacity:.6}
-.shelf .out .pic,.stock.out .pic,.hero.out .pic{opacity:.3;filter:grayscale(.55)}
 /* many amounts at once */
 .stock{display:flex;align-items:center;gap:10px;min-height:76px}
 .stock .pic{flex:0 0 56px;width:56px}
@@ -509,12 +507,12 @@ footer.two{display:flex;gap:10px}
 .thing img{will-change:opacity}
 .go:not(.calm) .board{animation:rise .7s cubic-bezier(.2,.8,.2,1) backwards}
 .go:not(.calm) .board:nth-child(2){animation-delay:.08s}.go:not(.calm) .board:nth-child(3){animation-delay:.16s}
-.go .runs img{animation:out 12s ease-in-out infinite both}.go .need{animation:need 12s ease-in-out infinite both}.go .here{animation:here 12s ease-in-out infinite both}
-.go .runs img,.go .need,.go .here{animation-delay:calc(1.8s + var(--run)*4s)}
+.runs img:first-child{opacity:.2}.go .runs img+img{animation:out 12s ease-in-out infinite both}.go .need{animation:need 12s ease-in-out infinite both}.go .here{animation:here 12s ease-in-out infinite both}
+.go .runs img+img,.go .need,.go .here{animation-delay:calc(1.8s + var(--run)*4s)}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
-@keyframes out{0%{opacity:1}11%,21%{opacity:.22}25%,100%{opacity:1}}
-@keyframes need{0%,9%{opacity:0;transform:scale(.5)}12%,19%{opacity:1;transform:none}21%,100%{opacity:0;transform:none}}
-@keyframes here{0%,20%{opacity:0;transform:scale(.7)}22%,29%{opacity:1;transform:none}32%,100%{opacity:0;transform:none}}
+@keyframes out{0%,1%{clip-path:inset(var(--t) 0 0)}12%,21%{clip-path:inset(var(--b) 0 0)}27%,100%{clip-path:inset(var(--t) 0 0)}}
+@keyframes need{0%,11%{opacity:0;transform:scale(.5)}14%,19%{opacity:1;transform:none}21%,100%{opacity:0;transform:none}}
+@keyframes here{0%,24%{opacity:0;transform:scale(.7)}27%,31%{opacity:1;transform:none}34%,100%{opacity:0;transform:none}}
 .hello h1{font-size:clamp(26px,8.2cqw,36px);line-height:1.08;letter-spacing:-.03em;margin-top:26px;text-wrap:balance}
 .hello p{font-size:17px;margin:10px auto 22px;text-wrap:balance}
 .hello .main+.main{margin-top:10px}
@@ -596,3 +594,44 @@ footer.two{display:flex;gap:10px}
 @media (max-width:350px){.stock .filled{flex-basis:42px;width:42px}}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .filled .pic:first-child{opacity:.36}}
 :root[data-theme=dark] .filled .pic:first-child{opacity:.36}
+
+.shelf .filled{width:min(calc(var(--pics,102px)*1.16),100%)}.shelf .filled .pic{width:100%}
+#view .filled .pic+.pic{transition:none}
+/* to buy */
+.take{gap:10px}
+.take .row{flex:1;min-width:0}
+.take .row .filled,.row>.filled{flex:0 0 56px;width:56px}
+.take .row>div{min-width:0}.take .row b{overflow-wrap:anywhere}
+.take .filled .pic:first-child{opacity:.34}
+.row[aria-pressed=true]>:not(.tick){opacity:1}
+.take[data-on=true] .row>div,.take[data-on=true] .qty{opacity:.45}
+.qty{flex:none;min-height:40px;max-width:112px;padding:0 14px;border-radius:20px;background:var(--field);font-weight:600;font-size:16px;white-space:nowrap}
+button.tick{margin-inline-start:2px}
+.take[data-on=true] .tick{background:var(--ink);border-color:var(--ink);color:var(--on)}
+.take .lots{gap:0;flex:none}.take .lots .round{position:static;background:var(--field);color:var(--ink);width:40px;height:40px}
+.take .lots label{width:54px;text-align:center}.take .lots input{display:block;width:100%;border:0;background:none;color:var(--ink);text-align:center;font-size:18px;font-weight:600;padding:0;border-radius:8px}.take .lots small{display:block;font-size:12px;line-height:14px;min-height:14px}
+#got:empty{display:none}#got .dock{position:static;margin:0 0 10px}
+@media (max-width:350px){.take .row .filled{flex-basis:44px;width:44px}.take .row{gap:8px}.qty{padding:0 10px;font-size:15px}}
+/* photos */
+label.main{display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer}label.plain{gap:8px;cursor:pointer}label.main svg,label.plain svg{width:22px;height:22px}
+label:has(.hide:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
+.page main>#own+label{width:auto;margin:10px auto 0;padding:0 22px;min-height:46px;max-width:max-content;font-size:15px}
+.studio{display:flex;flex-direction:column;align-items:center;text-align:center}
+#studio{position:relative;width:min(100%,340px);aspect-ratio:1;margin:4px auto 0}
+#studio canvas{display:block;width:100%;height:100%}
+#studio::after{content:'';position:absolute;inset:92.5% -4% auto;height:9px;border-radius:5px;background:var(--field);box-shadow:0 12px 20px -6px rgb(0 0 0/.16),inset 0 -1px 0 rgb(0 0 0/.05)}
+#studio.round_::after{display:none}#studio.round_ canvas{border-radius:50%}
+#studio.whole{touch-action:none;cursor:grab}
+#studio.done canvas{animation:arrive .5s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes arrive{from{transform:scale(.94) translateY(-6px);opacity:.3}}
+.scan{position:absolute;inset:16.5% 12% 7.5%;border-radius:13%;overflow:hidden}
+.scan::before{content:'';position:absolute;inset:0 0 auto;height:46%;background:linear-gradient(transparent,rgb(255 255 255/.55));border-bottom:2px solid #fff;animation:scan 1.7s ease-in-out infinite alternate}
+@keyframes scan{from{transform:translateY(-100%)}to{transform:translateY(118%)}}
+.studio p{margin:22px 0 14px;min-height:20px}.studio .seg{width:100%}.studio .seg button:disabled{opacity:.4}
+.face img.self{width:100%;height:100%;margin:0;object-fit:cover;border-radius:50%}
+.shoot{display:grid;place-items:center;border-radius:50%;aspect-ratio:1;background:var(--field);cursor:pointer}.shoot svg{width:26px;height:26px}
+.facts{display:flex;justify-content:space-around;gap:8px;margin-top:28px;text-align:center;font-size:13px}.facts b{display:block;font-size:26px;font-weight:600;color:var(--ink);letter-spacing:-.02em}
+.foot{text-align:center;margin-top:20px}
+.options small{display:block;font-size:13px;font-weight:400;margin-top:1px}
+label.cell{cursor:pointer}
+@media (max-width:374px){.take:has(.lots) .row .filled{display:none}.take .lots .round{width:36px;height:36px}.take .lots label{width:44px}}

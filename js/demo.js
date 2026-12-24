@@ -69,14 +69,19 @@ const ALL = HOUSE.map(([p]) => p).join(' ');
 export const DEMOS = {
   new: null,
   me: { country: 'DE', people: 1, every: 'week', months: 3, face: 'coffee', items: 'tomato potato onion banana apple milk eggs cheese yogurt ryebread bratwurst pasta coffee chocolate water rolls dish toothpaste' },
-  two: { country: 'GB', people: 2, every: 'day', months: 11, face: 'croissant', items: ALL + ' teabags crumpets bacon bakedbeans' },
+  two: { country: 'GB', people: 2, every: 'day', months: 11, face: 'croissant', items: ALL + ' teabags crumpets bacon bakedbeans', own: 'biscuits honeyjar' },
   five: { country: 'US', people: 5, every: 'day', months: 3, face: 'pineapple', items: ALL + ' corn sweetpotato grapes watermelon kefta bagels peanutbutter macncheese maplesyrup salsa ketchup chips cookies soda icecream tuna spaghetti tomatopaste diapers wipes softener conditioner deodorant facecream batteries catfood foil bleach' },
   india: { country: 'IN', people: 4, every: 'day', months: 3, face: 'lemon', items: 'tomato potato onion eggplant chili garlic coriander banana mango lemon milk yogurt paneer eggs chicken atta rice toordal lentils chickpeas ghee mustardoil garammasala cardamom turmeric cumin mangopickle tea sugarjar salt soap deterg toothpaste matches' },
   low: { country: 'FR', people: 4, every: 'day', months: 2, face: 'strawberry', dry: 13, items: ALL + ' baguette camembert' },
+  photos: { country: 'FR', people: 2, every: 'week', months: 3, face: 'lemon', items: 'pasta tomato lemon milk eggs olive banana water dish rolls soap', own: 'biscuits coffeebag honeyjar lemonade' },
   look: { friend: 'demo-emma' },
 };
 if (!EDITION.share) delete DEMOS.look;
 const HOW = { Vegetables: 'd', Fruit: 'd', Fresh: 'd', Pantry: 'w', Home: 'm' };
+// products someone took a photo of, cut out by the app itself: name, unit, most, step, what is left, where the picture begins and ends
+const OWN = {
+  biscuits: ['Biscotti Nonna Pia', 'g', 350, 50, 250, [7, 93]], coffeebag: ['Café Atlas', 'g', 250, 25, 150, [7, 93]], honeyjar: ['Miel du Vallon', 'g', 500, 50, 300, [7, 93]], lemonade: ['Limonata Solara', 'bottles', 3, 1, 1, [7, 93]],
+};
 const known = Object.fromEntries(HOUSE.map((x) => [x[0], x]));
 /** One of them, with its people to follow. */
 export function makeDemo(id, name, now0, now = Date.now()) {
@@ -86,6 +91,12 @@ export function makeDemo(id, name, now0, now = Date.now()) {
   const { country, people, every, face } = d, measure = measureOf(country);
   const list = d.items.split(' ').map((p) => { const [, price, share, how] = known[p] || [p, 2, 0.9, HOW[BY_ID[p].shelf] || 'w']; return [p, price, share, every === 'week' && how === 'd' ? 'w' : how]; });
   const { docs } = build(list, d.months, now, measure, { name, face, country, start: 1, money: moneyOf(country) }, 11, d);
-  docs.settings = { country, people, every, measure, money: moneyOf(country), places: [placeOf(country)] };
+  (d.own || '').split(' ').filter(Boolean).forEach((k, i) => {
+    const [title, unit, pack, step, left, cut] = OWN[k], id2 = 'demo-' + k, at = now - (20 - i) * DAY, m = (a) => { const x = new Date(a); return 'log.' + x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0'); };
+    const log = (t, q, when) => { const key = m(when), id = `${id2}-${t}`; (docs[key] ||= { m: key.slice(4), e: {} }).e[id] = { id, i: id2, t, q, at: when }; };
+    docs['item.' + id2] = { id: id2, name: title, unit, need: pack, pack: unit === 'bottles' ? 1 : pack, step, word: '', made: i + 1, photo: `img/demo/${k}.webp`, cut };
+    log('buy', pack, at); log('use', pack - left, now - (i + 1) * 5 * 36e5);
+  });
+  docs.settings = { chosen: 1, country, people, every, measure, money: moneyOf(country), places: [placeOf(country)] };
   return { docs, friends: id === 'two' ? demoFriends({ measure }, now) : {} };
 }

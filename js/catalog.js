@@ -229,6 +229,56 @@ ranch|Ranch dressing|Pantry|bottles|1|1|0.1|bottle|sauce|US
 bakedbeans|Baked beans|Pantry|cans|6|1|0.5|can|beans on toast|GB US
 marmalade|Marmalade|Pantry|jars|1|1|0.1|jar|orange jam|GB
 crumpets|Crumpets|Fresh|pcs|12|6|1|pack||GB
+celery|Celery|Vegetables|bunches|1|1|0.25|bunch|celeri branche
+asparagus|Asparagus|Vegetables|bunches|1|1|0.5|bunch|asperge
+leek|Leeks|Vegetables|pcs|3|1|1||poireau
+kale|Kale|Vegetables|bunches|1|1|0.5|bunch|chou frise
+artichoke|Artichokes|Vegetables|pcs|3|1|1||artichaut
+redonion|Red onions|Vegetables|kg|1|0.5|0.25||oignon rouge purple onion
+okra|Okra|Vegetables|kg|1|0.5|0.25||gombo bhindi lady finger
+sprouts|Brussels sprouts|Vegetables|kg|1|0.5|0.25||choux de bruxelles
+blueberry|Blueberries|Fruit|g|250|125|25||myrtille berries
+raspberry|Raspberries|Fruit|g|250|125|25||framboise berries
+coconut|Coconut|Fruit|pcs|1|1|1||noix de coco
+papaya|Papaya|Fruit|pcs|1|1|0.5||papaye
+grapefruit|Grapefruit|Fruit|pcs|3|1|1||pamplemousse pomelo
+mandarin|Mandarins|Fruit|kg|2|1|0.25||clementine tangerine satsuma
+shrimp|Shrimp|Fresh|g|500|250|50||prawns crevette seafood
+salmon|Salmon|Fresh|g|500|250|50||saumon fish
+mozzarella|Mozzarella|Fresh|g|250|125|25||cheese fromage
+feta|Feta|Fresh|g|200|200|25|pack|cheese fromage
+creamcheese|Cream cheese|Fresh|g|200|200|25|box|philadelphia fromage a tartiner
+oatmilk|Oat milk|Fresh|L|4|1|0.25|pack|plant milk soy almond lait vegetal
+fries|Frozen fries|Fresh|kg|1|1|0.25|bag|frites chips frozen
+pizza|Pizza|Fresh|pcs|2|1|1||frozen surgelee
+quinoa|Quinoa|Pantry|g|500|500|50|bag|
+cashews|Cashews|Pantry|g|200|200|25|bag|cajou nuts
+pistachios|Pistachios|Pantry|g|200|200|25|bag|pistache nuts
+popcorn|Popcorn|Pantry|packs|2|1|0.5|pack|pop corn snack
+crackers|Crackers|Pantry|packs|2|1|0.25|pack|biscuits sales snack
+granola|Granola|Pantry|g|500|500|50|bag|muesli cereal
+greentea|Green tea|Pantry|g|100|100|10|box|the vert herbal
+stockcubes|Stock cubes|Pantry|pcs|12|12|1|box|bouillon broth knorr maggi
+pesto|Pesto|Pantry|jars|1|1|0.25|jar|sauce
+oregano|Oregano|Pantry|g|50|50|5|jar|origan herbs thyme basil
+energydrink|Energy drink|Pantry|cans|4|1|1|can|red bull monster
+bakingpowder|Baking powder|Pantry|g|100|100|10|box|levure chimique baking soda bicarbonate
+proteinpowder|Protein powder|Pantry|kg|1|1|0.05|box|whey proteine
+vanilla|Vanilla|Pantry|ml|50|50|5|bottle|extract vanille
+pancakemix|Pancake mix|Pantry|packs|1|1|0.25|pack|crepes waffles
+dogfood|Dog food|Home|kg|4|2|0.25|bag|croquettes chien pet
+catlitter|Cat litter|Home|L|10|5|1|bag|litiere pet
+dishtabs|Dishwasher tablets|Home|pcs|30|30|1|bag|pastilles lave vaisselle finish
+napkins|Napkins|Home|packs|1|1|0.25|pack|serviettes paper
+bakingpaper|Baking paper|Home|rolls|1|1|0.25|roll|papier cuisson parchment
+gloves|Rubber gloves|Home|pcs|1|1|1||gants menage
+laundrypods|Laundry pods|Home|pcs|30|30|1|box|capsules lessive detergent
+lotion|Body lotion|Bathroom|bottles|1|1|0.25|bottle|creme lait corps moisturizer
+sunscreen|Sunscreen|Bathroom|tubes|1|1|0.25|tube|creme solaire spf
+floss|Dental floss|Bathroom|pcs|1|1|0.5||fil dentaire
+cottonpads|Cotton pads|Bathroom|packs|1|1|0.25|pack|coton demaquillant
+vitamins|Vitamins|Bathroom|pcs|30|30|1|box|supplements pills vitamine
+shavingfoam|Shaving foam|Bathroom|cans|1|1|0.25|can|mousse a raser gel
 `;
 
 export const SHELVES = ['Vegetables', 'Fruit', 'Fresh', 'Pantry', 'Home', 'Bathroom'];

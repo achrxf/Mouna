@@ -3,18 +3,20 @@
 A phone app for what the house uses each month: what is left, what to buy, and what was used.
 
 - **Offline**: one home, kept on the phone. No account, and nothing is sent anywhere.
-- **Starting**: pick products from the pictures, say how much of each there is when the shelf is full (filled in already, to change), then how much there is now.
-- **Shelf**: every product and how much is left. Tap one for minus and plus, or "Update amounts" for many at once. What runs out fades. Closing keeps the change, with an undo.
-- **Buy**: one list. A product is on it once it has reached its minimum, with enough to be full again. The minimum is a quarter of full, and can be changed on the product. Type anything else straight into the list. Tick what you bought, then put it on the shelf with one tap. The list can be sent as a message.
+- **Starting**: pick products from the pictures, then say how much of each there is now.
+- **Shelf**: every product and how much is left. Tap one for minus and plus, or "Update amounts" for many at once. The pictures empty and fill up with what is left. Closing keeps the change, with an undo.
+- **Buy**: one list. A product is on it once it has reached its minimum, with enough to be full again. The minimum is a quarter of full, and can be changed on the product. Type anything else straight into the list. Tap an amount to change it. Tick what you bought, then one tap puts it on the shelf. The list can be sent as a message.
 - **History**: everything logged in this month and the last one, each with its own undo. In Settings.
-- **Products**: 227 drawn products. Everyday ones are always there, with those of the country in the profile; the others are found by searching. Anything else gets a container and a name, or a photo.
+- **Products**: 277 drawn products. Everyday ones are always there, with those of the country in the profile; the others are found by searching. Anything else gets a photo, or a container and a name.
+- **Photos**: a product in a photo is cut out of its background by the phone itself and stands on the shelf like the drawn ones, or the whole photo is used. The photo is never sent anywhere. Profiles can have one too.
+- **Country**: never guessed. It can be chosen in the profile, and only changes which products come first.
 - **Units**: kilos and litres, or pounds and gallons, and each product can have its own (Settings > Units).
 
 The website also has demos, a reset button and a guided tour, which the installed app does not.
 
 On a phone it fills the screen. On a computer it sits inside a device you choose from 11 phones and 6 tablets.
 
-Languages: English (US and UK words), 中文, हिन्दी, Español, العربية (right to left), Darija in Arabic and in Latin letters, Français, Português, Deutsch. It opens in the language of the phone; Settings can change it.
+Languages: Bahasa Indonesia, Darija (in Latin and in Arabic letters), Deutsch, English (US and UK words), Español, Français, Italiano, Nederlands, Português, Türkçe, Русский, العربية (right to left), हिन्दी, 中文, 日本語. In the six newest (id, it, ja, nl, ru, tr) the words of the parts that are switched off are still in English. It opens in the language of the phone; Settings can change it.
 
 Plain HTML, CSS and JavaScript. No build step, no account, no server of its own.
 
@@ -30,7 +32,7 @@ Open http://localhost:8000. Opening `index.html` by double click does not work, 
 
 Push this folder, then Settings > Pages > Deploy from a branch > `main` / root. Open the address on the phone and choose "Add to Home Screen". It then works without internet.
 
-After changing files, raise the version in `sw.js` (`mouna-19`, `mouna-20`...) so phones fetch the new ones.
+After changing files, raise the version in `sw.js` (`mouna-20`, `mouna-21`...) so phones fetch the new ones.
 
 ## Android app
 
@@ -58,6 +60,8 @@ Links `mouna://` open the app. For the ordinary `https://` links to open it too,
 | `js/share.js` | Sharing |
 | `js/lib/` | Two small libraries: noble-secp256k1 (signatures) and qrcode-generator, both MIT |
 | `js/app.js` | Screens |
+| `js/photo.js` | Turning a photo into a picture for the shelf |
+| `js/cutout.js`, `js/cutworker.js`, `ml/` | Finding the product in a photo: a small program (`cut.c`, compiled to `cut.wasm`) that runs U²-Net |
 | `js/i18n.js` | Choosing the language, units, dates and numbers |
 | `lang/` | One file of words per language |
 | `css/app.css` | Look, light and dark |
@@ -82,3 +86,7 @@ The relays are free public servers that nobody here controls. The list is at the
 It does not work inside claude.ai, which blocks these connections.
 
 The font is Readex Pro, under the licence in `fonts/OFL.txt`.
+
+The cut-out uses the small model of [U²-Net](https://github.com/xuebinqin/U-2-Net) by Xuebin Qin and others, Apache 2.0 (`ml/LICENSE-U2Net.txt`), stored here in half precision for 288 × 288 pictures.
+
+The photos in the demo are staged with made-up brands.

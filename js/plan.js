@@ -24,15 +24,24 @@ export function pace(it, now = Date.now()) {
   return days < 7 || uses.length < 2 ? 0 : uses.reduce((a, e) => a + e.q, 0) / days;
 }
 
+/** What this home keeps when it is well stocked. Nobody is asked: it is the most there was, the last three times it was filled. */
+export function full(it) {
+  const some = entriesOf(it.id).filter((e) => e.q).slice(-150), up = (e) => (e.t === 'use' ? -e.q : e.t === 'price' ? 0 : e.q);
+  let have = left(it.id) - some.reduce((a, e) => a + up(e), 0), rising = true;
+  const tops = [];
+  for (const e of some) { const d = up(e); if (d < 0 && rising && have > 0) tops.push(have); if (d) rising = d > 0; have += d; }
+  if (rising && have > 0) tops.push(have);
+  return Math.max(it.pack, ...tops.slice(-3));
+}
 const inSteps = (n, step) => Math.round(Math.floor(n / step + 1e-6) * step * 1000) / 1000;
 /** The minimum when nobody chose one: a quarter of a full shelf, or one step when that is less. */
 export const quarter = (full, step) => Math.max(inSteps(full / 4, step), step <= full / 3 + 1e-6 ? step : 0);
-export const lowest = (it) => (it.min >= 0 ? it.min : quarter(it.need, it.step));
-/** Packs to buy. Nothing until it is at its minimum, then enough to be full again. `need` is how much there is when the shelf is full. */
+export const lowest = (it) => (it.min >= 0 ? it.min : quarter(full(it), it.step));
+/** Packs to buy. Nothing until it is at its minimum, then enough to be full again. */
 export function toBuy(it) {
   const have = left(it.id), min = lowest(it);
   if (have > min) return { n: 0, low: false };
-  return { n: Math.max(1, Math.round((Math.max(it.need, min + it.step) - have) / it.pack - 0.01), Math.floor((min - have) / it.pack + 1e-6) + 1), low: true };
+  return { n: Math.max(1, Math.round((Math.max(full(it), min + it.step) - have) / it.pack - 0.01), Math.floor((min - have) / it.pack + 1e-6) + 1), low: true };
 }
 
 /** Prices are per pack; for things sold loose, per kilo, pound, litre, gallon or piece. */

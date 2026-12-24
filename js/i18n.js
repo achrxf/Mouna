@@ -1,6 +1,7 @@
 // Languages. The words live in lang/<code>.json; to add a language, add that file and one line here.
 import { GB, British } from './local.js';
-export const LANGS = { en: 'English', zh: '中文', hi: 'हिन्दी', es: 'Español', ar: 'العربية', ary: 'الدارجة', arl: 'Darija', fr: 'Français', pt: 'Português', de: 'Deutsch' };
+// in the order of their own names: Latin letters first, then the others
+export const LANGS = { id: 'Bahasa Indonesia', arl: 'Darija', de: 'Deutsch', en: 'English', es: 'Español', fr: 'Français', it: 'Italiano', nl: 'Nederlands', pt: 'Português', tr: 'Türkçe', ru: 'Русский', ar: 'العربية', ary: 'الدارجة', hi: 'हिन्दी', zh: '中文', ja: '日本語' };
 const HOME = { ary: 'ar-MA', arl: 'fr-MA', pt: 'pt-BR' }; // which country's month names to use when the phone does not say
 
 let pack = { words: {}, shelves: {}, colours: [], units: {}, nouns: {}, names: {} };
@@ -35,14 +36,24 @@ export async function useLang(choice) {
   return true;
 }
 export const lang = () => code;
+/** What a language is called in the present one. Nothing when it would say the same twice. */
+export function langName(k) {
+  if (k === code) return '';
+  const say = (c) => new Intl.DisplayNames([locale], { type: 'language' }).of(c);
+  try { let n = say({ arl: 'ary' }[k] || k); if (/^ary$/i.test(n)) n = `${say('ar')} (${countryName('MA')})`; return n === k || n === LANGS[k] ? '' : cap(n) + (k === 'arl' ? ', abc' : ''); } catch { return ''; }
+}
 
-/** One thing or many, by the habits of each language. */
-const many = (n) => (code.startsWith('ar') ? n >= 3 && n <= 10 : code === 'fr' ? n >= 2 : !(n > 0 && n <= 1));
+/** Which form of a word goes with a number, by the habits of each language: one, some, and in Russian many. */
+const form = (n) => {
+  if (code === 'ru') { if (!Number.isInteger(n)) return 1; const d = n % 10, h = n % 100; return d === 1 && h !== 11 ? 0 : d >= 2 && d <= 4 && (h < 12 || h > 14) ? 1 : 2; }
+  return Number(code.startsWith('ar') ? n >= 3 && n <= 10 : code === 'fr' ? n >= 2 : !(n > 0 && n <= 1));
+};
+const shape = (words, n) => words[Math.min(form(n), words.length - 1)];
 
 /** A sentence, with {holes} filled. "one || many" picks by `n`. */
 export function t(key, holes = {}) {
   let s = pack.words[key] ?? key;
-  if (s.includes('||')) s = s.split('||')[many(holes.n) ? 1 : 0].trim();
+  if (s.includes('||')) s = shape(s.split('||'), holes.n).trim();
   return s.replace(/\{(\w+)\}/g, (_, k) => holes[k] ?? '');
 }
 export const shelfName = (s) => pack.shelves[s] || s;
@@ -52,7 +63,7 @@ export const nameOf = (id) => pack.names[id];
 
 /* ---------- units: stored in English, shown in the chosen language ---------- */
 const single = (u) => (u === 'pcs' ? 'piece' : u === 'boxes' ? 'box' : u === 'bunches' ? 'bunch' : String(u).replace(/s$/, ''));
-export const noun = (word, n = 1) => pack.nouns[word]?.[many(n) ? 1 : 0] || word;
+export const noun = (word, n = 1) => (pack.nouns[word] ? shape(pack.nouns[word], n) : word);
 export const unitName = (u, n) => pack.units[u] || (pack.nouns[single(u)] ? (n === undefined ? pack.nouns[single(u)][1] : noun(single(u), n)) : u);
 /** What someone typed, back to the stored unit when we know it. */
 export function unitFrom(text) {
@@ -71,10 +82,10 @@ export const fmt = (n) => maker('n', () => new Intl.NumberFormat(locale, { useGr
 /** Money: whole amounts stay short, the rest always shows two decimals. */
 export const fmtMoney = (n, sign = '') => { const v = Math.round(n * 100) / 100; const whole = Number.isInteger(v) && (v >= 1000 || !/[$£€]/.test(sign)); return maker(whole ? 'm' : 'm2', () => new Intl.NumberFormat(locale, whole ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 })).format(v); };
 /** With its sign where people of this language write it: £5, $5, 5 €, 5 DH. */
-export const withSign = (n, sign) => (/^\p{L}+$/u.test(sign) || !(sign.includes('$') || /^(en|zh|hi|pt)$/.test(code)) ? `${fmtMoney(n, sign)} ${sign}` : `${/\p{L}$/u.test(sign) ? sign + ' ' : sign}${fmtMoney(n, sign)}`);
+export const withSign = (n, sign) => (/^\p{L}+$/u.test(sign) || !(sign.includes('$') || /^(en|zh|ja|hi|pt)$/.test(code)) ? `${fmtMoney(n, sign)} ${sign}` : `${/\p{L}$/u.test(sign) ? sign + ' ' : sign}${fmtMoney(n, sign)}`);
 export const monthName = (d) => maker('month' + d.getMonth(), () => new Intl.DateTimeFormat(locale, { month: 'long' }).format(d));
 /** A month in one letter, for the bars. Where one letter says nothing, its number. */
-export const letter = (at, name) => { const d = new Date(at + 864e5 * 14); return /^(zh|hi|ar|ary)$/.test(code) ? String(d.getMonth() + 1) : cap(name).slice(0, 1); };
+export const letter = (at, name) => { const d = new Date(at + 864e5 * 14); return /^(zh|ja|hi|ar|ary)$/.test(code) ? String(d.getMonth() + 1) : cap(name).slice(0, 1); };
 export const dayName = (at) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(at);
 export const whenName = (at) => (new Date(at).toDateString() === new Date().toDateString() ? new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit' }).format(at) : dayName(at));
 export const clock = () => new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit' }).format(new Date()).replace(/\s?[^\d:.\s]+$/u, '');

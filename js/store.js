@@ -82,9 +82,11 @@ const here = guessCountry();
 const HOUSE = ['start', 'money', 'budget']; // these belong to a profile, the rest to this phone
 const PHONE = ['theme', 'lang', 'text', 'pics', 'device', 'frame', 'backdrop', 'turned']; // the look of this phone stays even when it was changed in the demo
 const FIRST = { start: 1, money: moneyOf(here), budget: 0, country: here, measure: measureOf(here), places: placeOf(here) ? [placeOf(here)] : [], theme: 'auto', lang: 'auto', text: 'm', pics: 'm', prices: true, order: 'low', who: '', device: 'everyday', frame: 'black', backdrop: 'green', turned: false };
-export const settings = () => ({ ...FIRST, ...(docs.settings || {}), ...(status.house ? { start: docs.about?.start || 1, money: docs.about?.money || FIRST.money, budget: docs.about?.budget || 0 } : {}), ...(EDITION.prices ? {} : { prices: false }) });
+/** The country is only used once someone chose it. */
+const chosen = () => !!docs.settings?.chosen || !!status.house;
+export const settings = () => ({ ...FIRST, ...(docs.settings || {}), ...(chosen() ? {} : { country: '', places: [] }), ...(status.house ? { start: docs.about?.start || 1, money: docs.about?.money || FIRST.money, budget: docs.about?.budget || 0 } : {}), ...(EDITION.prices ? {} : { prices: false }) });
 /** The open profile. */
-export const me = () => ({ face: 'avocado', ...(docs.about || {}), name: docs.about?.name || docs.share?.name || others[status.house]?.name || '' });
+export const me = () => ({ face: 'avocado', ...(docs.about || {}), name: docs.about?.name || docs.share?.name || others[status.house]?.name || '', ...(chosen() ? {} : { country: '' }) });
 
 /** The chosen language, before anything else has loaded. */
 export function savedLang() { try { return JSON.parse(localStorage.getItem(KEY)).docs.settings.lang; } catch { return 'auto'; } }

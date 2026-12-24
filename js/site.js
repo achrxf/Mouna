@@ -19,7 +19,7 @@ export const site = {
       const { k, v } = b.dataset;
       if (k === 'open') { down = !down; sure = false; site.show(); return; }
       if (k === 'reset') {
-        if (!app.now() && !app.empty() && !sure) { sure = true; site.show(); return; }
+        if (!app.now() && !app.empty() && !sure) { sure = true; site.show(); return; } // a second tap erases
         app.now() ? app.demo(app.now()) : app.reset();
       } else app.demo(v);
       sure = down = false; site.show();
@@ -34,10 +34,9 @@ export const site = {
     const { t, icon } = app, now = app.now(), open = down || root.classList.contains('site-side');
     const row = (k, name, note) => `<button data-k="demo" data-v="${k}" ${k === now ? 'aria-current="true"' : ''}><b>${name}</b><small>${note}</small></button>`;
     const key = (k) => 'demo' + k[0].toUpperCase() + k.slice(1);
-    const html = `<div class="line"><button data-k="open" aria-expanded="${open}">${icon('home')}<span>${now ? t(key(now)) : t('siteMine')}</span>${icon('next')}</button><button data-k="reset">${icon('undo')}<span>${t(now ? 'siteAgain' : 'siteReset')}</span></button></div>
+    const html = `<div class="line"><button data-k="open" aria-expanded="${open}"><span>${t('siteDemos')}${now ? ` · ${t(key(now))}` : ''}</span>${icon('next')}</button></div>
 <div class="list" ${open ? '' : 'hidden'}>${row('', t('siteMine'), t('siteMineNote'))}<h2>${t('siteDemos')}</h2><p>${t('siteNote')}</p>${Object.keys(DEMOS).map((k) => row(k, t(key(k)), t(key(k) + 'Note'))).join('')}
-<button class="again${sure ? ' low' : ''}" data-k="reset">${icon(sure ? 'bin' : 'undo')}${t(sure ? 'tapErase' : now ? 'siteAgain' : 'siteReset')}</button><p>${t(now ? 'siteAgainNote' : 'siteResetNote')}</p></div>
-${sure && !open ? `<div class="list"><p>${t('siteResetNote')}</p><button class="again low" data-k="reset">${icon('bin')}${t('tapErase')}</button></div>` : ''}`;
+<button class="again${sure ? ' low' : ''}" data-k="reset">${icon(sure ? 'bin' : 'undo')}${t(sure ? 'tapErase' : now ? 'siteAgain' : 'siteReset')}</button><p>${t(now ? 'siteAgainNote' : 'siteResetNote')}</p></div>`;
     if (html === shown) return;
     const at = document.activeElement, back = box.contains(at) && `[data-k="${at.dataset.k}"]${at.dataset.v !== undefined ? `[data-v="${at.dataset.v}"]` : ''}`, y = $('.list', box)?.scrollTop || 0;
     box.innerHTML = shown = html; box.setAttribute('aria-label', t('siteDemos'));

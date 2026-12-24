@@ -439,12 +439,27 @@ footer.two{display:flex;gap:10px}
 .site-bar #stage{flex:1;min-height:0;height:auto}
 .site-bar #site{position:relative;z-index:20;flex:none;background:var(--field);padding-top:env(safe-area-inset-top)}
 .site-bar:not(.desk) .screen{--up:0px}
-.site-bar #site .line{display:flex;margin:0;justify-content:space-between;height:48px;padding:0 10px;border-bottom:1px solid var(--line)}
+.site-bar #site .line{display:flex;margin:0;justify-content:center;height:48px;padding:0 10px;border-bottom:1px solid var(--line)}
 .site-bar #site .line button{padding:0 8px;min-width:0}
 .site-bar #site .line span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.site-bar #site .line button:last-child{flex:none}
 .site-bar #site .line button:first-child svg:last-child{width:16px;transform:rotate(90deg)}
 .site-bar #site .list{position:absolute;inset-inline:8px;top:calc(100% + 8px);max-width:420px;max-height:calc(100vh - 80px);max-height:calc(100dvh - 80px);overflow:auto;background:var(--field);border-radius:24px;padding:10px;box-shadow:0 18px 50px #0003}
 .site-bar #pick{top:62px}
 #site .list[hidden]{display:none}
 #site small,#site p{text-wrap:pretty}
+
+/* one choice in one small button */
+.choose{position:relative;display:inline-flex;align-items:center;max-width:100%;min-height:44px;margin-top:10px;border-radius:22px;background:var(--field)}
+.choose select{appearance:none;-webkit-appearance:none;border:0;background:none;color:inherit;font:inherit;font-size:15px;font-weight:500;min-height:44px;padding-inline:18px 42px;max-width:100%;text-overflow:ellipsis;border-radius:22px;cursor:pointer}
+.choose option{background:var(--field);color:var(--ink)}
+.choose svg{position:absolute;inset-inline-end:16px;width:16px;height:16px;transform:rotate(90deg);pointer-events:none}
+.tabs button{position:relative}
+.many{position:absolute;top:4px;inset-inline-start:calc(50% + 5px);min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--low);color:var(--on);font-style:normal;font-size:12px;font-weight:600;line-height:20px;text-align:center}
+.pick.out[aria-pressed=true] .pic{filter:grayscale(1);opacity:.35}
+.pick.out[aria-pressed=true] b{color:var(--quiet)}
+.bigface{position:relative;display:block;margin-inline:auto}
+.bigface .round{position:absolute;inset-inline-end:0;bottom:4px;width:36px;height:36px}
+.bigface .round svg{width:18px;height:18px}
+.guess{gap:8px;margin-top:18px;flex-wrap:wrap;font-weight:400}
+.guess u{color:var(--ink);font-weight:500;text-underline-offset:3px}
+.round[data-a=menu] svg{stroke-width:3.4}

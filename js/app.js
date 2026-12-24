@@ -33,6 +33,7 @@ const PATHS = {
   list: 'M5 7H19M5 12H19M5 17H13', learn: 'M12 7C10 5.3 7 5 4 5.5V18.5C7 18 10 18.3 12 20C14 18.3 17 18 20 18.5V5.5C17 5 14 5.3 12 7ZM12 7V20', look: 'M12 4a8 8 0 1 0 0 16ZM12 4a8 8 0 0 1 0 16', data: 'M12 4V14M7.5 10L12 14.5L16.5 10M5 19.5H19',
   globe: 'M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17M3.5 12H20.5M12 3.5C7.5 8 7.5 16 12 20.5C16.5 16 16.5 8 12 3.5',
   plus: 'M12 5V19M5 12H19', minus: 'M5 12H19', check: 'M5 12.5L10 17.5L19 7', x: 'M6 6L18 18M18 6L6 18', back: 'M14 5L7 12L14 19', next: 'M10 5L17 12L10 19',
+  dots: 'M6 12H6.01M12 12H12.01M18 12H18.01',
   lock: 'M6.5 11H17.5V20H6.5ZM9 11V8a3 3 0 0 1 6 0V11',
   bin: 'M5 7H19M10 7V4.5H14V7M7 7L8 19.5H16L17 7M10.5 11V15.5M13.5 11V15.5', pen: 'M5 19L6 15L15.5 5.5L18.5 8.5L9 18ZM13.5 7.5L16.5 10.5', send: 'M12 15V4M7.5 8L12 3.5L16.5 8M5 12V20H19V12', undo: 'M9 6L5 10L9 14M5 10H14.5a4.5 4.5 0 0 1 0 9H11', place: 'M12 20.5C8 16 6 13 6 10a6 6 0 0 1 12 0C18 13 16 16 12 20.5ZM12 8a2 2 0 1 0 0 4a2 2 0 0 0 0-4', scale: 'M12 4V20M8 20H16M5 7H19M5 7L2.5 13H7.5ZM19 7L16.5 13H21.5Z',
   up: 'M12 18V6M6.5 11.5L12 6L17.5 11.5', down: 'M12 6V18M6.5 12.5L12 18L17.5 12.5', copy: 'M9 9H19V20H9ZM15 9V4H5V15H9',
@@ -66,7 +67,9 @@ const homeOf = (o) => esc(o.name || t('myHome'));
 /* ---------- pages ---------- */
 const ui = { tab: 'home', back: 0, ticked: new Set(), side: 'use', find: '' };
 /** The top of every tab: whose home it is, what this is, and what can be done here. */
-const head = (title, right = '') => { const o = S.me(), news = S.mounas().some((x) => x.news); return `<div class="top"><button class="me" data-a="profiles" aria-label="${t('profiles')}, ${homeOf(o)}">${face(o)}${news ? '<i class="dot new"></i>' : ''}</button><h1><small>${homeOf(o)}</small>${title}</h1>${right}</div>${houseNote()}`; };
+const head = (title, right = '') => { const o = S.me(), all = S.mounas(), many = all.length > 0 || EDITION.homes > 1; return `<div class="top">${many ? `<button class="me" data-a="profiles" aria-label="${t('profiles')}, ${homeOf(o)}">${face(o)}${all.some((x) => x.news) ? '<i class="dot new"></i>' : ''}</button>` : ''}<h1>${many && title !== homeOf(o) ? `<small>${homeOf(o)}</small>` : ''}${title}</h1>${right}</div>${houseNote()}`; };
+/** A choice that is right most of the time: it says what it is, and opens when touched. */
+const choose = (k, now, list, label) => `<label class="choose"><select data-choose="${k}" aria-label="${label}">${list.map(([v, l]) => `<option value="${v}" ${v === now ? 'selected' : ''}>${l}</option>`).join('')}</select>${icon('next')}</label>`;
 const askWhat = () => t({ day: 'usedDay', week: 'usedWeek', month: 'usedMonth' }[S.settings().every] || 'usedDay');
 const TABS = ['home', 'buy', ...(EDITION.log ? ['log'] : []), 'settings'];
 const shelf = () => S.items().sort((a, b) => (S.settings().order === 'name' ? named(a).localeCompare(named(b), lang()) : (a.made || 0) - (b.made || 0)));
@@ -81,9 +84,9 @@ const views = {
     const under = ({ it, fast }) => (fast !== null ? (fast > 0 ? t('useWithin', { n: fast }) : t('useNow')) : S.left(it.id) ? t('left', { n: amount(S.left(it.id), it) }) : t('finished'));
     const tile = ({ it, low, fast }) => `<button data-a="${look ? 'history' : 'use'}" data-id="${it.id}" data-name="${esc(norm(named(it)))}">${pic(it)}<b>${label(it)}</b><small class="${low || fast !== null ? 'low' : ''}">${under({ it, fast })}</small></button>`;
     const kinds = [...SHELVES, ''], kind = (it) => BY_ID[it.pic]?.shelf || '';
-    return `${head(cap(month().name), look ? '' : round('plus', t('addItems'), 'add'))}
-${low ? `<button class="quiet hint" data-a="tab" data-k="buy">${t('soon', { n: low })}</button>` : `<p class="quiet">${t('enough')}</p>`}${problem()}
-${list.length > 12 ? `<input class="search home-search" type="search" data-find placeholder="${t('search')}" aria-label="${t('search')}" autocomplete="off" value="${esc(ui.find)}">` : ''}
+    return `${head(homeOf(S.me()), look ? '' : round('plus', t('addItems'), 'add'))}
+<p class="quiet">${low ? t('soon', { n: low }) : t('enough')}</p>${problem()}
+${list.length > 24 ? `<input class="search home-search" type="search" data-find placeholder="${t('search')}" aria-label="${t('search')}" autocomplete="off" value="${esc(ui.find)}">` : ''}
 ${order === 'kind' ? kinds.map((k) => { const some = seen.filter((x) => kind(x.it) === k); return some.length ? `<div class="kind"><h2>${k ? shelfName(k) : t('other')}</h2><div class="shelf">${some.map(tile).join('')}</div></div>` : ''; }).join('') : `<div class="shelf">${seen.map(tile).join('')}</div>`}
 ${look || !list.some((it) => S.left(it.id)) ? '' : `<div class="float"><button class="main" data-a="quick">${askWhat()}</button></div>`}`;
   },
@@ -91,15 +94,16 @@ ${look || !list.some((it) => S.left(it.id)) ? '' : `<div class="float"><button c
     const look = S.status.look, show = S.settings().prices, { list, span, p, after } = wanted(), any = list.length > 0;
     const got = list.filter((x) => ui.ticked.has(x.key)), rest = list.filter((x) => !ui.ticked.has(x.key));
     const line = (x) => {
-      const inside = `${pic(x.it || { name: x.name, shape: 'bag', colour: 'DADBDC' })}<div><b>${x.it ? label(x.it) : esc(x.name)}</b>${x.it ? `<span class="quiet small">${x.extra ? t('byHand') : `${S.left(x.it.id) ? t('youHave', { n: amount(S.left(x.it.id), x.it) }) : t('noneLeft')}<span class="nb">${t('youUse', { n: amount(monthly(x.it) >= 10 ? Math.round(monthly(x.it)) : Math.round(monthly(x.it) * 10) / 10, x.it) || fmt(Math.round(monthly(x.it))) })}</span>`}</span>` : ''}</div><span class="end"><b>${x.it ? packs(x.n, x.it) : ''}</b>${show && x.worth ? `<span class="quiet small">${money(x.worth)}</span>` : ''}</span>`;
+      const inside = `${pic(x.it || { name: x.name, shape: 'bag', colour: 'DADBDC' })}<div><b>${x.it ? label(x.it) : esc(x.name)}</b>${x.it ? `<span class="quiet small">${x.extra ? t('byHand') : S.left(x.it.id) ? t('youHave', { n: amount(S.left(x.it.id), x.it) }) : t('noneLeft')}</span>` : ''}</div><span class="end"><b>${x.it ? packs(x.n, x.it) : ''}</b>${show && x.worth ? `<span class="quiet small">${money(x.worth)}</span>` : ''}</span>`;
       if (look) return `<div class="row">${inside}</div>`;
       return `<div class="take"><button class="row" data-a="tick" data-k="${x.key}" aria-pressed="${ui.ticked.has(x.key)}">${inside}<span class="tick">${icon('check')}</span></button>${x.extra ? `<button class="round" data-a="untake" data-k="${x.extra}" aria-label="${t('takeOff')}, ${esc(x.it ? named(x.it) : x.name)}">${icon('x')}</button>` : ''}</div>`;
     };
     const count = got.length ? got : list, sum = count.reduce((a, x) => a + x.worth, 0), none = count.filter((x) => x.it && !priceNow(x.it.id)).length;
-    return `${head(t('toBuy'), `${any ? round('send', t('shareTheList'), 'sendList') : ''}${look ? '' : round('plus', t('addToList'), 'extra')}`)}
-${S.items().length ? `<div class="seg">${[['week', t('days7')], ['month', cap(p.name)], ['next', '+ ' + after.name]].map(([k, l]) => `<button data-a="far" data-k="${k}" aria-pressed="${span === k}">${l}</button>`).join('')}</div>` : ''}
+    return `${head(t('toBuy'), any ? round('send', t('shareTheList'), 'sendList') : '')}
+${S.items().length ? choose('span', span, [['week', t('days7')], ['month', t('untilEnd', { m: p.name })], ['next', `${cap(p.name)} + ${after.name}`]], t('toBuy')) : ''}
 ${any ? (look ? '' : `<p class="quiet small" style="margin:12px 2px 0">${t('tapBasket')}</p>`) : `<p class="quiet" style="margin-top:14px">${S.items().length ? t('enough') : t('listEmpty')}</p>`}
 <div class="rows">${rest.map(line).join('')}</div>
+${look ? '' : `<button class="plain start" data-a="extra">${icon('plus')}${t('addToList')}</button>`}
 ${got.length ? `<h2 class="head">${t('inBasket')}</h2><div class="rows got">${got.map(line).join('')}</div>` : ''}
 ${any && (show || got.length) ? `<div class="dock">${show && list.some((x) => x.it) ? `<div class="bill"><span>${got.length ? t('inBasket') : t('total')}</span><b>${sum ? `≈ ${money(sum)}` : '–'}</b></div>${none ? missing(none) : ''}` : ''}${look || !got.length ? '' : `<button class="main" data-a="bought">${t('doneShopping', { n: got.length })}</button>`}</div>` : ''}`;
   },
@@ -122,13 +126,9 @@ ${show && list.length ? `<div class="totals"><span class="quiet">${t('total')}</
     const now = S.settings(), look = S.status.look;
     const cell = (act, ic, l, more = '') => `<button class="cell" data-a="${act}">${icon(ic)}<span>${l}</span><span class="quiet">${more}</span>${icon('next')}</button>`;
     return `${head(t('settings'))}
-<div class="cells">${cell('learn', 'learn', t('tutorial'), fresh() ? `<em>${t('isNew')}</em>` : '')}</div>
-<div class="cells">${look ? '' : cell('editHome', 'home', t('profile'), homeOf(S.me()))}${cell('share', 'share', t('share'))}</div>
-<div class="cells">${look ? '' : `${EDITION.log ? '' : cell('historyPage', 'undo', t('history'))}`}${look ? '' : cell('unitsPage', 'scale', t('unitsLog'), t(now.measure === 'us' ? 'imperial' : 'metric'))}${cell('placesPage', 'place', t('localProducts'), now.places.length || '')}${EDITION.prices ? cell('shopping', 'buy', t('shopping')) : ''}${now.prices && S.items().length && !look ? cell('prices', 'list', t('showPrices')) : ''}</div>
-<div class="cells">${cell('look', 'look', t('look'))}
-<label class="cell">${icon('globe')}<span>${t('language')}</span><select data-lang aria-label="${t('language')}">${tongues(now.lang, true)}</select></label>
-${wide.matches ? cell('device', 'device', t('device'), deviceName(now.device)) : ''}</div>
-<div class="cells">${cell('data', 'data', t('data'))}${cell('privacy', 'lock', t('privacy'))}</div>`;
+<div class="cells">${look ? '' : cell('editHome', 'home', t('profile'), homeOf(S.me()))}${cell('share', 'share', t('share'))}${look || EDITION.log ? '' : cell('historyPage', 'undo', t('history'))}</div>
+<div class="cells"><label class="cell">${icon('globe')}<span>${t('language')}</span><select data-lang aria-label="${t('language')}">${tongues(now.lang, true)}</select></label>${cell('look', 'look', t('look'))}</div>
+<div class="cells">${cell('learn', 'learn', t('tutorial'))}${cell('morePage', 'settings', t('options'))}</div>`;
   },
 };
 const missing = (n) => (S.status.look ? `<p class="quiet small">${t('withoutPrice', { n })}</p>` : `<button class="missing" data-a="prices">${t('withoutPrice', { n })}<u>${t('addPrices')}</u></button>`);
@@ -162,16 +162,18 @@ const houseNote = () => { const o = S.mounas().find((x) => x.open); return o && 
 function emptyMouna() {
   const o = S.mounas().find((x) => x.open), line = S.lineOf(o.id);
   const say = o.gone ? t('wasStopped') : line?.found ? t('listEmpty') : line?.missing && line.live ? t('notFound') : t('looking');
-  return `${head(cap(month().name))}<div class="empty"><h1>${esc(o.name)}</h1><p class="quiet">${say}</p>${o.write && line?.found ? `<button class="main" data-a="add">${t('chooseItems')}</button>` : ''}${o.gone || line?.missing ? `<button class="main soft" data-a="dropHouse" data-k="${o.id}">${t('leaveHouse')}</button>` : ''}</div>`;
+  return `${head(homeOf(S.me()))}<div class="empty"><h1>${esc(o.name)}</h1><p class="quiet">${say}</p>${o.write && line?.found ? `<button class="main" data-a="add">${t('chooseItems')}</button>` : ''}${o.gone || line?.missing ? `<button class="main soft" data-a="dropHouse" data-k="${o.id}">${t('leaveHouse')}</button>` : ''}</div>`;
 }
 const problem = () => (S.status.problem ? `<p class="note">${t(S.status.problem)}</p>` : '');
 /* the first screen of all */
 const welcome = () => `<div class="empty first"><div class="trio">${['tomato', 'milk', 'croissant'].map((id) => pic({ pic: id })).join('')}</div>
 <h1>${t('welcomeTitle')}</h1><p class="quiet">${t('welcomeNote')}</p>
-<button class="main" data-a="firstHome">${t('createProfile')}</button><button class="main soft" style="margin-top:0" data-a="tour">${t('showMe')}</button>
-<div class="pair" style="margin:0">${S.status.canShare ? `<button class="plain" data-a="follow">${t('haveLink')}</button>` : ''}<button class="plain" data-a="data">${t('haveBackup')}</button></div>${tongue(lang())}</div>`;
+<button class="main" data-a="firstHome">${t('start')}</button>
+<div class="pair" style="margin:0"><button class="plain" data-a="tour">${t('showMe')}</button><button class="plain" data-a="had">${t('haveMouna')}</button></div>${tongue(lang())}</div>`;
+/* someone who comes from another phone, or with a link */
+const hadPage = () => open({ label: t('haveMouna'), way: true, html: () => `<div class="top"><h2 style="flex:1">${t('haveMouna')}</h2>${round('x', t('close'), 'close')}</div><div class="cells">${S.status.canShare ? `<button class="cell" data-a="follow">${icon('share')}<span>${t('haveLink')}</span>${icon('next')}</button>` : ''}<button class="cell" data-a="data">${icon('data')}<span>${t('haveBackup')}</span>${icon('next')}</button></div>` });
 /* a home with nothing in it yet */
-const emptyShelf = () => `${head(cap(month().name))}<div class="empty"><div class="trio">${['tomato', 'milk', 'croissant'].map((id) => pic({ pic: id })).join('')}</div>
+const emptyShelf = () => `${head(homeOf(S.me()))}<div class="empty"><div class="trio">${['tomato', 'milk', 'croissant'].map((id) => pic({ pic: id })).join('')}</div>
 <h1>${t('whatKeep')}</h1><p class="quiet">${t('tapPictures')}</p><button class="main" data-a="add">${t('chooseItems')}</button><button class="main soft" style="margin-top:0" data-a="tour">${t('showMe')}</button></div>`;
 const tongue = (now, auto = false) => `<label class="tongue">${icon('globe')}<select data-lang aria-label="${t('language')}">${tongues(now, auto)}</select></label>`;
 const tongues = (now, auto) => `${auto ? `<option value="auto" ${now === 'auto' ? 'selected' : ''}>${t('auto')}</option>` : ''}${Object.entries(LANGS).map(([k, l]) => `<option value="${k}" ${k === now ? 'selected' : ''}>${l}</option>`).join('')}`;
@@ -190,7 +192,8 @@ function render() {
   // a long title gets smaller before it breaks
   const h = $('.top h1', view);
   for (let z = 28; h && h.scrollWidth > h.clientWidth + 1 && z > 17;) h.style.fontSize = `${(z -= 1) / 16}rem`;
-  $('.tabs').innerHTML = TABS.map((k) => `<button data-a="tab" data-k="${k}" ${k === ui.tab ? 'aria-current="page"' : ''}>${icon(k)}<span>${t(k)}</span></button>`).join('');
+  const low = S.items().length ? wanted().list.length : 0;
+  $('.tabs').innerHTML = TABS.map((k) => `<button data-a="tab" data-k="${k}" ${k === ui.tab ? 'aria-current="page"' : ''}>${icon(k)}${k === 'buy' && low ? `<i class="many">${fmt(low)}</i>` : ''}<span>${t(k)}</span></button>`).join('');
   awake(); badge(); tour.place(); guard(); site.show();
 }
 /* keep the screen on while shopping, and show on the app's icon how many things to buy */
@@ -219,7 +222,7 @@ function go(tab) {
 
 /* ---------- layers: one sheet or page at a time ---------- */
 let layer = null, came = null;
-function open(next) { if (!layer) came = document.activeElement?.closest('[data-a]')?.dataset; layer = next; $('#toast').className = ''; paint(false); next.after?.(); guard(); }
+function open(next) { if (layer?.way && next.page && !next.from && !next.way) next.from = layer; if (!layer) came = document.activeElement?.closest('[data-a]')?.dataset; layer = next; $('#toast').className = ''; paint(false); next.after?.(); guard(); }
 function paint(still = true) {
   if (layer?.live) layer.shown = layer.html();
   const over = $('#over');
@@ -272,10 +275,10 @@ function perch() {
 const lasts = (it) => { const w = useWithin(it), n = Math.floor(daysLeft(it)); if (w !== null && w < n) return ` · ${w > 0 ? t('useWithin', { n: w }) : t('useNow')}`; return n >= 1 && n <= 99 ? ` · ${t('lasts', { n })}` : ''; };
 const dateOf = (at) => new Date(at).toLocaleDateString('en-CA');
 /* log what was used, or add what was bought */
-function useSheet(id) {
+function useSheet(id, more = {}) {
   const it = S.item(id);
   const have = S.left(id);
-  const today = dateOf(Date.now()), st = { mode: have ? 'use' : 'buy', q: 0, day: today, price: '' };
+  const today = dateOf(Date.now()), st = { mode: more.mode || (have ? 'use' : 'buy'), q: 0, day: today, price: '' };
   const reset = () => { st.q = st.mode === 'use' ? Math.min(it.step, have) : it.pack; };
   reset();
   const dayWord = () => (!st.day || st.day === today ? t('today') : dayName(+new Date(st.day + 'T12:00')));
@@ -283,16 +286,15 @@ function useSheet(id) {
   const set = (q) => { st.q = Math.max(0, round3(st.mode === 'use' ? Math.min(have, q) : q)); $('#amount').value = fmt(st.q); if (it.unit && it.unit !== 'pcs') $('#unit').textContent = unitName(it.unit, st.q); };
   open({
     label: named(it),
-    html: () => `<div class="grab acts">${round('bin', t('removeShelf'), 'remove')}${round('pen', t('changeItem'), 'edit')}<i></i>${round('x', t('close'), 'close')}</div>
+    html: () => `<div class="grab acts">${round('dots', t('options'), 'menu')}<i></i>${round('x', t('close'), 'close')}</div>
 <div class="hero">${pic({ ...it, big: 1 })}<h2>${label(it)}</h2><p class="quiet">${have ? t('left', { n: amount(have, it) }) + lasts(it) : t('finished')}</p></div>
 <div class="count"><button class="round big" data-a="less" aria-label="${t('less')}">${icon('minus')}</button><label>${st.mode === 'use' ? t('usedLabel') : t('boughtLabel')}<input id="amount" inputmode="decimal" autocomplete="off" value="${fmt(st.q)}"><span id="unit">${it.unit && it.unit !== 'pcs' ? esc(unitName(it.unit, st.q)) : '&nbsp;'}</span></label><button class="round big" data-a="more" aria-label="${t('more')}">${icon('plus')}</button></div>
-<div class="fields" style="margin:0 0 16px;align-items:flex-end;justify-content:center"><label class="day"><span id="dayname">${dayWord()}</span><input type="date" data-f="day" aria-label="${t('when')}" max="${today}" value="${st.day}"></label>${st.mode === 'buy' && S.settings().prices ? `<label class="field">${t('forOne', { x: oneOf(it) })}<input data-f="price" inputmode="decimal" autocomplete="off" placeholder="${priceNow(id) ? fmt(priceNow(id)) : esc(S.settings().money)}" value="${esc(st.price)}"></label>` : ''}</div>
+<div class="fields" style="margin:0 0 16px;align-items:flex-end;justify-content:center">${more.day ? `<label class="day"><span id="dayname">${dayWord()}</span><input type="date" data-f="day" aria-label="${t('when')}" max="${today}" value="${st.day}"></label>` : ''}${st.mode === 'buy' && S.settings().prices ? `<label class="field">${t('forOne', { x: oneOf(it) })}<input data-f="price" inputmode="decimal" autocomplete="off" placeholder="${priceNow(id) ? fmt(priceNow(id)) : esc(S.settings().money)}" value="${esc(st.price)}"></label>` : ''}</div>
 <button class="main" data-a="save">${t('save')}</button>
-${have || st.mode === 'use' ? `<div class="pair"><button class="plain" data-a="flip">${st.mode === 'use' ? t('boughtMore') : t('usedSome')}</button></div>` : ''}`,
+`,
     on: {
       less: () => set(st.q - by()), more: () => set(st.q + by()),
-      flip: () => { st.mode = st.mode === 'use' ? 'buy' : 'use'; reset(); paint(); },
-      edit: () => editSheet(id), remove: () => offShelf(id),
+      menu: () => menuSheet(id),
       save: () => {
         if (st.q > 0) {
           buzz();
@@ -326,17 +328,15 @@ function quickPage() {
   const count = () => (st.way === 'use' ? Object.values(q).filter((n) => n > 0).length : typed().length);
   const foot = () => `<button class="main" data-a="save" ${count() ? '' : 'disabled'}>${count() ? t('saveN', { n: count() }) : t('save')}</button>`;
   const show = (id) => { const it = S.item(id), b = $(`.tap[data-id="${id}"]`); b.classList.toggle('on', q[id] > 0); $('.badge', b).textContent = q[id] > 0 ? amount(q[id], it).replace(/&#39;/g, "'") : ''; $('.badge', b).tabIndex = q[id] > 0 ? 0 : -1; $('button>small', b).textContent = t('left', { n: plainText(amount(round3(S.left(id) - (q[id] || 0)), it)) }); $('.page footer').innerHTML = foot(); };
-  const segs = (k, all) => `<div class="seg">${all.map(([v, l]) => `<button data-a="${k}" data-k="${v}" aria-pressed="${st[k] === v}">${l}</button>`).join('')}</div>`;
   const fill = () => Object.keys(q).forEach((id) => { if (!S.left(id)) { delete q[id]; return; } q[id] = Math.min(q[id], S.left(id)); if ($(`.tap[data-id="${id}"]`)) show(id); });
   open({
-    page: true, label: askWhat(), after: () => { if (st.way === 'use') fill(); },
-    html: () => `<header>${round('back', t('back'), 'close')}<h1>${t('logUse')}</h1>${EDITION.log ? '' : round('undo', t('history'), 'historyPage')}</header><main>
-${segs('span', [['day', t('today')], ['week', t('thisWeek')], ['month', t('thisMonth')]])}${segs('way', [['use', t('iUsed')], ['left', t('iHave')]])}
+    page: true, label: askWhat(), choose: (k, v) => { st.way = v === 'left' ? 'left' : 'use'; if (v !== 'left' && v !== st.span) { st.span = v; q = {}; } paint(); if (st.way === 'use') fill(); }, after: () => { if (st.way === 'use') fill(); },
+    html: () => `<header>${round('back', t('back'), 'close')}<h1>${t('logUse')}</h1></header><main>
+${choose('how', st.way === 'left' ? 'left' : st.span, [['day', t('today')], ['week', t('thisWeek')], ['month', t('thisMonth')], ['left', t('iHave')]], t('when'))}
 ${st.way === 'left' ? `<p class="quiet small" style="margin:12px 2px 0">${t('leftNote')}</p><div class="rows">${list.map((it) => `<label class="row">${pic(it)}<div><b>${label(it)}</b><span class="quiet small">${t('youHave', { n: amount(S.left(it.id), it) })}</span></div><input class="price" data-id="${it.id}" inputmode="decimal" autocomplete="off" placeholder="${fmt(S.left(it.id))}" value="${esc(left[it.id] ?? '')}"></label>`).join('')}</div>`
-    : `${Object.keys(again()).length ? `<button class="again" data-a="again">${t('sameAsLast')}</button>` : ''}
+    : `<p class="quiet small" style="margin:12px 2px 6px">${t('tapUsed')}</p>${st.span !== 'day' && Object.keys(again()).length ? `<button class="again" data-a="again">${t('sameAsLast')}</button>` : ''}
 <div class="shelf">${list.map((it) => `<div class="tap" data-id="${it.id}"><button data-a="more" data-id="${it.id}" aria-label="${t('more')}, ${label(it)}">${pic(it)}<b>${label(it)}</b><small>${t('left', { n: amount(S.left(it.id), it) })}</small></button><button class="badge" data-a="less" data-id="${it.id}" tabindex="-1" aria-label="${t('less')}, ${label(it)}"></button></div>`).join('')}</div>`}</main><footer>${foot()}</footer>`,
     on: {
-      span: (el) => { st.span = el.dataset.k; q = {}; paint(); }, way: (el) => { st.way = el.dataset.k; paint(); if (st.way === 'use') fill(); },
       more: ({ dataset: { id } }) => { q[id] = round3(Math.min(S.left(id), (q[id] || 0) + step(S.item(id)))); buzz(); show(id); },
       less: ({ dataset: { id } }) => { q[id] = round3(Math.max(0, (q[id] || 0) - step(S.item(id)))); show(id); },
       again: () => Object.entries(again()).forEach(([id, n]) => { q[id] = Math.min(S.left(id), n); show(id); }),
@@ -352,16 +352,14 @@ ${st.way === 'left' ? `<p class="quiet small" style="margin:12px 2px 0">${t('lef
 }
 /* hold a picture: the quick choices */
 function menuSheet(id) {
-  const it = S.item(id), have = S.left(id), one = Math.min(it.step, have), row = (a, ic, l, more = '') => `<button class="cell" data-a="${a}">${icon(ic)}<span>${l}</span><span class="quiet">${more}</span></button>`;
-  const put = (e, key) => { const made = S.log([{ i: id, ...e }]); buzz(); close(); toast(t(key, { n: fmt(e.q) + (it.unit && it.unit !== 'pcs' ? ' ' + unitName(it.unit, e.q) : ''), name: named(it) }), () => S.unlog(made)); };
+  const it = S.item(id), have = S.left(id), row = (a, ic, l) => `<button class="cell" data-a="${a}">${icon(ic)}<span>${l}</span></button>`;
   open({
     label: named(it),
     html: () => `<div class="top"><span style="width:64px;flex:none">${pic(it)}</span><h2 style="flex:1">${label(it)}<small class="quiet" style="display:block;font-size:14px;font-weight:400">${have ? t('left', { n: amount(have, it) }) : t('finished')}</small></h2>${round('x', t('close'), 'close')}</div>
-<div class="cells">${have ? row('usedOne', 'minus', t('usedLabel'), amount(one, it) || fmt(one)) : ''}${row('boughtOne', 'plus', t('boughtLabel'), packs(1, it))}${row('exact', 'scale', t('setAmount'))}</div>
-<div class="cells">${row('edit', 'pen', t('changeItem'))}${row('months', 'log', t('history'))}</div><div class="cells low">${row('remove', 'bin', t('removeShelf'))}</div>`,
+<div class="cells">${row('got', 'plus', t('boughtMore'))}${have ? row('past', 'log', t('otherDay')) : ''}</div>
+<div class="cells">${row('edit', 'pen', t('changeItem'))}${row('months', 'undo', t('history'))}</div><div class="cells low">${row('remove', 'bin', t('removeShelf'))}</div>`,
     on: {
-      usedOne: () => put({ t: 'use', q: one }, 'toastUsed'), boughtOne: () => put({ t: 'buy', q: it.pack, ...(priceNow(id) ? { p: priceNow(id) } : {}) }, 'toastAdded'),
-      exact: () => useSheet(id), edit: () => editSheet(id), months: () => historySheet(id), remove: () => offShelf(id),
+      got: () => useSheet(id, { mode: 'buy' }), past: () => useSheet(id, { mode: 'use', day: true }), edit: () => editSheet(id), months: () => historySheet(id), remove: () => offShelf(id),
     },
   });
 }
@@ -412,10 +410,10 @@ function unitField(st) {
 }
 
 /* change an item */
-function editSheet(id) {
+function editSheet(id, more = false) {
   const it = S.item(id), last = S.pricesOf(id).at(-1)?.p;
   let now = it;
-  const st = { name: named(it), need: fmt(it.need), unit: it.unit, own: false, pack: fmt(it.pack), have: fmt(S.left(id)), price: last ? fmt(last) : '', keeps: it.keeps ? fmt(it.keeps) : '', auto: !!it.auto };
+  const st = { name: named(it), need: fmt(it.need), unit: it.unit, own: false, pack: fmt(it.pack), have: fmt(S.left(id)), price: last ? fmt(last) : '', keeps: it.keeps ? fmt(it.keeps) : '', auto: !!it.auto, more: !!more };
   let before = { have: st.have, price: st.price };
   const f = (k, l, mode = 'decimal', ph = '') => `<label class="field">${l}<input data-f="${k}" inputmode="${mode}" autocomplete="off" value="${esc(st[k])}" placeholder="${ph}"></label>`;
   const change = (to) => { // the amounts follow the new unit
@@ -428,12 +426,13 @@ function editSheet(id) {
     html: () => `<div class="top"><div style="width:60px;flex:none">${pic(it)}</div><h2 style="flex:1">${t('changeItem')}</h2>${round('x', t('close'), 'close')}</div>
 <div class="fields">${f('name', t('name'), 'text')}</div>
 <div class="fields">${f('need', t('eachMonth'))}${unitField(st)}</div>
-<div class="fields">${f('have', t('leftNow'))}${f('pack', it.word ? t('holds', { x: esc(noun(it.word)) }) : t('buyAtLeast'))}</div>
-<div class="fields">${S.settings().prices ? f('price', t('priceFor', { x: it.word ? esc(noun(it.word)) : oneOf({ ...it, unit: st.unit }) }), 'decimal', esc(S.settings().money)) : ''}${f('keeps', t('keepsFor'), 'numeric', '–')}</div>
-<button class="flip-row auto" data-a="auto" role="switch" aria-checked="${st.auto}"><span>${t('autoDown')}<small class="quiet">${t('autoNote')}</small></span><i class="switch"></i></button>
+<div class="fields">${f('have', t('leftNow'))}</div>
+${st.more ? `<div class="fields">${f('pack', it.word ? t('holds', { x: esc(noun(it.word)) }) : t('buyAtLeast'))}${S.settings().prices ? f('price', t('priceFor', { x: it.word ? esc(noun(it.word)) : oneOf({ ...it, unit: st.unit }) }), 'decimal', esc(S.settings().money)) : ''}${f('keeps', t('keepsFor'), 'numeric', '–')}</div>
+<button class="flip-row auto" data-a="auto" role="switch" aria-checked="${st.auto}"><span>${t('autoDown')}<small class="quiet">${t('autoNote')}</small></span><i class="switch"></i></button>` : `<button class="plain" data-a="rest">${t('options')}</button>`}
 <button class="main" data-a="save" style="margin-top:16px">${t('save')}</button>
 <button class="plain low" data-a="remove">${icon('bin')}&nbsp;${t('removeShelf')}</button>`,
     on: {
+      rest: () => { st.more = true; paint(); $('.sheet [data-f=pack]')?.focus({ preventScroll: true }); },
       auto: (el) => { st.auto = !st.auto; el.setAttribute('aria-checked', st.auto); },
       save: () => {
         const need = num(st.need), pack = num(st.pack), have = num(st.have), price = num(st.price);
@@ -458,24 +457,27 @@ function editSheet(id) {
 /* choose from the pictures */
 const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u064b-\u065f]/g, '');
 const placeName = (p) => (p === 'ME' ? t('middleEast') : cap(countryName(p)));
+// what nearly every home has: already chosen the first time, so there is only something to take off
+const BASICS = 'onion potato tomato banana milk eggs chicken slicedbread rice pasta tableoil sugarjar salt coffee tea rolls dish soap'.split(' ');
 function addPage() {
-  const st = { shelf: SHELVES[0], q: '', picked: [] }, places = S.settings().places, tabs = [...SHELVES, ...places];
+  const places = S.settings().places, basic = !S.items().length && BASICS.length ? [...BASICS, ...CATALOG.filter((c) => c.places.includes(places[0])).slice(0, 6).map((c) => c.id)].filter((x, k, all) => all.indexOf(x) === k) : [];
+  const tabs = [...(basic.length ? ['*'] : []), ...SHELVES, ...places], st = { shelf: tabs[0], q: '', picked: basic.length ? [...BASICS] : [] }, title = basic.length ? t('whatUse') : t('addItems');
   const mine = new Set(S.items().map((i) => i.pic));
   // the name first, then a word that starts like it, then anything that has it inside
   const rank = (c, q) => { const n = norm(nameOf(c.id)), all = norm(`${c.name} ${c.also} ${alsoCalled(c.id)}`); return n.startsWith(q) ? 1 : ` ${n} ${all}`.includes(' ' + q) ? 2 : q.length > 2 && `${n} ${all}`.includes(q) ? 3 : 0; };
   const near = (c) => !c.places.length || c.places.some((p) => places.includes(p)) || mine.has(c.id);
-  const found = () => { const q = norm(st.q.trim()); return q ? CATALOG.map((c) => [c, rank(c, q)]).filter(([, r]) => r).sort((a, b) => a[1] - b[1] || near(b[0]) - near(a[0])).map(([c]) => c) : PLACES.includes(st.shelf) ? CATALOG.filter((c) => c.places.includes(st.shelf)) : CATALOG.filter((c) => c.shelf === st.shelf && near(c)); };
+  const found = () => { const q = norm(st.q.trim()); return q ? CATALOG.map((c) => [c, rank(c, q)]).filter(([, r]) => r).sort((a, b) => a[1] - b[1] || near(b[0]) - near(a[0])).map(([c]) => c) : st.shelf === '*' ? basic.map((id) => BY_ID[id]) : PLACES.includes(st.shelf) ? CATALOG.filter((c) => c.places.includes(st.shelf)) : CATALOG.filter((c) => c.shelf === st.shelf && near(c)); };
   const grid = () => {
     const list = found(), q = st.q.trim();
-    return `<div class="shelf" style="margin-top:4px">${list.map((c) => `<button class="pick ${mine.has(c.id) ? 'have' : ''}" data-a="${mine.has(c.id) ? 'owned' : 'pick'}" data-id="${c.id}" aria-pressed="${st.picked.includes(c.id)}">${pic({ pic: c.id })}<b>${nameOf(c.id)}</b><small>${mine.has(c.id) ? t('onShelf') : st.q && !near(c) ? placeName(c.places[0]) : ''}</small><span class="tick">${icon('check')}</span></button>`).join('')}</div>
+    return `${st.shelf === '*' && !q ? `<p class="quiet small" style="margin:0 2px 8px">${t('basicsNote')}</p>` : ''}<div class="shelf" style="margin-top:4px">${list.map((c) => `<button class="pick ${mine.has(c.id) ? 'have' : ''}" data-a="${mine.has(c.id) ? 'owned' : 'pick'}" data-id="${c.id}" aria-pressed="${st.picked.includes(c.id)}">${pic({ pic: c.id })}<b>${nameOf(c.id)}</b><small>${mine.has(c.id) ? t('onShelf') : st.q && !near(c) ? placeName(c.places[0]) : ''}</small><span class="tick">${icon('check')}</span></button>`).join('')}</div>
 <button class="row" data-a="own" style="margin-top:10px">${pic({ name: q || t('name'), shape: 'jar', colour: 'D9A441' })}<div><b>${q ? t('make', { q: esc(q) }) : t('somethingElse')}</b><span class="quiet small">${t('giveContainer')}</span></div>${icon('next')}</button>`;
   };
   const foot = () => `<button class="main" data-a="counts" ${st.picked.length ? '' : 'disabled'}>${st.picked.length ? t('nextN', { n: st.picked.length }) : t('tapWhatUse')}</button>`;
   const self = {
-    page: true, label: t('addItems'), picked: () => st.picked.length > 0, clear: () => { st.q = ''; },
-    html: () => `<header>${round('back', t('back'), 'close')}<h1>${t('addItems')}</h1></header>
+    page: true, label: title, picked: () => st.picked.length > 0, clear: () => { st.q = ''; },
+    html: () => `<header>${round('back', t('back'), 'close')}<h1>${title}</h1></header>
 <main><input class="search" type="search" placeholder="${t('search')}" aria-label="${t('search')}" autocomplete="off" value="${esc(st.q)}">
-<div class="chips">${tabs.map((s) => `<button data-a="shelf" data-k="${s}" aria-pressed="${!st.q && s === st.shelf}">${PLACES.includes(s) ? placeName(s) : shelfName(s)}</button>`).join('')}</div><div id="grid">${grid()}</div></main><footer>${foot()}</footer>`,
+<div class="chips">${tabs.map((s) => `<button data-a="shelf" data-k="${s}" aria-pressed="${!st.q && s === st.shelf}">${s === '*' ? t('basics') : PLACES.includes(s) ? placeName(s) : shelfName(s)}</button>`).join('')}</div><div id="grid">${grid()}</div></main><footer>${foot()}</footer>`,
     on: {
       shelf: (el) => { st.shelf = el.dataset.k; st.q = ''; const x = $('.chips').scrollLeft; paint(); $('.chips').scrollLeft = x; $('.chips [aria-pressed=true]').scrollIntoView({ inline: 'center', block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' }); $('.page main').scrollTop = 0; },
       pick: (el) => {
@@ -486,16 +488,40 @@ function addPage() {
       },
       owned: (el) => editSheet(S.items().find((x) => x.pic === el.dataset.id).id),
       own: () => ownPage(st.q.trim(), self),
-      counts: () => countsPage(st.picked, self),
+      counts: () => missingPage(st.picked, self),
     },
     input: (el) => { st.q = el.value; $('#grid').innerHTML = grid(); document.querySelectorAll('.chips button').forEach((b) => b.setAttribute('aria-pressed', !st.q && b.dataset.k === st.shelf)); },
   };
   open(self);
 }
 
+/* the products as this home buys them, and putting them on the shelf */
+const asHere = (ids) => Object.fromEntries(ids.map((id) => [id, inMeasure(atHome(BY_ID[id], S.me().country || S.settings().country, S.settings().people), S.settings().measure)]));
+function putNew(ids, of, get) {
+  const at = Date.now(), add = [];
+  S.saveItems(ids.map((id, k) => { const c = of[id], { need, have } = get(id), it = { id: S.uid(), pic: id, name: c.name, unit: c.unit, need: need > 0 ? need : c.need, pack: c.pack, step: c.step, word: c.word, made: at + k, ...(c.keeps ? { keeps: c.keeps } : {}) }; if (have > 0) add.push({ i: it.id, t: 'count', q: have }); return it; }));
+  if (add.length) S.log(add);
+  ui.tab = 'home'; close(); $('#view').scrollTop = 0;
+}
+/* which of them have run out: one tap each, no numbers */
+function missingPage(ids, from) {
+  const of = asHere(ids), out = new Set(), self = {
+    page: true, label: t('whatMissing'),
+    html: () => `<header>${round('back', t('back'), 'back')}<h1>${t('whatMissing')}</h1></header><main><p class="quiet">${t('missingNote')}</p>
+<div class="shelf">${ids.map((id) => `<button class="pick out" data-a="out" data-id="${id}" aria-pressed="${out.has(id)}">${pic({ pic: id })}<b>${nameOf(id)}</b><small class="low">${out.has(id) ? t('noneLeft') : ''}</small></button>`).join('')}</div><button class="plain" data-a="exact">${t('exact')}</button></main>
+<footer><button class="main" data-a="save">${t('putShelf')}</button></footer>`,
+    on: {
+      back: () => open(from), exact: () => countsPage(ids, self),
+      out: (el) => { const { id } = el.dataset; out.has(id) ? out.delete(id) : out.add(id); el.setAttribute('aria-pressed', out.has(id)); $('small', el).textContent = out.has(id) ? t('noneLeft') : ''; buzz(); },
+      // the others: about half of what a month takes
+      save: () => putNew(ids, of, (id) => { const c = of[id]; return { have: out.has(id) ? 0 : round3(Math.max(c.step, Math.round(c.need / 2 / c.step) * c.step)) }; }),
+    },
+  };
+  open(self);
+}
 /* how much is there now, how much each month */
 function countsPage(ids, from) {
-  const of = Object.fromEntries(ids.map((id) => [id, inMeasure(atHome(BY_ID[id], S.me().country || S.settings().country, S.settings().people), S.settings().measure)])), st = Object.fromEntries(ids.map((id) => [id, { have: '', need: fmt(of[id].need) }]));
+  const of = asHere(ids), st = Object.fromEntries(ids.map((id) => [id, { have: '', need: fmt(of[id].need) }]));
   open({
     page: true, label: t('howMuch'),
     html: () => `<header>${round('back', t('back'), 'back')}<h1>${t('howMuch')}</h1></header><main><p class="quiet" style="margin-bottom:8px">${t('guess')}</p>
@@ -505,12 +531,7 @@ ${ids.map((id) => { const c = of[id], u = unitName(c.unit); return `<div style="
 <footer><button class="main" data-a="save">${t('putShelf')}</button></footer>`,
     on: {
       back: () => open(from),
-      save: () => {
-        const t = Date.now(), add = [];
-        S.saveItems(ids.map((id, k) => { const c = of[id], need = num(st[id].need); return { id: S.uid(), pic: id, name: c.name, unit: c.unit, need: need > 0 ? need : c.need, pack: c.pack, step: c.step, word: c.word, made: t + k, ...(c.keeps ? { keeps: c.keeps } : {}) }; }).map((it) => { const h = num(st[it.pic].have); if (h > 0) add.push({ i: it.id, t: 'count', q: h }); return it; }));
-        if (add.length) S.log(add);
-        ui.tab = 'home'; close(); $('#view').scrollTop = 0;
-      },
+      save: () => putNew(ids, of, (id) => ({ need: num(st[id].need), have: num(st[id].have) })),
     },
     input: (el) => { st[el.dataset.id][el.dataset.f] = el.value; },
   });
@@ -708,7 +729,7 @@ function profilesPage() {
 <div class="cells">${mine.map(line).join('')}</div>
 ${mine.length < EDITION.homes ? `<button class="plain start" data-a="newHome">${icon('plus')}${t('newProfile')}</button>` : ''}
 <h2 class="head">${t('family')}</h2>${theirs.length ? `<div class="cells">${theirs.map(line).join('')}</div>` : `<p class="quiet small">${t('followNote')}</p>`}
-<button class="plain start" data-a="follow">${icon('plus')}${t('followNew')}</button></main><footer class="two">${S.status.look ? '' : `<button class="main soft" data-a="editHome">${t('editProfile')}</button>`}<button class="main" data-a="share">${t('share')}</button></footer>`;
+<button class="plain start" data-a="follow">${icon('plus')}${t('followNew')}</button></main>`;
     },
     on: {
       house: (el) => { close(); if (el.dataset.k !== S.status.house) visit(el.dataset.k); },
@@ -721,20 +742,23 @@ ${mine.length < EDITION.homes ? `<button class="plain start" data-a="newHome">${
 function homePage(way) {
   const edit = way === 'edit', now = S.settings(), o = edit ? S.me() : {}, faces = Object.keys(FACES), other = S.mounas().find((x) => x.open);
   const here = edit ? o.country || now.country : now.country || guessCountry();
-  const st = { name: edit ? o.name : '', face: edit ? o.face : faces[S.mounas().length % faces.length], country: here, money: edit || way === 'new' ? now.money : moneyOf(here), measure: now.measure, every: now.every, people: now.people, sure: false }, from = way === 'first' ? null : layer;
+  const st = { name: edit ? o.name : '', face: edit ? o.face : faces[S.mounas().length % faces.length], country: here, money: edit || way === 'new' ? now.money : moneyOf(here), measure: now.measure, every: now.every, people: now.people, sure: false, faces: false, more: false }, from = way === 'first' ? null : layer;
   const segs = (k, all) => `<div class="seg">${all.map(([v, l]) => `<button data-a="pickOne" data-k="${k}" data-v="${v}" aria-pressed="${st[k] === v}">${l}</button>`).join('')}</div>`;
   const list = [...new Set([...COUNTRIES, st.country])].map((c) => [c, countryName(c)]).sort((a, b) => a[1].localeCompare(b[1], lang()));
   open({
     page: true, from, label: t(edit ? 'editProfile' : way === 'new' ? 'newProfile' : 'createProfile'),
     html: () => `<header>${round('back', t('back'), 'close')}<h1>${t(edit ? 'editProfile' : way === 'new' ? 'newProfile' : 'createProfile')}</h1></header><main>
-<div class="bigface">${face(st)}</div><div class="faces">${faces.map((f) => `<button data-a="pickOne" data-k="face" data-v="${f}" aria-label="${nameOf(f)}" aria-pressed="${st.face === f}">${face({ face: f })}</button>`).join('')}</div>
+<button class="bigface" data-a="faces" aria-label="${t('pictures')}" aria-expanded="${st.faces}">${face(st)}<span class="round">${icon('pen')}</span></button>${!st.faces ? '' : `<div class="faces">${faces.map((f) => `<button data-a="pickOne" data-k="face" data-v="${f}" aria-label="${nameOf(f)}" aria-pressed="${st.face === f}">${face({ face: f })}</button>`).join('')}</div>`}
 <label class="field" style="margin-top:18px">${t('profileName')}<input data-f="name" autocomplete="off" maxlength="30" placeholder="${t('myHome')}" value="${esc(st.name)}"></label>
-${way === 'first' || edit ? `<div class="fields"><label class="field">${t('country')}<select data-f="country">${list.map(([c, l]) => `<option value="${c}" ${c === st.country ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>${EDITION.prices ? `<label class="field" style="flex:0 0 96px">${t('money')}<input data-f="money" autocomplete="off" maxlength="6" value="${esc(st.money)}"></label>` : ''}</div>` : ''}
-${way === 'first' ? `<div class="flip-row" style="margin-top:18px"><span>${t('people')}</span><div class="lots"><button class="round" data-a="fewer" aria-label="${t('fewer')}">${icon('minus')}</button><span>${st.people}</span><button class="round" data-a="extra" aria-label="${t('more')}">${icon('plus')}</button></div></div><div class="set" style="margin-top:14px"><span>${t('measures')}</span>${segs('measure', [['metric', t('metric')], ['us', t('imperial')]])}</div><div class="set" style="margin-top:18px"><span>${t('howOften')}</span>${segs('every', [['day', t('everyDay')], ['week', t('everyWeek')], ['month', t('everyMonth')]])}</div>` : ''}
+${way === 'first' ? `<div class="flip-row" style="margin-top:18px"><span>${t('people')}</span><div class="lots"><button class="round" data-a="fewer" aria-label="${t('fewer')}">${icon('minus')}</button><span>${st.people}</span><button class="round" data-a="extra" aria-label="${t('more')}">${icon('plus')}</button></div></div>` : ''}
+${edit || st.more ? `<div class="fields"><label class="field">${t('country')}<select data-f="country">${list.map(([c, l]) => `<option value="${c}" ${c === st.country ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>${EDITION.prices ? `<label class="field" style="flex:0 0 96px">${t('money')}<input data-f="money" autocomplete="off" maxlength="6" value="${esc(st.money)}"></label>` : ''}</div>` : ''}
+${way === 'first' && st.more ? `<div class="set" style="margin-top:14px"><span>${t('measures')}</span>${segs('measure', [['metric', t('metric')], ['us', t('imperial')]])}</div><div class="set" style="margin-top:18px"><span>${t('howOften')}</span>${segs('every', [['day', t('everyDay')], ['week', t('everyWeek')], ['month', t('everyMonth')]])}</div>` : ''}
+${way === 'first' && !st.more ? `<button class="plain guess" data-a="rest">${[esc(countryName(st.country)), t(st.measure === 'us' ? 'imperial' : 'metric').toLocaleLowerCase(lang())].join(' · ')}<u>${t('change')}</u></button>` : ''}
 ${edit && other?.mine ? `<button class="plain low" data-a="dropHome">${icon('bin')}&nbsp;${st.sure ? t('tapDelete') : t('deleteProfile')}</button>` : ''}</main>
 <footer><button class="main" data-a="save">${t(way === 'first' ? 'nextStep' : 'save')}</button></footer>`,
     on: {
       fewer: () => { st.people = Math.max(1, st.people - 1); paint(); }, extra: () => { st.people = Math.min(20, st.people + 1); paint(); },
+      faces: () => { st.faces = !st.faces; paint(); }, rest: () => { st.more = true; paint(); $('.page [data-f=country]')?.focus({ preventScroll: true }); },
       pickOne: (el) => { st[el.dataset.k] = el.dataset.v; paint(); },
       dropHome: () => { if (!st.sure) { st.sure = true; paint(); return; } const id = S.status.house; close(); S.dropMouna(id); go('home'); },
       save: () => {
@@ -872,6 +896,12 @@ const unitsPage = () => panel(t('unitsLog'), () => `<div class="card">${set(t('m
 <div class="card" style="margin-top:14px">${set(t('howOften'), seg('every', [['day', t('everyDay')], ['week', t('everyWeek')], ['month', t('everyMonth')]]))}</div>${EDITION.prices ? '' : `<div class="card" style="margin-top:14px"><label class="field">${t('startDay')}<input data-set="start" inputmode="numeric" autocomplete="off" value="${S.settings().start}"></label><p class="quiet small">${t('payday')}</p></div>`}`, {
   on: { measure: (el) => { const k = el.dataset.k; if (k === S.settings().measure) return; S.saveSettings({ measure: k }); if (!S.status.look) { const list = S.items().map((it) => [it, inMeasure(it, k)]).filter(([a, b]) => a !== b).map(([, b]) => b); if (list.length) S.saveItems(list); } paint(); } },
 });
+/* what most people never need to touch */
+const morePage = () => panel(t('options'), () => {
+  const now = S.settings(), look = S.status.look, cell = (act, ic, l, more = '') => `<button class="cell" data-a="${act}">${icon(ic)}<span>${l}</span><span class="quiet">${more}</span>${icon('next')}</button>`;
+  return `<div class="cells">${look ? '' : cell('unitsPage', 'scale', t('unitsLog'), t(now.measure === 'us' ? 'imperial' : 'metric'))}${cell('placesPage', 'place', t('localProducts'), now.places.length || '')}${EDITION.prices ? cell('shopping', 'buy', t('shopping')) : ''}${now.prices && S.items().length && !look ? cell('prices', 'list', t('showPrices')) : ''}${wide.matches ? cell('device', 'device', t('device'), deviceName(now.device)) : ''}</div>
+<div class="cells">${cell('data', 'data', t('data'))}${cell('privacy', 'lock', t('privacy'))}</div>`;
+}, { way: true });
 const privacyPage = () => { const from = layer; panel(t('privacy'), () => `<div class="card">${['priv1', 'priv2', 'priv3', 'priv4'].map((k) => `<p>${t(k)}</p>`).join('')}</div>`, { from }); };
 const historyPage = () => { const from = layer; panel(t('history'), () => diary([month(0), month(1)]), { from, live: true }); };
 const placesPage = () => panel(t('localProducts'), () => `<p class="quiet small" style="margin-bottom:12px">${t('placesNote')}</p><div class="cells" style="margin:0">${PLACES.map((p) => [p, placeName(p)]).sort((a, b) => a[1].localeCompare(b[1], lang())).map(([p, l]) => { const on = S.settings().places.includes(p), some = CATALOG.filter((c) => c.places.includes(p)); return `<button class="cell flip-row" data-a="place" data-k="${p}" role="switch" aria-checked="${on}"><span class="heap">${some.slice(-3).map((c) => pic({ pic: c.id })).join('')}</span><span>${l}</span><i class="switch"></i></button>`; }).join('')}</div>`, {
@@ -894,11 +924,11 @@ const shut = () => { if (layer) { layer = null; paint(); } };
 const full = () => (S.items().find((it) => /-(milk|coffee|apple)$/.test(it.id) && S.left(it.id) > it.step) || S.items().find((it) => S.left(it.id) > it.step * 2)).id;
 const tick = (n) => { ui.ticked = new Set(wanted().list.slice(1, 1 + n).map((x) => x.key)); };
 const scenes = {
-  home: () => { shut(); go('home'); }, hold: () => { shut(); go('home'); menuSheet(full()); }, quick: () => { shut(); quickPage(); }, left: () => { shut(); quickPage(); layer.on.way({ dataset: { k: 'left' } }); },
+  home: () => { shut(); go('home'); }, hold: () => { shut(); go('home'); menuSheet(full()); }, quick: () => { shut(); quickPage(); }, left: () => { shut(); quickPage(); layer.choose('how', 'left'); },
   use: () => { shut(); useSheet(full()); }, buy: () => { shut(); tick(2); S.saveSettings({ span: 'month' }); go('buy'); }, far: () => { shut(); tick(2); go('buy'); }, card: () => { shut(); go('buy'); listPage(); },
   bought: () => { shut(); go('buy'); tick(3); boughtPage(); }, prices: () => { shut(); pricesPage(); },
   log: () => { shut(); ui.side = 'use'; go('log'); }, diary: () => { shut(); if (EDITION.log) { ui.side = 'all'; go('log'); } else { go('settings'); historyPage(); } }, history: () => { shut(); historySheet(DEMO('milk')); },
-  add: () => { shut(); addPage(); }, own: () => { shut(); addPage(); ownPage('Granola', layer); }, edit: () => { shut(); editSheet(DEMO('dish')); },
+  add: () => { shut(); addPage(); }, own: () => { shut(); addPage(); ownPage('Granola', layer); }, edit: () => { shut(); editSheet(DEMO('dish')); }, editMore: () => { shut(); editSheet(DEMO('dish'), true); },
   people: () => { shut(); profilesPage(); }, share: () => { shut(); sharePage(); }, look: () => { shut(); lookPage(); }, shopping: () => { shut(); shoppingPage(); }, units: () => { shut(); unitsPage(); }, places: () => { shut(); placesPage(); },
   data: () => { shut(); dataPage(); }, end: () => { shut(); go('home'); },
 };
@@ -928,8 +958,7 @@ const hashDemo = () => { const k = /^#demo-(\w+)$/.exec(location.hash)?.[1]; ret
 site.setup({ t, icon, now: () => demo || aside?.id || '', demo: tryHome, empty: () => !S.items().length && !S.me().name && !S.mounas().length,
   reset: () => { if (tour.on) $('#coach .stop').click(); shut(); S.startAgain(); tour.forget(); fromStart(); keepTicks(); go('home'); toast(t('siteDone')); } });
 tour.setup({ t, icon, scenes, prices: () => EDITION.prices, card: () => EDITION.card, words: () => !EDITION.card, free: () => !EDITION.prices, log: () => EDITION.log, homes: () => EDITION.homes > 1, begin: playHouse, web: () => !window.claude && !droid && !matchMedia('(display-mode:standalone)').matches, end: (all) => { leaveHouse(); if (S.items().length && !all) { go('settings'); learnPage(); } else go(S.items().length ? 'settings' : 'home'); } });
-const fresh = () => tour.chapters().some((c) => c.fresh);
-const learnPage = () => panel(t('tutorial'), () => `<p class="quiet">${t('tutorialNote')}</p><div class="cells">${tour.chapters().map((c) => `<button class="cell" data-a="chapter" data-k="${c.k}">${icon(c.icon)}<span>${t(c.k)}</span>${c.done ? `<span class="good">${icon('check')}</span>` : c.fresh ? `<em>${t('isNew')}</em>` : ''}${icon('next')}</button>`).join('')}</div>
+const learnPage = () => panel(t('tutorial'), () => `<p class="quiet">${t('tutorialNote')}</p><div class="cells">${tour.chapters().map((c) => `<button class="cell" data-a="chapter" data-k="${c.k}">${icon(c.icon)}<span>${t(c.k)}</span>${c.done ? `<span class="good">${icon('check')}</span>` : ''}${icon('next')}</button>`).join('')}</div>
 <button class="main" style="margin-top:20px" data-a="tour">${t('startTour')}</button><button class="main soft" style="margin-top:10px" data-a="film">${t('playItself')}</button>`, {
   on: { chapter: (el) => { shut(); tour.start(el.dataset.k); }, film: () => { shut(); tour.start('', true); } },
 });
@@ -969,10 +998,9 @@ if (droid) {
 
 /* ---------- taps ---------- */
 const acts = {
-  tab: (el) => go(el.dataset.k),
+  tab: (el) => go(el.dataset.k), had: hadPage, morePage,
   add: addPage, bought: boughtPage, prices: pricesPage, extra: extraPage, share: sharePage, sendList: listPage, follow: followPage, profiles: profilesPage, unitsPage, placesPage, historyPage, privacy: privacyPage,
   editHome: () => homePage('edit'), firstHome: () => homePage('first'), house: (el) => visit(el.dataset.k),
-  far: (el) => S.saveSettings({ span: el.dataset.k }),
   untake: (el) => { const x = S.extras().find((e) => e.id === el.dataset.k); if (!x) return; S.saveExtra({ ...x, x: 1 }); toast(t('removed', { name: x.i ? named(S.item(x.i)) : x.name }), () => S.saveExtra({ ...x, x: 0 })); },
   undoOne: (el) => { const g = [ui.back, 0, 1].flatMap((n) => history(month(n))).find((x) => x.key === el.dataset.k); if (!g) return; const again = g.list.map(({ e }) => e); again.forEach((e) => S.removeEntry(e)); buzz(); toast(t('undone'), () => { const b = again.length > 1 ? S.uid() : undefined; S.log(again.map((e) => ({ ...e, id: S.uid(), ...(b ? { b } : {}) }))); }, t('redo')); },
   dropHouse: (el) => { S.dropMouna(el.dataset.k); go('home'); },
@@ -1017,6 +1045,7 @@ addEventListener('hashchange', () => { const k = hashDemo(); if (k && k !== demo
 document.addEventListener('change', (e) => {
   const el = e.target;
   if (el.matches('#over select[data-f]')) layer?.input?.(el);
+  if (el.matches('[data-choose]')) { const { choose: k } = el.dataset; if (layer) layer.choose?.(k, el.value); else S.saveSettings({ [k]: el.value }); }
   if (el.matches('[data-lang]')) S.saveSettings({ lang: el.value });
   if (el.matches('[data-set=start]')) { const d = Math.round(num(el.value)); el.value = d >= 1 && d <= 28 ? d : 1; S.saveSettings({ start: +el.value }); }
   if (el.matches('[data-set=money]')) { el.value = el.value.trim() || moneyOf(S.settings().country); S.saveSettings({ money: el.value }); }

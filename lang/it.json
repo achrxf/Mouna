@@ -313,7 +313,16 @@
   "tellFriend": "Dillo a un amico",
   "tellText": "Mouna mostra cosa resta in casa e scrive la lista della spesa. Gratis, anche offline.",
   "demoPhotos": "Con le tue foto",
-  "demoPhotosNote": "Prodotti fotografati da qualcuno"
+  "demoPhotosNote": "Prodotti fotografati da qualcuno",
+  "tipPick": "Tocca tutto ciò che hai in casa.",
+  "tipHave": "Tocca più fino a quanto ne hai.",
+  "tipShelf": "Ne hai usato? Toccalo qui.",
+  "tipUse": "Meno quando ne usi, più quando ce n’è di più.",
+  "tipMin": "Quando resta solo questo, va sulla lista della spesa.",
+  "tipTab": "Ciò che finisce arriva qui da solo.",
+  "tipQty": "Tocca la quantità per comprarne di più o di meno.",
+  "tipTick": "Nel cestino? Spuntalo.",
+  "tipGot": "Di nuovo a casa? Questo mette sullo scaffale ciò che hai spuntato."
  },
  "shelves": {
   "Vegetables": "Verdura",

@@ -313,7 +313,16 @@
   "tellFriend": "Beri tahu teman",
   "tellText": "Mouna menunjukkan yang tersisa di rumah dan menulis daftar belanja. Gratis, bisa tanpa internet.",
   "demoPhotos": "Dengan fotomu sendiri",
-  "demoPhotosNote": "Barang yang difoto seseorang"
+  "demoPhotosNote": "Barang yang difoto seseorang",
+  "tipPick": "Ketuk semua yang ada di rumahmu.",
+  "tipHave": "Ketuk plus sampai sesuai dengan yang kamu punya.",
+  "tipShelf": "Sudah dipakai? Ketuk di sini.",
+  "tipUse": "Minus kalau dipakai, plus kalau bertambah.",
+  "tipMin": "Kalau tinggal segini, barang masuk daftar belanja.",
+  "tipTab": "Yang habis datang ke sini sendiri.",
+  "tipQty": "Ketuk jumlahnya untuk membeli lebih banyak atau sedikit.",
+  "tipTick": "Sudah di keranjang? Centang.",
+  "tipGot": "Sudah di rumah? Ini menaruh yang dicentang di rak."
  },
  "shelves": {
   "Vegetables": "Sayur",

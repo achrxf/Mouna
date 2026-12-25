@@ -313,7 +313,16 @@
   "tellFriend": "Vertel het een vriend",
   "tellText": "Mouna laat zien wat er nog in huis is en schrijft de boodschappenlijst. Gratis, ook offline.",
   "demoPhotos": "Met je eigen foto’s",
-  "demoPhotosNote": "Producten die iemand heeft gefotografeerd"
+  "demoPhotosNote": "Producten die iemand heeft gefotografeerd",
+  "tipPick": "Tik op alles wat je in huis hebt.",
+  "tipHave": "Tik op plus tot het klopt met wat je hebt.",
+  "tipShelf": "Iets gebruikt? Tik het hier aan.",
+  "tipUse": "Min als je iets gebruikt, plus als er meer is.",
+  "tipMin": "Als er nog maar zoveel is, komt het op de boodschappenlijst.",
+  "tipTab": "Wat opraakt, komt hier vanzelf.",
+  "tipQty": "Tik op de hoeveelheid om meer of minder te kopen.",
+  "tipTick": "In je mandje? Vink het af.",
+  "tipGot": "Weer thuis? Dit zet wat je afvinkte op de plank."
  },
  "shelves": {
   "Vegetables": "Groente",

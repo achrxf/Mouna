@@ -313,7 +313,16 @@
   "tellFriend": "Contárselo a un amigo",
   "tellText": "Mouna muestra lo que queda en casa y escribe la lista de la compra. Gratis y sin internet.",
   "demoPhotos": "Con tus fotos",
-  "demoPhotosNote": "Productos a los que alguien hizo una foto"
+  "demoPhotosNote": "Productos a los que alguien hizo una foto",
+  "tipPick": "Toca todo lo que tienes en casa.",
+  "tipHave": "Toca más hasta llegar a lo que tienes.",
+  "tipShelf": "¿Has usado algo? Tócalo aquí.",
+  "tipUse": "Menos cuando uses, más cuando haya más.",
+  "tipMin": "Cuando solo quede esto, pasa a la lista de la compra.",
+  "tipTab": "Lo que se acaba llega aquí solo.",
+  "tipQty": "Toca la cantidad para comprar más o menos.",
+  "tipTick": "¿Ya en la cesta? Márcalo.",
+  "tipGot": "¿De vuelta en casa? Esto pone en el estante lo que marcaste."
  },
  "shelves": {
   "Vegetables": "Verduras",

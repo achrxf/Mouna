@@ -313,7 +313,16 @@
   "tellFriend": "En parler à un ami",
   "tellText": "Mouna montre ce qu’il reste à la maison et écrit la liste de courses. Gratuit, même sans internet.",
   "demoPhotos": "Avec vos photos",
-  "demoPhotosNote": "Des produits pris en photo"
+  "demoPhotosNote": "Des produits pris en photo",
+  "tipPick": "Touchez tout ce que vous avez à la maison.",
+  "tipHave": "Touchez plus jusqu’à la quantité que vous avez.",
+  "tipShelf": "Vous en avez utilisé ? Touchez-le ici.",
+  "tipUse": "Moins quand vous en utilisez, plus quand il y en a davantage.",
+  "tipMin": "Quand il n’en reste que cela, il passe sur la liste de courses.",
+  "tipTab": "Ce qui se termine arrive ici tout seul.",
+  "tipQty": "Touchez la quantité pour en acheter plus ou moins.",
+  "tipTick": "Dans le panier ? Cochez-le.",
+  "tipGot": "De retour ? Ceci met sur l’étagère ce que vous avez coché."
  },
  "shelves": {
   "Vegetables": "Légumes",

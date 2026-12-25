@@ -313,7 +313,16 @@
   "tellFriend": "Bir arkadaşına söyle",
   "tellText": "Mouna evde ne kaldığını gösterir ve alışveriş listesini yazar. Ücretsiz, internetsiz de çalışır.",
   "demoPhotos": "Kendi fotoğraflarınla",
-  "demoPhotosNote": "Birinin fotoğrafını çektiği ürünler"
+  "demoPhotosNote": "Birinin fotoğrafını çektiği ürünler",
+  "tipPick": "Evde bulunan her şeye dokun.",
+  "tipHave": "Sendeki miktara gelene kadar artıya dokun.",
+  "tipShelf": "Biraz kullandın mı? Buradan dokun.",
+  "tipUse": "Kullanınca eksi, çoğalınca artı.",
+  "tipMin": "Yalnızca bu kadar kalınca alışveriş listesine girer.",
+  "tipTab": "Bitenler buraya kendiliğinden gelir.",
+  "tipQty": "Daha çok ya da az almak için miktara dokun.",
+  "tipTick": "Sepete koydun mu? İşaretle.",
+  "tipGot": "Eve döndün mü? Bu, işaretlediklerini rafa koyar."
  },
  "shelves": {
   "Vegetables": "Sebze",

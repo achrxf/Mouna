@@ -32,7 +32,7 @@ Open http://localhost:8000. Opening `index.html` by double click does not work, 
 
 Push this folder, then Settings > Pages > Deploy from a branch > `main` / root. Open the address on the phone and choose "Add to Home Screen". It then works without internet.
 
-After changing files, raise the version in `sw.js` (`mouna-20`, `mouna-21`...) so phones fetch the new ones.
+After changing files, raise the version in `sw.js` (`mouna-21`, `mouna-22`...) so phones fetch the new ones.
 
 ## Android app
 
@@ -56,6 +56,7 @@ Links `mouna://` open the app. For the ordinary `https://` links to open it too,
 | `js/card.js` | The shopping list as a picture or a PDF |
 | `js/devices.js` | The phones and tablets shown on a computer |
 | `js/demo.js` | The made-up house |
+| `js/hints.js` | The small bubbles of the first time. A hint is one line here and its words in `lang/` |
 | `js/tour.js` | The tutorial. A new feature gets a line here and its words in `lang/` |
 | `js/share.js` | Sharing |
 | `js/lib/` | Two small libraries: noble-secp256k1 (signatures) and qrcode-generator, both MIT |

@@ -313,7 +313,16 @@
   "tellFriend": "Weitersagen",
   "tellText": "Mouna zeigt, was zu Hause noch da ist, und schreibt die Einkaufsliste. Kostenlos und auch offline.",
   "demoPhotos": "Mit deinen Fotos",
-  "demoPhotosNote": "Produkte, die jemand fotografiert hat"
+  "demoPhotosNote": "Produkte, die jemand fotografiert hat",
+  "tipPick": "Tippe alles an, was du zu Hause hast.",
+  "tipHave": "Tippe auf Plus, bis es stimmt.",
+  "tipShelf": "Etwas benutzt? Tippe es hier an.",
+  "tipUse": "Minus, wenn du etwas benutzt, Plus, wenn mehr da ist.",
+  "tipMin": "Wenn nur noch so viel da ist, kommt es auf die Einkaufsliste.",
+  "tipTab": "Was zu Ende geht, kommt von selbst hierher.",
+  "tipQty": "Tippe auf die Menge, um mehr oder weniger zu kaufen.",
+  "tipTick": "Im Korb? Hak es ab.",
+  "tipGot": "Wieder zu Hause? Das stellt alles Abgehakte ins Regal."
  },
  "shelves": {
   "Vegetables": "Gemüse",

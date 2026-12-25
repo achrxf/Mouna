@@ -313,7 +313,16 @@
   "tellFriend": "Contar a um amigo",
   "tellText": "O Mouna mostra o que resta em casa e escreve a lista de compras. Grátis e funciona sem internet.",
   "demoPhotos": "Com as suas fotos",
-  "demoPhotosNote": "Produtos que alguém fotografou"
+  "demoPhotosNote": "Produtos que alguém fotografou",
+  "tipPick": "Toque em tudo o que tem em casa.",
+  "tipHave": "Toque em mais até chegar ao que tem.",
+  "tipShelf": "Usou um pouco? Toque aqui.",
+  "tipUse": "Menos quando usar, mais quando houver mais.",
+  "tipMin": "Quando só restar isto, vai para a lista de compras.",
+  "tipTab": "O que acaba vem para aqui sozinho.",
+  "tipQty": "Toque na quantidade para comprar mais ou menos.",
+  "tipTick": "Já está no cesto? Marque.",
+  "tipGot": "De volta a casa? Isto põe na prateleira o que marcou."
  },
  "shelves": {
   "Vegetables": "Verduras",

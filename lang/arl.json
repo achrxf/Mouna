@@ -313,7 +313,16 @@
   "tellFriend": "Goulha l chi sa7bek",
   "tellText": "Mouna kaywerrik chno ba9i f dar w kaykteb la liste dyal chra. Fabor w khddam bla internet.",
   "demoPhotos": "B tssawer dyalek",
-  "demoPhotosNote": "Sel3a li sewwerha chi wa7ed"
+  "demoPhotosNote": "Sel3a li sewwerha chi wa7ed",
+  "tipPick": "Werrek 3la kolchi li 3endek f dar.",
+  "tipHave": "Werrek 3la za2id 7ta tewsel l dakchi li 3endek.",
+  "tipShelf": "Sta3melti mennou? Werrek 3lih hna.",
+  "tipUse": "Na9is melli katsta3mel, za2id melli kayzid.",
+  "tipMin": "Melli kayb9a ghir had l9der, kaymchi l la liste.",
+  "tipTab": "Li kayt9ada kayji l hna bo7dou.",
+  "tipQty": "Werrek 3la lkemiya bach techri kter wla 9ell.",
+  "tipTick": "Dertiha f sella? 3ellem 3liha.",
+  "tipGot": "Rje3ti l dar? Hadi kat7ett f rff li 3ellemti 3lih."
  },
  "shelves": {
   "Vegetables": "Lkhodra",

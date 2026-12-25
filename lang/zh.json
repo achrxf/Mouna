@@ -313,7 +313,16 @@
   "tellFriend": "告诉朋友",
   "tellText": "Mouna 显示家里还剩什么，并写好购物清单。免费，离线也能用。",
   "demoPhotos": "用自己的照片",
-  "demoPhotosNote": "有人自己拍的商品"
+  "demoPhotosNote": "有人自己拍的商品",
+  "tipPick": "点一点家里有的东西。",
+  "tipHave": "按加号，直到和现有的一样多。",
+  "tipShelf": "用了一些？点这里。",
+  "tipUse": "用了按减，多了按加。",
+  "tipMin": "只剩这么多时，就会进购物清单。",
+  "tipTab": "快用完的会自动来到这里。",
+  "tipQty": "点数量，可以多买或少买。",
+  "tipTick": "放进篮子了？打个勾。",
+  "tipGot": "回到家了？点这里，把打勾的放上架子。"
  },
  "shelves": {
   "Vegetables": "蔬菜",

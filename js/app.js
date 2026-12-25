@@ -14,6 +14,7 @@ import { qrcode } from './lib/qrcode.js';
 import { month, used, toBuy, per, soldBy, compare, total, cost, moved, priceNow, guess, touched, inMonth, priceAt, daysLeft, useWithin, months, history, lowest, quarter, full } from './plan.js';
 import { BOUNDS, OWN } from './bounds.js';
 import * as photo from './photo.js';
+import { hints } from './hints.js';
 import { tour } from './tour.js';
 
 const $ = (q, root = document) => root.querySelector(q);
@@ -107,7 +108,7 @@ const views = {
     const seen = list.map((it) => { const w = useWithin(it); return { it, low: toBuy(it).low, fresh: !S.entriesOf(it.id).length, fast: w !== null && w <= 2 ? w : null }; }), fresh = seen.every((x) => x.fresh), order = S.settings().order;
     if (order === 'low') seen.sort((a, b) => (b.fast !== null) - (a.fast !== null) || b.low - a.low);
     const low = wanted().list.length;
-    const under = ({ it, fast, fresh }) => (fast !== null ? (fast > 0 ? t('useWithin', { n: fast }) : t('useNow')) : S.left(it.id) || fresh ? t('left', { n: amount(S.left(it.id), it) }) : t('finished'));
+    const under = ({ it, fast, fresh }) => (fast !== null ? (fast > 0 ? t('useWithin', { n: fast }) : t('useNow')) : S.left(it.id) ? t('left', { n: amount(S.left(it.id), it) }) : t(fresh ? 'noneLeft' : 'finished'));
     const tile = ({ it, low, fast, fresh }) => `<button data-a="${look ? 'history' : 'use'}" data-id="${it.id}" data-name="${esc(norm(named(it)))}">${filled(it, S.left(it.id), full(it), 0, it.id)}<b>${label(it)}</b><small class="${(low && !fresh) || fast !== null ? 'low' : ''}">${under({ it, fast, fresh })}</small></button>`;
     const kinds = [...SHELVES, ''], kind = (it) => BY_ID[it.pic]?.shelf || '';
     return `${head(t('home'), look ? '' : round('plus', t('addItems'), 'add'))}
@@ -1027,15 +1028,17 @@ function tryHome(k) {
   shut(); hush(); S.stopDemo(); demo = ''; fromStart(); loadTicks();
   if (k in DEMOS) {
     const { docs, friends, open: to } = makeDemo(k, t('demo' + k[0].toUpperCase() + k.slice(1)), S.settings());
-    demo = k; S.startDemo(docs, friends); if (to) S.openMouna(to); fromStart();
+    demo = k; S.startDemo(docs, friends); if (to) S.openMouna(to); fromStart(); if (k === 'new') hints.forget();
   }
   setHash(demo); go('home');
 }
 const setHash = (k) => { if (!window.claude && (k || location.hash.startsWith('#demo-'))) window.history.replaceState(window.history.state, '', k ? '#demo-' + k : location.pathname + location.search); };
 const hashDemo = () => { const k = /^#demo-(\w+)$/.exec(location.hash)?.[1]; return site.on && k in DEMOS ? k : ''; };
 site.setup({ t, icon, now: () => demo || aside?.id || '', demo: tryHome, tour: () => { shut(); hush(); tour.start(); }, empty: () => !S.items().length && !S.me().name && !S.mounas().length,
-  reset: () => { if (tour.on) $('#coach .stop').click(); shut(); S.startAgain(); tour.forget(); fromStart(); keepTicks(); go('home'); toast(t('siteDone')); } });
+  reset: () => { if (tour.on) $('#coach .stop').click(); shut(); S.startAgain(); tour.forget(); hints.forget(); fromStart(); keepTicks(); go('home'); toast(t('siteDone')); } });
 tour.setup({ t, icon, scenes, prices: () => EDITION.prices, card: () => EDITION.card, words: () => !EDITION.card, free: () => !EDITION.prices, log: () => EDITION.log, share: () => EDITION.share, homes: () => EDITION.homes > 1, begin: playHouse, web: () => !window.claude && !droid && !matchMedia('(display-mode:standalone)').matches, end: () => { leaveHouse(); go('home'); } });
+// bubbles for one's own home, and for the demo that begins from nothing; the filled demos have none
+hints.setup({ t, icon, some: (id) => !!id && S.left(id) > 0, trial: () => demo === 'new', busy: () => /\bon\b/.test($('#toast').className), quiet: (tap) => tour.on || (demo && demo !== 'new') || !S.status.ready || (!tap && (!!picking || !!$('.hello') && !layer)) });
 const told = [];
 function theme() {
   const mode = S.settings().theme, root = document.documentElement;

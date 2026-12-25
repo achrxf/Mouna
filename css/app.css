@@ -1,7 +1,7 @@
 @font-face{font-family:'Readex Pro';src:url(../fonts/readex-latin.woff2) format('woff2');font-weight:160 700;font-display:swap}
 @font-face{font-family:'Readex Pro';src:url(../fonts/readex-latin-ext.woff2) format('woff2');font-weight:160 700;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+20AD-20C0}
 @font-face{font-family:'Readex Pro';src:url(../fonts/readex-arabic.woff2) format('woff2');font-weight:160 700;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFC}
-:root{--up:env(safe-area-inset-top,0px);--down:env(safe-area-inset-bottom,0px);--stage:#c3d2ca}
+:root{--hint:#1f6b58;--up:env(safe-area-inset-top,0px);--down:env(safe-area-inset-bottom,0px);--stage:#c3d2ca}
 :root{color-scheme:light;--ground:#eef1f0;--field:#fff;--ink:#171a19;--quiet:#59615e;--line:#dbe1de;--low:#b3121d;--good:#1b7446;--on:#fff;--scrim:rgb(23 26 25/.45);--ease:cubic-bezier(.32,.72,0,1)}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--ground:#141615;--field:#262a29;--ink:#f2f5f3;--quiet:#a3aba8;--line:#2f3533;--low:#ff7078;--good:#6fcb98;--on:#141615;--scrim:rgb(0 0 0/.6)}}
 :root[data-theme=light]{color-scheme:light;--ground:#eef1f0;--field:#fff;--ink:#171a19;--quiet:#59615e;--line:#dbe1de;--low:#b3121d;--good:#1b7446;--on:#fff;--scrim:rgb(23 26 25/.45)}
@@ -313,6 +313,19 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-width:0}
 /* leaving */
 #ghost{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}
 #ghost:empty{display:none}
+
+/* the first time: a bubble at the thing to touch */
+#hint{position:absolute;z-index:6;display:flex;align-items:flex-start;gap:8px;width:max-content;max-width:min(272px,calc(100% - 24px));padding:12px 12px 13px 16px;border-radius:18px;background:var(--hint);color:#fff;font-size:16px;font-weight:500;line-height:1.35;text-align:start;box-shadow:0 10px 28px -6px rgb(0 0 0/.35);opacity:0}
+[dir=rtl] #hint{padding:12px 16px 13px 12px}
+#hint[hidden]{display:none}
+#hint span{text-wrap:pretty}
+#hint .i{width:16px;height:16px;flex:none;margin-top:3px;opacity:.75}
+#hint::after{content:'';position:absolute;left:var(--at);top:-6px;width:14px;height:14px;margin-left:-7px;border-radius:3px;background:inherit;transform:rotate(45deg)}
+#hint.up::after{top:auto;bottom:-6px}
+#hint.on{opacity:1;animation:bubble .42s cubic-bezier(.2,.9,.3,1.25)}
+#hint{transform-origin:var(--at) 0}#hint.up{transform-origin:var(--at) 100%}
+@keyframes bubble{from{opacity:0;transform:scale(.86)}}
+@media (prefers-reduced-motion:reduce){#hint.on{animation:none}}
 
 /* the tutorial */
 #coach{position:absolute;inset:0;z-index:10;overflow:hidden}

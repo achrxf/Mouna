@@ -91,7 +91,8 @@ function flow() {
 const face = (o) => { if (o.photo) return `<span class="face"><img class="self" src="${esc(o.photo)}" alt=""></span>`; const f = FACES[o.face] ? o.face : 'avocado'; return `<span class="face" style="background:${FACES[f]}"><img src="img/${f}.webp" alt=""></span>`; };
 const homeOf = (o) => esc(o.name || t('myHome'));
 
-const VERSION = '2.0';
+const VERSION = '2.1';
+const cell = (act, ic, l, more = '') => `<button class="cell" data-a="${act}">${icon(ic)}<span>${l}</span><span class="quiet">${more}</span>${icon('next')}</button>`;
 /* ---------- pages ---------- */
 const ui = { tab: 'home', back: 0, ticked: new Set(), side: 'use', find: '', add: '', want: {}, edit: '' };
 /** The top of every tab: whose home it is, what this is, and what can be done here. */
@@ -140,7 +141,6 @@ ${show && list.length ? `<div class="totals"><span class="quiet">${t('total')}</
   },
   settings() {
     const now = S.settings(), look = S.status.look;
-    const cell = (act, ic, l, more = '') => `<button class="cell" data-a="${act}">${icon(ic)}<span>${l}</span><span class="quiet">${more}</span>${icon('next')}</button>`;
     return `${head(t('settings'))}
 ${look ? '' : `<button class="mine" data-a="editHome">${face(S.me())}<span><b>${homeOf(S.me())}</b><small class="quiet">${t(S.status.cloud ? 'cloudNote' : 'onPhone')}</small></span>${icon('next')}</button>`}
 <div class="cells">${EDITION.share ? cell('share', 'share', t('share')) : ''}${EDITION.log ? '' : cell('historyPage', 'undo', t('history'))}${look ? '' : cell('unitsPage', 'scale', t('unitsLog'), t(now.measure === 'us' ? 'imperial' : 'metric'))}${EDITION.prices ? cell('shopping', 'buy', t('shopping')) : ''}${now.prices && S.items().length && !look ? cell('prices', 'list', t('showPrices')) : ''}</div>
@@ -988,12 +988,19 @@ function unitTo(id, to) {
   const next = loose(it.unit) && !loose(to) ? count(have / it.pack) : !loose(it.unit) && loose(to) ? have * like.pack : have, d = round3(next - S.left(id));
   if (d) S.log([{ i: id, t: 'count', q: d }]);
 }
+/* the full texts, which are also pages of the website; in English */
+async function legalPage(k) {
+  const from = layer; let text;
+  try { const r = await fetch(`legal/${k}.html`); if (!r.ok) throw 0; text = (await r.text()).split('</h1>')[1].split('</main>')[0]; } catch { toast(t('needWeb')); return; }
+  if (layer === from) panel(t(k === 'terms' ? 'terms' : 'policy'), () => `<div class="legal" lang="en" dir="ltr">${text.replaceAll('<a ', '<a target="_blank" rel="noopener" ')}</div>`, { from });
+}
 function privacyPage() {
   let sure = false;
   panel(t('privacy'), () => `<div class="card">${(EDITION.share ? ['priv1', 'priv2', 'priv3', 'priv4'] : ['priv1', 'priv4']).map((k) => `<p>${t(k)}</p>`).join('')}</div>
+<div class="cells" style="margin-top:14px">${cell('policy', 'lock', t('policy'))}${cell('terms', 'learn', t('terms'))}</div>
 ${S.items().length || S.me().name ? `<button class="plain low" style="margin-top:12px" data-a="erase">${icon('bin')}&nbsp;${sure ? t('tapErase') : t('erase')}</button>` : ''}`, {
     dead: S.status.demo,
-    on: { erase: () => { if (!sure) { sure = true; paint(); return; } S.eraseAll(); ui.ticked.clear(); keepTicks(); close(); go('home'); } },
+    on: { policy: () => legalPage('privacy'), terms: () => legalPage('terms'), erase: () => { if (!sure) { sure = true; paint(); return; } S.eraseAll(); ui.ticked.clear(); keepTicks(); close(); go('home'); } },
   });
 }
 const historyPage = () => { const from = layer; panel(t('history'), () => diary([month(0), month(1)]), { from, live: true }); };

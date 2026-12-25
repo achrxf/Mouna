@@ -322,7 +322,10 @@
   "tipTab": "Lo que se acaba llega aquí solo.",
   "tipQty": "Toca la cantidad para comprar más o menos.",
   "tipTick": "¿Ya en la cesta? Márcalo.",
-  "tipGot": "¿De vuelta en casa? Esto pone en el estante lo que marcaste."
+  "tipGot": "¿De vuelta en casa? Esto pone en el estante lo que marcaste.",
+  "policy": "Política de privacidad (en inglés)",
+  "terms": "Condiciones de uso (en inglés)",
+  "needWeb": "No se pudo abrir esta página"
  },
  "shelves": {
   "Vegetables": "Verduras",

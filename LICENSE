@@ -1,0 +1,9 @@
+Copyright (c) 2026 achrxf. All rights reserved.
+
+The source of Mouna is public so that anyone can read it. That gives no permission to copy, change, sell or
+redistribute it, its name, its icon or its pictures. Ask first: https://github.com/achrxf/Mouna/issues
+
+These parts belong to others and keep their own licences:
+- fonts/   Readex Pro, SIL Open Font License 1.1 (fonts/OFL.txt)
+- ml/cut.bin   U2-Net by Xuebin Qin and others, Apache License 2.0 (ml/LICENSE-U2Net.txt), stored in half precision
+- js/lib/   qrcode.js and secp256k1.js, MIT licence (js/lib/LICENSES.txt)

@@ -32,11 +32,11 @@ Open http://localhost:8000. Opening `index.html` by double click does not work, 
 
 Push this folder, then Settings > Pages > Deploy from a branch > `main` / root. Open the address on the phone and choose "Add to Home Screen". It then works without internet.
 
-After changing files, raise the version in `sw.js` (`mouna-21`, `mouna-22`...) so phones fetch the new ones.
+After changing files, raise the version in `sw.js` (`mouna-22`, `mouna-23`...) so phones fetch the new ones.
 
 ## Android app
 
-`android/build.sh` makes an installable `android/mouna.apk` with every file inside, for Android 8 and later. The steps are at the top of that file. Updates must be signed with the same key, which is not in this repository.
+`android/build.sh` makes an installable `android/mouna.apk` with every file inside, for Android 8 and later. The steps are at the top of that file. The app has no permission to use the internet. Turning on sharing in `js/edition.js` needs that permission back in `AndroidManifest.xml`, and a new `legal/privacy.html` first. Updates must be signed with the same key, which is not in this repository.
 
 Links `mouna://` open the app. For the ordinary `https://` links to open it too, `android/assetlinks.json` has to be served at `https://achrxf.github.io/.well-known/assetlinks.json`, which needs a repository named `achrxf.github.io`.
 
@@ -91,3 +91,7 @@ The font is Readex Pro, under the licence in `fonts/OFL.txt`.
 The cut-out uses the small model of [U²-Net](https://github.com/xuebinqin/U-2-Net) by Xuebin Qin and others, Apache 2.0 (`ml/LICENSE-U2Net.txt`), stored here in half precision for 288 × 288 pictures.
 
 The photos in the demo are staged with made-up brands.
+
+## Legal
+
+`legal/privacy.html` and `legal/terms.html` are shown in the app under Settings, Privacy. The source is public to read, not to reuse: see `LICENSE`.

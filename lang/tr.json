@@ -322,7 +322,10 @@
   "tipTab": "Bitenler buraya kendiliğinden gelir.",
   "tipQty": "Daha çok ya da az almak için miktara dokun.",
   "tipTick": "Sepete koydun mu? İşaretle.",
-  "tipGot": "Eve döndün mü? Bu, işaretlediklerini rafa koyar."
+  "tipGot": "Eve döndün mü? Bu, işaretlediklerini rafa koyar.",
+  "policy": "Gizlilik politikası (İngilizce)",
+  "terms": "Kullanım koşulları (İngilizce)",
+  "needWeb": "Bu sayfa açılamadı"
  },
  "shelves": {
   "Vegetables": "Sebze",

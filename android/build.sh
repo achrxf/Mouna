@@ -10,7 +10,8 @@ export KEY_PASS
 SDK=/usr/lib/android-sdk/platforms/android-23/android.jar
 OUT=$(mktemp -d)
 mkdir -p "$OUT/assets/www" "$OUT/gen" "$OUT/classes" "$OUT/stubs"
-(cd .. && cp -r index.html css js lang img fonts icons manifest.webmanifest "$OUT/assets/www/")
+(cd .. && cp -r index.html css js lang img fonts icons ml legal LICENSE manifest.webmanifest "$OUT/assets/www/")
+rm -f "$OUT/assets/www/ml/cut.c"
 aapt package -f -m -J "$OUT/gen" -M AndroidManifest.xml -S res -A "$OUT/assets" -I "$SDK" -0 arsc -0 webp -0 woff2 -F "$OUT/a.apk"
 javac -nowarn -source 8 -target 8 -bootclasspath "$SDK" -d "$OUT/stubs" $(find stubs -name '*.java')
 javac -nowarn -source 8 -target 8 -bootclasspath "$SDK" -classpath "$OUT/stubs" -d "$OUT/classes" $(find src "$OUT/gen" -name '*.java')

@@ -322,7 +322,10 @@
   "tipTab": "Yang habis datang ke sini sendiri.",
   "tipQty": "Ketuk jumlahnya untuk membeli lebih banyak atau sedikit.",
   "tipTick": "Sudah di keranjang? Centang.",
-  "tipGot": "Sudah di rumah? Ini menaruh yang dicentang di rak."
+  "tipGot": "Sudah di rumah? Ini menaruh yang dicentang di rak.",
+  "policy": "Kebijakan privasi (Inggris)",
+  "terms": "Ketentuan penggunaan (Inggris)",
+  "needWeb": "Halaman ini tidak bisa dibuka"
  },
  "shelves": {
   "Vegetables": "Sayur",

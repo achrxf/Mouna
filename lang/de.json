@@ -322,7 +322,10 @@
   "tipTab": "Was zu Ende geht, kommt von selbst hierher.",
   "tipQty": "Tippe auf die Menge, um mehr oder weniger zu kaufen.",
   "tipTick": "Im Korb? Hak es ab.",
-  "tipGot": "Wieder zu Hause? Das stellt alles Abgehakte ins Regal."
+  "tipGot": "Wieder zu Hause? Das stellt alles Abgehakte ins Regal.",
+  "policy": "Datenschutzerklärung (Englisch)",
+  "terms": "Nutzungsbedingungen (Englisch)",
+  "needWeb": "Diese Seite ließ sich nicht öffnen"
  },
  "shelves": {
   "Vegetables": "Gemüse",

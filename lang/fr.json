@@ -322,7 +322,10 @@
   "tipTab": "Ce qui se termine arrive ici tout seul.",
   "tipQty": "Touchez la quantité pour en acheter plus ou moins.",
   "tipTick": "Dans le panier ? Cochez-le.",
-  "tipGot": "De retour ? Ceci met sur l’étagère ce que vous avez coché."
+  "tipGot": "De retour ? Ceci met sur l’étagère ce que vous avez coché.",
+  "policy": "Politique de confidentialité (en anglais)",
+  "terms": "Conditions d’utilisation (en anglais)",
+  "needWeb": "Impossible d’ouvrir cette page"
  },
  "shelves": {
   "Vegetables": "Légumes",

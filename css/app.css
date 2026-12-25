@@ -327,6 +327,8 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-width:0}
 @keyframes bubble{from{opacity:0;transform:scale(.86)}}
 @media (prefers-reduced-motion:reduce){#hint.on{animation:none}}
 
+.legal{line-height:1.5}.legal h2{font-size:18px;margin:26px 0 4px}.legal p,.legal li{margin:8px 0}.legal ul{padding-inline-start:20px;list-style:disc}.legal a{color:inherit;text-decoration:underline;overflow-wrap:anywhere}
+
 /* the tutorial */
 #coach{position:absolute;inset:0;z-index:10;overflow:hidden}
 .hole{position:absolute;border-radius:22px;box-shadow:0 0 0 2000px var(--scrim);transition:left .35s var(--ease),top .35s var(--ease),width .35s var(--ease),height .35s var(--ease)}

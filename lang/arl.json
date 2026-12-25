@@ -322,7 +322,10 @@
   "tipTab": "Li kayt9ada kayji l hna bo7dou.",
   "tipQty": "Werrek 3la lkemiya bach techri kter wla 9ell.",
   "tipTick": "Dertiha f sella? 3ellem 3liha.",
-  "tipGot": "Rje3ti l dar? Hadi kat7ett f rff li 3ellemti 3lih."
+  "tipGot": "Rje3ti l dar? Hadi kat7ett f rff li 3ellemti 3lih.",
+  "policy": "Privacy policy (b l’anglais)",
+  "terms": "Terms of use (b l’anglais)",
+  "needWeb": "Ma 9dernach n7ellou had page"
  },
  "shelves": {
   "Vegetables": "Lkhodra",

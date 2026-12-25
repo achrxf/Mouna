@@ -322,7 +322,10 @@
   "tipTab": "Wat opraakt, komt hier vanzelf.",
   "tipQty": "Tik op de hoeveelheid om meer of minder te kopen.",
   "tipTick": "In je mandje? Vink het af.",
-  "tipGot": "Weer thuis? Dit zet wat je afvinkte op de plank."
+  "tipGot": "Weer thuis? Dit zet wat je afvinkte op de plank.",
+  "policy": "Privacybeleid (Engels)",
+  "terms": "Gebruiksvoorwaarden (Engels)",
+  "needWeb": "Deze pagina kon niet worden geopend"
  },
  "shelves": {
   "Vegetables": "Groente",

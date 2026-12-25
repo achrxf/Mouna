@@ -322,7 +322,10 @@
   "tipTab": "Ciò che finisce arriva qui da solo.",
   "tipQty": "Tocca la quantità per comprarne di più o di meno.",
   "tipTick": "Nel cestino? Spuntalo.",
-  "tipGot": "Di nuovo a casa? Questo mette sullo scaffale ciò che hai spuntato."
+  "tipGot": "Di nuovo a casa? Questo mette sullo scaffale ciò che hai spuntato.",
+  "policy": "Informativa sulla privacy (in inglese)",
+  "terms": "Condizioni d’uso (in inglese)",
+  "needWeb": "Impossibile aprire questa pagina"
  },
  "shelves": {
   "Vegetables": "Verdura",

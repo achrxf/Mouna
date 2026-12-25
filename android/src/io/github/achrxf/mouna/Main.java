@@ -146,7 +146,7 @@ public class Main extends Activity {
     }
 
     private static boolean text(String p) {
-        return !p.endsWith(".webp") && !p.endsWith(".png") && !p.endsWith(".woff2");
+        return !p.endsWith(".webp") && !p.endsWith(".png") && !p.endsWith(".woff2") && !p.endsWith(".wasm") && !p.endsWith(".bin");
     }
 
     private static String type(String p) {
@@ -158,6 +158,8 @@ public class Main extends Activity {
         if (p.endsWith(".webp")) return "image/webp";
         if (p.endsWith(".png")) return "image/png";
         if (p.endsWith(".woff2")) return "font/woff2";
+        if (p.endsWith(".wasm")) return "application/wasm";
+        if (p.endsWith(".bin")) return "application/octet-stream";
         return "text/plain";
     }
 

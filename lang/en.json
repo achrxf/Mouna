@@ -322,7 +322,10 @@
   "tipTab": "What runs out comes here by itself.",
   "tipQty": "Tap the amount to buy more or less.",
   "tipTick": "In your basket? Tick it.",
-  "tipGot": "Back home? This puts what you ticked on your shelf."
+  "tipGot": "Back home? This puts what you ticked on your shelf.",
+  "policy": "Privacy policy (English)",
+  "terms": "Terms of use (English)",
+  "needWeb": "This page could not be opened"
  },
  "shelves": {
   "Vegetables": "Vegetables",

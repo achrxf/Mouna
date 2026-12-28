@@ -672,6 +672,11 @@ label.cell{cursor:pointer}
 .bars>div{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;font-size:12px;color:var(--quiet);white-space:nowrap}
 .bars:has(>div){height:150px}.bars>div b{font-weight:500}
 .bars [data-now=true]{color:var(--ink);font-weight:600}.bars [data-now=true] i{background:var(--ink)}
-.cells .flip-row[data-a=off]{padding:0 18px}
+.cells .flip-row[data-a=keepSwitch]{min-height:56px;padding:0 16px;gap:14px;border-radius:0}
+.tabs:has(button:nth-child(4)){padding-inline:8px}
+@media (max-width:350px){.tabs:has(button:nth-child(4)){padding-inline:2px}.tabs:has(button:nth-child(4)) button{font-size:11px}}
+.bars:has(>button b){height:150px}.bars>button b{font-weight:500;font-size:12px;white-space:nowrap}
 .costpic{width:130px;margin:0 auto}
 @media (max-width:350px){.cell{gap:10px;padding:0 14px;font-size:15px}.cell .quiet{font-size:14px}}
+.cells .flip-row+.cell{border-top:1px solid var(--line)}
+@media (max-width:350px){.cells .flip-row[data-a=keepSwitch]{gap:10px;padding:0 14px;font-size:15px}}

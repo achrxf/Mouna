@@ -84,6 +84,8 @@ export const fmtMoney = (n, sign = '') => { const v = Math.round(n * 100) / 100;
 /** With its sign where people of this language write it: £5, $5, 5 €, 5 DH. */
 export const withSign = (n, sign) => (/^\p{L}+$/u.test(sign) || !(sign.includes('$') || /^(en|zh|ja|hi|pt)$/.test(code)) ? `${fmtMoney(n, sign)} ${sign}` : `${/\p{L}$/u.test(sign) ? sign + ' ' : sign}${fmtMoney(n, sign)}`);
 export const monthName = (d) => maker('month' + d.getMonth(), () => new Intl.DateTimeFormat(locale, { month: 'long' }).format(d));
+/** A month in a few letters. */
+export const monthShort = (at, name) => { if (/^(zh|ja|hi|ar|ary)$/.test(code)) return letter(at, name) + (/zh|ja/.test(code) ? '月' : ''); return cap(name).length <= 5 ? cap(name) : cap(name).slice(0, 3); };
 /** A month in one letter, for the bars. Where one letter says nothing, its number. */
 export const letter = (at, name) => { const d = new Date(at + 864e5 * 14); return /^(zh|ja|hi|ar|ary)$/.test(code) ? String(d.getMonth() + 1) : cap(name).slice(0, 1); };
 export const dayName = (at) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(at);

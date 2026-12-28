@@ -124,6 +124,11 @@ export function spending(p = month(0)) {
   }
   return { sum: cents(sum), weeks, none, list: list.sort((a, b) => b.worth - a.worth) };
 }
+/** The months with a price in them, up to now, oldest first. No more than fit side by side. */
+export function spent(most = 6) {
+  const all = Array.from({ length: most }, (_, back) => { const p = month(back); return { back, p, worth: spending(p).sum }; });
+  return all.slice(0, all.findLastIndex((m) => m.worth) + 1).reverse();
+}
 /** Each time something was bought with a price, newest first. */
 export const paidFor = (it) => entriesOf(it.id).filter((e) => e.p > 0 && e.t === 'buy').reverse();
 /** What is worth a question before shopping, the most likely to be wrong first. `on` is what is on the list already. */

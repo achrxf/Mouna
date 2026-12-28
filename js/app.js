@@ -43,7 +43,7 @@ const PATHS = {
   dots: 'M6 12H6.01M12 12H12.01M18 12H18.01',
   lock: 'M6.5 11H17.5V20H6.5ZM9 11V8a3 3 0 0 1 6 0V11',
   bin: 'M5 7H19M10 7V4.5H14V7M7 7L8 19.5H16L17 7M10.5 11V15.5M13.5 11V15.5', pen: 'M5 19L6 15L15.5 5.5L18.5 8.5L9 18ZM13.5 7.5L16.5 10.5', send: 'M12 15V4M7.5 8L12 3.5L16.5 8M5 12V20H19V12', undo: 'M9 6L5 10L9 14M5 10H14.5a4.5 4.5 0 0 1 0 9H11', place: 'M12 20.5C8 16 6 13 6 10a6 6 0 0 1 12 0C18 13 16 16 12 20.5ZM12 8a2 2 0 1 0 0 4a2 2 0 0 0 0-4', scale: 'M12 4V20M8 20H16M5 7H19M5 7L2.5 13H7.5ZM19 7L16.5 13H21.5Z',
-  up: 'M12 18V6M6.5 11.5L12 6L17.5 11.5', down: 'M12 6V18M6.5 12.5L12 18L17.5 12.5', copy: 'M9 9H19V20H9ZM15 9V4H5V15H9',
+  open: 'M6 9.5L12 15.5L18 9.5', up: 'M12 18V6M6.5 11.5L12 6L17.5 11.5', down: 'M12 6V18M6.5 12.5L12 18L17.5 12.5', copy: 'M9 9H19V20H9ZM15 9V4H5V15H9',
 };
 const icon = (k) => `<svg class="i${k === 'back' || k === 'next' ? ' flip' : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="${PATHS[k]}"/></svg>`;
 const round = (k, label, act, more = '') => `<button class="round" data-a="${act}" aria-label="${label}" ${more}>${icon(k)}</button>`;
@@ -158,7 +158,7 @@ ${look ? '' : `<button class="mine" data-a="editHome">${face(S.me())}<span><b>${
 ${look ? '' : `<div class="cells">${cell('autoPage', 'clock', t('autoTitle'), t(now.auto ? 'isOn' : 'isOff'))}</div>`}
 ${EDITION.prices && !look ? `<div class="cells"><button class="flip-row" data-a="keepSwitch" role="switch" aria-checked="${!!now.prices}">${icon('spending')}<span>${t('keepSwitch')}</span><i class="switch"></i></button>${now.prices ? cell('cash', 'coin', t('currency'), esc(now.money) || t('choose')) : ''}</div>` : ''}
 <div class="cells">${cell('language', 'globe', t('language'), LANGS[now.lang] || LANGS[lang()])}${cell('look', 'look', t('look'))}${wide.matches ? cell('device', 'device', t('device'), deviceName(now.device)) : ''}</div>
-<div class="cells">${install ? cell('install', 'phone', t('install')) : ''}${cell('tell', 'heart', t('tellFriend'))}${cell('privacy', 'lock', t('privacy'))}</div>
+<div class="cells">${install ? cell('install', 'phone', t('install')) : ''}${cell('privacy', 'lock', t('privacy'))}</div>
 <p class="quiet small foot">Mouna ${VERSION}</p>`;
   },
 };
@@ -232,7 +232,7 @@ function diary(ps) {
     const now = dayAt(g.at), title = now === day ? '' : `<h2 class="head">${day = now}</h2>`;
     const by = g.list[0].e.w ? esc(g.list[0].e.w) + ' · ' : '', what = by + (g.auto ? t('autoDown') : g.t === 'use' ? t('usedLabel') + (g.s > 27 ? ' · ' + t('inMonth') : g.s > 1 ? ' · ' + t('inWeek') : '') : g.t === 'buy' ? t('boughtLabel') : g.t === 'price' ? t('aPrice') : t('counted'));
     const list = g.list.filter(({ e, it }) => e.t !== 'price' || (show && !g.list.some((x) => x.it === it && x.e.t !== 'price'))), some = list.slice(0, 3);
-    return `${title}<div class="did"><span class="heap">${some.map(({ it }) => pic(it)).join('')}</span><div><b>${what}</b><span class="quiet small">${some.map(({ it, e }) => (e.t === 'price' ? `${label(it)} ${money(round2((it.pack / per(it)) * e.p))}` : plus(e, it))).join(', ')}${list.length > 3 ? ` +${list.length - 3}` : ''}</span></div>${look ? '' : `<button class="pill" data-a="undoOne" data-k="${esc(g.key)}">${t('undo')}</button>`}</div>`;
+    return `${title}<div class="did"><span class="heap">${some.map(({ it }) => pic(it)).join('')}</span><div><b>${what}</b><span class="quiet small">${some.map(({ it, e }) => (e.t === 'price' ? `${label(it)} ${money(priceFor(sizeOf(it), it, e.p))}` : plus(e, it))).join(', ')}${list.length > 3 ? ` +${list.length - 3}` : ''}</span></div>${look ? '' : `<button class="pill" data-a="undoOne" data-k="${esc(g.key)}">${t('undo')}</button>`}</div>`;
   }).join('') || `<p class="quiet" style="margin-top:14px">${t('nothingLogged', { m: ps[0].name })}</p>`}`;
 }
 /* one bar for each month; the chosen one is dark */
@@ -417,14 +417,16 @@ const unitAfter = (it, n) => (it.unit === 'pcs' ? '' : unitName(it.unit, n));
 /* one product: how much there is, how much a month takes, and when to buy. Closing it keeps the changes too. */
 function useSheet(id) {
   const it = S.item(id), have = S.left(id), all = full(it);
-  const st = { have, min: it.min >= 0 ? it.min : -1, still: !!it.still, cost: priceNow(id) ? fmtMoney(round2((it.pack / per(it)) * priceNow(id))) : '' }, was = { ...st }, known = knows().find((x) => x.it.id === id);
+  const st = { have, min: it.min >= 0 ? it.min : -1, still: !!it.still, cost: '', typed: false, per: sizeOf(it) }, was = { ...st }, p0 = priceNow(id), known = knows().find((x) => x.it.id === id);
   const low = () => (st.min >= 0 ? st.min : quarter(all, it.step)), value = (k) => (k === 'min' ? low() : st[k]);
   const show = () => { for (const k of ['have', 'min']) { const el = $(`.plan [data-f=${k}]`); if (el && el !== document.activeElement) el.value = fmt(value(k)); if (el) el.nextElementSibling.textContent = unitAfter(it, value(k)); } refill($('.hero'), it, st.have, Math.max(all, low() + it.step), low()); };
+  const cost = () => { if (!st.typed) { const n = priceFor(st.per, it, p0); st.cost = n ? inField(n) : ''; } }; cost();
   const keep = () => {
     const now = S.item(id), made = told2(id, st.have);
-    if (st.min !== was.min) S.saveItem({ ...now, min: st.min });
+    const size = st.per.n > 0 && (st.per.n !== was.per.n || st.per.u !== was.per.u) ? { forQ: st.per.n, forU: st.per.u } : null;
+    if (st.min !== was.min || size) S.saveItem({ ...now, ...(st.min !== was.min ? { min: st.min } : {}), ...size });
     if (st.still !== was.still) follow(it, !st.still);
-    if (st.cost !== was.cost && num(st.cost) > 0) S.log([{ i: id, t: 'price', p: (num(st.cost) / it.pack) * per(it) }]);
+    if (st.typed && st.per.n > 0 && cash(st.cost) > 0 && cash(st.cost) !== priceFor(st.per, it, p0)) S.log([{ i: id, t: 'price', p: (cash(st.cost) / inItem(st.per, it)) * per(it) }]);
     if (made.length) { const back = S.log(made); buzz(); return () => toast(`${named(it)}: ${st.have ? plainText(t('left', { n: amount(st.have, it) })) : t('finished')}`, () => S.unlog(back)); }
     return () => {};
   };
@@ -433,16 +435,17 @@ function useSheet(id) {
     label: named(it), leave: keep,
     html: () => `<div class="grab acts">${round('dots', t('options'), 'menu')}<i></i>${round('x', t('close'), 'close')}</div>
 <div class="hero">${filled({ ...it, big: 1 }, st.have, Math.max(all, low() + it.step), low())}<h2>${label(it)}</h2>${known ? `<p class="quiet">${lastsText(known)}</p>` : ''}</div>
-<div class="plans">${row('have', t('leftNow'))}${row('min', t('minimum'))}${S.settings().prices ? `<label class="plan" data-row="cost"><b>${t('aPrice')}<small class="quiet">${it.unit === 'pcs' ? `${fmt(it.pack)} ${esc(noun('piece', it.pack))}` : amount(it.pack, it)}</small></b><input class="price" data-a="pricing" data-k="cost" data-f="cost" inputmode="decimal" autocomplete="off" placeholder="${esc(S.settings().money) || '–'}" value="${esc(st.cost)}"></label>` : ''}${known && S.settings().auto ? `<button class="flip-row plan" data-a="still" role="switch" aria-checked="${!st.still}"><span>${t('autoDown')}</span><i class="switch"></i></button>` : ''}</div>
+<div class="plans">${row('have', t('leftNow'))}${row('min', t('minimum'))}${S.settings().prices ? `<div class="plan" data-row="cost"><b>${t('aPrice')}</b><input class="price" data-a="pricing" data-k="cost" data-f="cost" inputmode="decimal" autocomplete="off" placeholder="${esc(S.settings().money) || '–'}" aria-label="${t('aPrice')}, ${esc(S.settings().money)}" value="${esc(st.cost)}"><i class="quiet">/</i>${sizeBox(st.per, 'cost', t('aPrice'))}</div>` : ''}${known && S.settings().auto ? `<button class="flip-row plan" data-a="still" role="switch" aria-checked="${!st.still}"><span>${t('autoDown')}</span><i class="switch"></i></button>` : ''}</div>
 <button class="main" data-a="save">${t('save')}</button>${have ? `<button class="plain" data-a="gone">${t('allGone')}</button>` : ''}`,
     on: {
       gone: () => { st.have = 0; close(); }, pricing,
       less: ({ dataset: { k } }) => { st[k] = stepTo(value(k), it.step, false); show(); buzz(); },
       more: ({ dataset: { k } }) => { st[k] = stepTo(value(k), it.step, true); show(); buzz(); },
+      perUnit: () => { st.per = turnSize(st.per, it); cost(); paint(); buzz(); },
       still: (el) => { st.still = !st.still; el.setAttribute('aria-checked', !st.still); buzz(); },
       menu: () => { const say = keep(); menuSheet(id); say(); }, save: () => close(),
     },
-    input: (el) => { const v = num(el.value), { f } = el.dataset; if (f === 'cost') { st.cost = el.value; return; } if (Number.isNaN(v)) { if (!el.value.trim() && f === 'have') st.have = 0; } else st[f] = v; show(); },
+    input: (el) => { const v = num(el.value), { f } = el.dataset; if (f === 'cost') { st.cost = el.value; st.typed = true; return; } if (f === 'per') { st.per = { ...st.per, n: v > 0 ? v : 0 }; sayUnit(el, st.per); cost(); $('.sheet input.price').value = st.cost; return; } if (Number.isNaN(v)) { if (!el.value.trim() && f === 'have') st.have = 0; } else st[f] = v; show(); },
   });
 }
 
@@ -710,19 +713,43 @@ function shelve() {
 function paidSheet(made, say) {
   const got = new Map();
   for (const [key, id] of made) { const e = S.items().flatMap((it) => S.entriesOf(it.id)).find((x) => x.id === id); if (e?.t === 'buy' && key) got.set(e.i, (got.get(e.i) || 0) + e.q); }
-  const rows = [...got].map(([id, q]) => { const it = S.item(id), was = priceNow(id), sum = was ? round2((q / per(it)) * was) : 0; return { it, q, was, p: sum ? fmtMoney(sum) : '', first: sum ? fmtMoney(sum) : '' }; });
+  const fill = (x) => { if (!x.typed) { const n = priceFor(x.size, x.it, x.was); x.p = n ? inField(n) : ''; } };
+  const rows = [...got].map(([id, q]) => { const it = S.item(id), was = priceNow(id), size = it.forQ > 0 ? sizeOf(it) : { n: q, u: it.unit }, x = { it, q, was, size, first: size, p: '', typed: false }; fill(x); return x; });
   let save = false;
-  const worth = (x) => (num(x.p) > 0 ? num(x.p) : 0), sum = () => money(rows.reduce((n, x) => n + worth(x), 0));
+  // the price of one pack or one kilo, from what was written, and what the whole purchase cost
+  const one = (x) => (!x.typed ? x.was || 0 : cash(x.p) > 0 && x.size.n > 0 ? (cash(x.p) / inItem(x.size, x.it)) * per(x.it) : 0), worth = (x) => round2((x.q / per(x.it)) * one(x)), all = (x) => Math.abs(inItem(x.size, x.it) - x.q) < 0.0005;
+  const makes = (x) => (!all(x) && worth(x) ? `${sizeText({ n: x.q, u: x.it.unit })} = ${money(worth(x))}` : '');
+  const sum = () => money(rows.reduce((n, x) => n + worth(x), 0));
   open({
-    label: t('whatCost'), leave: () => { if (save) S.pay(made, Object.fromEntries(rows.filter(worth).map((x) => [x.it.id, x.p === x.first ? x.was : (worth(x) / x.q) * per(x.it)]))); return say; },
+    label: t('whatCost'), leave: () => { if (save) { S.pay(made, Object.fromEntries(rows.filter(worth).map((x) => [x.it.id, one(x)]))); const other = rows.filter((x) => x.size.n > 0 && (x.size.n !== x.first.n || x.size.u !== x.first.u)); if (other.length) S.saveItems(other.map((x) => ({ ...S.item(x.it.id), forQ: x.size.n, forU: x.size.u }))); } return say; },
     html: () => `<div class="top"><h2 style="flex:1">${t('whatCost')}</h2>${round('x', t('close'), 'close')}</div><p class="quiet">${t(rows.some((x) => x.was) ? 'costNote' : 'costFirst')}</p>
-<div class="rows costs">${rows.map((x, k) => `<label class="row">${pic(x.it)}<div><b>${label(x.it)}</b><span class="quiet small">${amount(x.q, x.it) || fmt(x.q)}</span></div><input class="price" data-a="pricing" data-k="${k}" inputmode="decimal" autocomplete="off" placeholder="${esc(S.settings().money) || '–'}" aria-label="${label(x.it)}, ${esc(S.settings().money)}" value="${esc(x.p)}"></label>`).join('')}</div>
+<div class="rows costs">${rows.map((x, k) => `<div class="row">${pic(x.it)}<div><b>${label(x.it)}</b>${sizeBox(x.size, k, `${label(x.it)}`)}<span class="quiet small" data-makes>${makes(x)}</span></div><input class="price" data-a="pricing" data-k="${k}" inputmode="decimal" autocomplete="off" placeholder="${esc(S.settings().money) || '–'}" aria-label="${label(x.it)}, ${esc(S.settings().money)}" value="${esc(x.p)}"></div>`).join('')}</div>
 <div class="pay"><div class="bill"><span>${t('sumAll')}</span><b id="sum">${sum()}</b></div><button class="main" data-a="save">${t('save')}</button><button class="plain" data-a="close">${t('skip')}</button></div>`,
-    on: { pricing, save: () => { if (!S.settings().money && rows.some(worth)) { moneyMenu(() => { save = true; close(); }); return; } save = true; close(); } },
-    input: (el) => { rows[el.dataset.k].p = el.value; $('#sum').innerHTML = sum(); },
+    on: { pricing, perUnit: (el) => { const x = rows[el.dataset.k]; x.size = turnSize(x.size, x.it); fill(x); paint(); buzz(); }, save: () => { if (!S.settings().money && rows.some(worth)) { moneyMenu(() => { save = true; close(); }); return; } save = true; close(); } },
+    input: (el) => {
+      const x = rows[el.dataset.k], row = el.closest('.row');
+      if (el.dataset.f === 'per') { const v = num(el.value); x.size = { ...x.size, n: v > 0 ? v : 0 }; sayUnit(el, x.size); fill(x); $('.price', row).value = x.p; } else { x.p = el.value; x.typed = true; }
+      $('[data-makes]', row).innerHTML = makes(x); $('#sum').innerHTML = sum();
+    },
   });
 }
 const round2 = (n) => Math.round(n * 100) / 100;
+/* a price as it stands in its field: no thousands mark, so that it is read back as it was written */
+const inField = (n) => (n >= 1000 ? fmt(n) : fmtMoney(n));
+/* a price as people write it: 15.000 and 1,200 are thousands, except where money has three decimals */
+const MILLS = ['KWD', 'BHD', 'TND', 'OMR', 'JOD', 'LYD', 'IQD'].map((c) => CASH[c]).filter(Boolean);
+const cash = (s) => { const v = latin(s).trim(); return /^[1-9]\d{0,2}([.,\s\u00a0\u202f'’]\d{3})+$/.test(v) && !MILLS.includes(S.settings().money) ? +v.replace(/\D/g, '') : num(v); };
+/* what a price is for: 1 kg, 2 L, 6 pieces. Each product keeps its own, as it was written last */
+const TWIN = { g: 'kg', kg: 'g', ml: 'L', L: 'ml', oz: 'lb', lb: 'oz', floz: 'gal', gal: 'floz' };
+const sizeOf = (it) => (it.forQ > 0 && factorOf(it.forU, it.unit) ? { n: it.forQ, u: it.forU } : { n: !it.word && ['kg', 'L', 'lb', 'gal'].includes(it.unit) ? 1 : it.pack, u: it.unit });
+const inItem = (b, it) => b.n * (factorOf(b.u, it.unit) || 1);
+const priceFor = (b, it, p) => (p > 0 && b.n > 0 ? round2((inItem(b, it) / per(it)) * p) : 0);
+const sizeText = (b) => (b.u === 'pcs' ? `${fmt(b.n)} ${esc(noun('piece', b.n))}` : fmt(b.n) + unit(b.n, b.u));
+const sizeUnit = (b) => esc(b.u === 'pcs' ? noun('piece', b.n) : unitName(b.u, b.n));
+const sizeBox = (b, k, name) => `<span class="per ${TWIN[b.u] ? 'two' : ''}" data-k="${k}"><input data-f="per" data-k="${k}" inputmode="decimal" autocomplete="off" aria-label="${name}, ${sizeUnit(b)}" value="${fmt(b.n)}">${TWIN[b.u] ? `<button data-a="perUnit" data-k="${k}"><span>${sizeUnit(b)}</span>${icon('open')}</button>` : `<small class="quiet">${sizeUnit(b)}</small>`}</span>`;
+const sayUnit = (el, b) => { $('small,button span', el.parentElement).innerHTML = sizeUnit(b); };
+/* kilos to grams and back: one kilo, or a usual pack of grams */
+const turnSize = (b, it) => { const u = TWIN[b.u], big = ['kg', 'L', 'lb', 'gal'].includes(u); return { u, n: big ? 1 : it.unit === u ? it.pack : round3(Math.min(it.pack, 1) * factorOf(it.unit, u)) || 100 }; };
 /* which money: asked the first time a price is written. The likely one is first, and nobody is stuck with it */
 function moneyMenu(then) {
   let names; try { names = new Intl.DisplayNames([document.documentElement.lang, 'en'], { type: 'currency' }); } catch { /* the codes alone */ }
@@ -738,13 +765,13 @@ function pricing(el) {
 const keepSwitch = () => S.saveSettings({ prices: !S.settings().prices });
 /* one product: its price now, and what was paid each time. A wrong one is put right here */
 function costPage(id) {
-  const from = layer, it = S.item(id), size = it.pack, all = bought(it), whole = (e) => (e.p ? round2((e.q / per(it)) * e.p) : 0);
+  const from = layer, it = S.item(id), size = sizeOf(it), all = bought(it), whole = (e) => (e.p ? round2((e.q / per(it)) * e.p) : 0);
   panel(named(it), () => {
-    const list = S.pricesOf(id).map((x) => round2((size / per(it)) * x.p)), last = list.at(-1), was = list.at(-2), d = was ? round2(last - was) : 0, of = amount(size, it) || fmt(size);
+    const list = S.pricesOf(id).map((x) => priceFor(size, it, x.p)), last = list.at(-1), was = list.at(-2), d = was ? round2(last - was) : 0, of = sizeText(size);
     return `<div class="costpic">${pic(it)}</div>${last ? `<p class="sum" style="text-align:center">${money(last)}</p><p class="quiet small" style="text-align:center;margin-top:2px">${of}${was ? ` · <span class="${d > 0 ? 'low' : ''}">${d ? t(d > 0 ? 'costMore' : 'costLess', { x: money(Math.abs(d)) }) : t('costSame')}</span>` : ''}</p>` : ''}
-${all.length ? `<h2 class="head" style="margin-top:26px">${t('whatYouPaid')}</h2><div class="rows">${all.slice(0, 24).map((e, k) => `<label class="row"><div><b>${dayAt(e.at)}</b><span class="quiet small">${amount(e.q, it) || fmt(e.q)}</span></div><input class="price" data-a="pricing" data-k="${k}" ${S.status.look ? 'disabled' : ''} inputmode="decimal" autocomplete="off" placeholder="${esc(S.settings().money) || '–'}" aria-label="${dayAt(e.at)}, ${esc(S.settings().money)}" value="${whole(e) ? fmtMoney(whole(e)) : ''}"></label>`).join('')}</div>` : `<p class="quiet" style="text-align:center;margin-top:20px">${t('spendNone')}</p>`}`;
+${all.length ? `<h2 class="head" style="margin-top:26px">${t('whatYouPaid')}</h2><div class="rows">${all.slice(0, 24).map((e, k) => `<label class="row"><div><b>${dayAt(e.at)}</b><span class="quiet small">${amount(e.q, it) || fmt(e.q)}</span></div><input class="price" data-a="pricing" data-k="${k}" ${S.status.look ? 'disabled' : ''} inputmode="decimal" autocomplete="off" placeholder="${esc(S.settings().money) || '–'}" aria-label="${dayAt(e.at)}, ${esc(S.settings().money)}" value="${whole(e) ? inField(whole(e)) : ''}"></label>`).join('')}</div>` : `<p class="quiet" style="text-align:center;margin-top:20px">${t('spendNone')}</p>`}`;
   }, { from, on: { pricing }, change: (el) => {
-    const k = +el.dataset.k, e = S.entriesOf(id).find((x) => x.id === all[k]?.id), v = num(el.value);
+    const k = +el.dataset.k, e = S.entriesOf(id).find((x) => x.id === all[k]?.id), v = cash(el.value);
     if (!e || (v || 0) === whole(e)) return;
     S.repay(e, v > 0 ? (v / e.q) * per(it) : 0); all[k] = S.entriesOf(id).find((x) => x.id === e.id); paint();
   } });
@@ -1148,18 +1175,11 @@ async function installIt() {
   if (install === 'say') { toast(t('installHow')); return; }
   const e = install; install = null; await e?.prompt(); render();
 }
-async function tellFriend() {
-  const text = t('tellText');
-  if (droid) { droid.share('Mouna', `${text} ${WEB}`); return; }
-  if (navigator.share) { try { await navigator.share({ title: 'Mouna', text, url: WEB }); } catch { /* they changed their mind */ } return; }
-  copyText(`${text} ${WEB}`, t('linkCopied'));
-}
-
 /* ---------- taps ---------- */
 const acts = {
   tab: (el) => go(el.dataset.k), addTyped, addIdea: (el) => addToList(el.dataset.i ? { i: el.dataset.i } : { name: nameOf(el.dataset.id), pic: el.dataset.id }),
   add: addPage, bought: shelve, shop: checkPage, keepSwitch, autoPage, autoNo: () => S.saveSettings({ autoAsked: 1 }), cash: () => moneyMenu(), cost: (el) => costPage(el.dataset.id), share: sharePage, sendList: listPage, follow: followPage, profiles: profilesPage, unitsPage, historyPage, privacy: privacyPage,
-  editHome: () => homePage('edit'), begin: () => addPage(), install: installIt, tell: tellFriend, language: languageMenu, house: (el) => visit(el.dataset.k),
+  editHome: () => homePage('edit'), begin: () => addPage(), install: installIt, language: languageMenu, house: (el) => visit(el.dataset.k),
   untake: (el) => { const x = S.extras().find((e) => e.id === el.dataset.k); if (!x) return; S.saveExtra({ ...x, x: 1 }); toast(t('removed', { name: x.i ? named(S.item(x.i)) : x.name }), () => S.saveExtra({ ...x, x: 0 })); },
   undoOne: (el) => { const g = [ui.back, 0, 1].flatMap((n) => history(month(n))).find((x) => x.key === el.dataset.k); if (!g) return; const again = S.takeBack(g.list.map(({ e }) => e)); buzz(); toast(t('undone'), again, t('redo')); },
   dropHouse: (el) => { S.dropMouna(el.dataset.k); go('home'); },

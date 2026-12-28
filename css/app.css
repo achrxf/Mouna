@@ -707,3 +707,16 @@ label.plan{cursor:text}
 .offer .pic{width:48px;flex:none}.offer b{display:block;font-size:15px;font-weight:600;line-height:1.25}.offer small{display:block;font-size:13px;margin-top:3px;line-height:1.35}
 .offer>button:first-child>.i{display:none}
 .offer .round{position:absolute;inset-inline-end:6px;top:6px;background:none}
+/* what a price is for: a number, and its unit to tap */
+.per{display:flex;flex-direction:column;align-items:center;justify-content:center;width:96px;height:46px;border-radius:18px;background:var(--ground);flex:none}
+.per.two{flex-direction:row}
+.per input{width:100%;min-width:0;height:26px;border:0;background:none;color:var(--ink);text-align:center;font-size:18px;font-weight:600;padding:0 4px}
+.per.two input{flex:1;height:100%;border-radius:18px 0 0 18px;padding:0 0 0 6px}[dir=rtl] .per.two input{border-radius:0 18px 18px 0;padding:0 6px 0 0}
+.per small{font-size:12px;line-height:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.per button{display:flex;align-items:center;gap:1px;height:46px;padding-inline:4px 7px;font-size:15px;color:var(--quiet);white-space:nowrap}.per button .i{width:14px;height:14px}
+.plan>i{font-style:normal;font-size:18px}
+.plan[data-row=cost]{padding-inline-end:4px;gap:6px}.plan[data-row=cost] .price{margin:0;width:88px}
+.costs .per{background:var(--field);height:40px;margin-top:6px;border-radius:14px}.costs .per button{height:40px}.costs .per input{font-size:16px}
+.costs .per{width:max-content;min-width:96px;flex-direction:row}.costs .per:not(.two){padding-inline-end:12px}.costs .per input{flex:none;width:52px;height:100%}.costs .per.two input{flex:1}.costs .per small{font-size:14px;line-height:1.2}
+.costs [data-makes]:empty{display:none}
+@media (max-width:350px){.plan[data-row=cost] .price{width:74px}.per{width:88px}}

@@ -54,7 +54,7 @@
   "price": "Price",
   "paidNew": "Paid a new price?",
   "newPrice": "New price",
-  "counted": "Dihitung",
+  "counted": "Ditambah",
   "deleteEntry": "Hapus catatan ini",
   "entryDeleted": "Catatan dihapus",
   "startDay": "Month starts on day",
@@ -361,7 +361,9 @@
   "costLess": "{x} lebih murah dari terakhir",
   "costSame": "Sama seperti terakhir",
   "whatPaid": "Yang kamu bayar untuk {x}",
-  "tipCheck": "Ketuk di sini sebelum berangkat. Beberapa pertanyaan singkat, tidak ada yang terlupa."
+  "tipCheck": "Ketuk di sini sebelum berangkat. Beberapa pertanyaan singkat, tidak ada yang terlupa.",
+  "allGone": "Sudah habis",
+  "countryHint": "Menampilkan produk dari negaramu saat kamu menambah barang."
  },
  "shelves": {
   "Vegetables": "Sayur",

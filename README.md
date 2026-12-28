@@ -32,7 +32,7 @@ Open http://localhost:8000. Opening `index.html` by double click does not work, 
 
 Push this folder, then Settings > Pages > Deploy from a branch > `main` / root. Open the address on the phone and choose "Add to Home Screen". It then works without internet.
 
-After changing files, raise the version in `sw.js` (`mouna-24`, `mouna-25`...) so phones fetch the new ones.
+After changing files, raise the version in `sw.js` (`mouna-25`, `mouna-26`...) so phones fetch the new ones.
 
 ## Android app
 

@@ -167,7 +167,7 @@ export function saveSettings(patch) {
   const mine = real?.docs || docs;
   mine.settings = { ...(mine.settings || {}), ...all };
   (real?.dirty || dirty).add('settings');
-  docs.settings = mine.settings;
+  docs.settings = real ? { ...docs.settings, ...all } : mine.settings;
   if (real) { writeLocal(); changed(); } else { about(); commit(); }
 }
 /** Play with a made-up house. The true shelf waits untouched, and nothing done here is saved. */

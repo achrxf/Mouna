@@ -10,8 +10,8 @@ const DAY = 864e5;
 const HOUSE = `tomato 2.4 1.1 d|potato 1.2 .9 d|onion 1.5 .8 d|carrot 1.3 .9 d|cucumber 1.9 .8 d|pepper 3.2 .9 d|lettuce 1.3 1 d|broccoli 1.8 .8 d|garlic .6 1 w|avocado 5.5 .7 d
 apple 2.3 1 d|orange 2.1 .9 d|banana 1.8 1.1 d|lemon 2.6 .8 w|strawberry 6.5 .5 d
 milk 1.2 1 d|eggs 2.9 1.1 d|butter 2.7 .9 w|cheese 3.6 1 d|yogurt 2.2 1 d|chicken 8.9 .9 d|fish 14 .7 d|slicedbread 2.1 1.2 d|juice 2.4 .8 d
-flour 1.1 .7 w|rice 2.3 .8 w|pasta 1.2 1 w|lentils 2.2 .6 w|sugarjar 1.3 .8 w|salt .7 .9 a|tableoil 3.4 .8 w|olive 9.5 .9 w|tea 3.1 1 d|coffee 4.9 1.1 d|honey 6.2 .5 w|cereal 3.3 1 d|chocolate 1.6 1.2 d|water .6 .9 d
-dish 2.4 .9 a|deterg 7.9 .8 m|sponge .8 1 m|trashbags 2.5 1 m|papertowel 1.4 1 w|rolls 4.2 .9 m|shampoo 3.9 .9 m|soap 1.1 .8 m|toothpaste 2.3 1 m`.split(/[|\n]/).map((l) => { const [pic, price, share, how] = l.split(' '); return [pic, +price, +share, how]; });
+flour 1.1 .7 w|rice 2.3 .8 w|pasta 1.2 1 w|lentils 2.2 .6 w|sugarjar 1.3 .8 w|salt .7 .9 m|tableoil 3.4 .8 w|olive 9.5 .9 w|tea 3.1 1 d|coffee 4.9 1.1 d|honey 6.2 .5 w|cereal 3.3 1 d|chocolate 1.6 1.2 d|water .6 .9 d
+dish 2.4 .9 w|deterg 7.9 .8 m|sponge .8 1 m|trashbags 2.5 1 m|papertowel 1.4 1 w|rolls 4.2 .9 m|shampoo 3.9 .9 m|soap 1.1 .8 m|toothpaste 2.3 1 m`.split(/[|\n]/).map((l) => { const [pic, price, share, how] = l.split(' '); return [pic, +price, +share, how]; });
 const dice = (seed) => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 const r3 = (n) => Math.round(n * 1000) / 1000;
 
@@ -40,7 +40,7 @@ function build(list, months, now, measure, about, seed, home = null) {
       if (!due || (how === 'd' && any() < 0.12)) continue;
       const q = r3(Math.min(have, how === 'a' ? c.need / 30 : Math.max(c.step, Math.round((rate * every) / c.step) * c.step)));
       const stamp = `${day.getFullYear()}${String(day.getMonth() + 1).padStart(2, '0')}${String(day.getDate()).padStart(2, '0')}`;
-      add({ ...(how === 'a' ? { id: `a-${id}-${stamp}` } : { b: how + +day }), i: id, t: 'use', q, at: how === 'a' ? +day + 20 * 36e5 : eve, ...(every >= 7 && how !== 'd' ? { s: every } : {}) });
+      add({ ...(how === 'a' ? { id: `a-${id}-${stamp}` } : { b: how + +day }), i: id, t: 'use', q, at: how === 'a' ? +day + 20 * 36e5 : eve });
       have = r3(have - q);
     }
   });

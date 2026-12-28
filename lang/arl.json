@@ -54,7 +54,7 @@
   "price": "Taman",
   "paidNew": "Khellesti taman jdid?",
   "newPrice": "Taman jdid",
-  "counted": "T7seb",
+  "counted": "Tzad",
   "deleteEntry": "Mse7 had ster",
   "entryDeleted": "Tmse7 ster",
   "startDay": "Chher kaybda nhar",
@@ -237,7 +237,7 @@
   "whoName": "Smiytek, katban 7da li sejjelti (ikhtiyari)",
   "people": "Ch7al men wa7ed f dar",
   "privacy": "Confidentialité",
-  "priv1": "Dyour dyalek msejjlin f had l appareil. Ma kayn la compte la pub, w 7ta wa7ed ma kaytebbe3 chno katdir.",
+  "priv1": "Rreff dyalek msejjel f had l appareil. Ma kayn la compte la pub, w 7ta wa7ed ma kaytebbe3 chno katdir.",
   "priv2": "Melli kat partager dar, katsedd b sarout f tilifoun dyalek 9bel, w men be3d katdouz men serveurat 3amma li kaychoufou ghir ktaba mkherb9a. Sarout kayn f lien: sifto ghir l li kattiye9 fihom.",
   "priv3": "7bes partage w la copie mchtaraka katkhwa. Li kan 3endo lien y9der ykoun khebba dakchi li chaf.",
   "priv4": "T9der tmse7 kolchi we9t ma bghiti.",
@@ -361,7 +361,9 @@
   "costLess": "{x} 9ell mn lmerra li fatet",
   "costSame": "B7al lmerra li fatet",
   "whatPaid": "Ch7al khellessti 3la {x}",
-  "tipCheck": "Werrek hna 9bel ma tkhrej. Chi as2ila khfifa, w ma tnsa walo."
+  "tipCheck": "Werrek hna 9bel ma tkhrej. Chi as2ila khfifa, w ma tnsa walo.",
+  "allGone": "Sala",
+  "countryHint": "Kaybeyyen lmentoujat d bladek melli katzid chi 7aja."
  },
  "shelves": {
   "Vegetables": "Lkhodra",

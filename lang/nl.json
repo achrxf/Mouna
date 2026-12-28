@@ -54,7 +54,7 @@
   "price": "Price",
   "paidNew": "Paid a new price?",
   "newPrice": "New price",
-  "counted": "Geteld",
+  "counted": "Toegevoegd",
   "deleteEntry": "Deze regel verwijderen",
   "entryDeleted": "Regel verwijderd",
   "startDay": "Month starts on day",
@@ -361,7 +361,9 @@
   "costLess": "{x} minder dan vorige keer",
   "costSame": "Hetzelfde als vorige keer",
   "whatPaid": "Wat je betaalde voor {x}",
-  "tipCheck": "Tik hier voordat je weggaat. Een paar snelle vragen, en je vergeet niets."
+  "tipCheck": "Tik hier voordat je weggaat. Een paar snelle vragen, en je vergeet niets.",
+  "allGone": "Het is op",
+  "countryHint": "Toont producten uit jouw land als je iets toevoegt."
  },
  "shelves": {
   "Vegetables": "Groente",

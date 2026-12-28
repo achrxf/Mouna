@@ -363,7 +363,20 @@
   "whatPaid": "Was du für {x} bezahlt hast",
   "tipCheck": "Tippe hier, bevor du losgehst. Ein paar kurze Fragen, und nichts wird vergessen.",
   "allGone": "Ist leer",
-  "countryHint": "Zeigt beim Hinzufügen die Produkte deines Landes."
+  "countryHint": "Zeigt beim Hinzufügen die Produkte deines Landes.",
+  "aPrice": "Preis",
+  "isOn": "An",
+  "isOff": "Aus",
+  "whatYouPaid": "Was du bezahlt hast",
+  "autoWhat": "Mouna kann lernen, wie lange Dinge bei dir reichen, und die Mengen für dich senken. Es tut nichts, bis du es einschaltest.",
+  "autoHow1": "Kauf etwas und brauch es auf, zweimal. Mouna lernt, wie viele Tage es reicht.",
+  "autoHow2": "Danach wird es jeden Tag etwas weniger und kommt rechtzeitig auf deine Liste.",
+  "autoHow3": "Stimmt nicht? Ändere die Menge. Auch daraus lernt Mouna.",
+  "autoKnows": "Was Mouna gelernt hat",
+  "autoNothing": "Noch nichts. Jedes Produkt muss zweimal gekauft und aufgebraucht werden.",
+  "autoOffer": "Mouna weiß jetzt, wie lange das reicht: {x}",
+  "autoOffer2": "Es kann die Menge für dich senken. Tippe, um zu sehen, wie.",
+  "autoTitle": "Schlaues Regal"
  },
  "shelves": {
   "Vegetables": "Gemüse",

@@ -363,7 +363,20 @@
   "whatPaid": "Ch7al khellessti 3la {x}",
   "tipCheck": "Werrek hna 9bel ma tkhrej. Chi as2ila khfifa, w ma tnsa walo.",
   "allGone": "Sala",
-  "countryHint": "Kaybeyyen lmentoujat d bladek melli katzid chi 7aja."
+  "countryHint": "Kaybeyyen lmentoujat d bladek melli katzid chi 7aja.",
+  "aPrice": "Ttaman",
+  "isOn": "Khddam",
+  "isOff": "Wa9ef",
+  "whatYouPaid": "Ch7al khellessti",
+  "autoWhat": "Mouna y9der yt3ellem ch7al katb9a l7wayej 3endek f dar, w yn9es lkemiya blastek. Ma kaydir walo 7ta tkheddmo nta.",
+  "autoHow1": "Chri chi 7aja w saliha, jouj merrat. Mouna kayt3ellem ch7al mn nhar katb9a.",
+  "autoHow2": "Mn temma katn9es chwiya kol nhar, w katji l la liste f lwe9t.",
+  "autoHow3": "Machi hiya hadik? Beddel lkemiya, w Mouna kayt3ellem 7ta mn hadchi.",
+  "autoKnows": "Chno t3ellem Mouna",
+  "autoNothing": "Ba9i walo. Kol mentouj khasso ytchra w ysali jouj merrat.",
+  "autoOffer": "Mouna wella 3aref ch7al katb9a hadi: {x}",
+  "autoOffer2": "Y9der yn9es lkemiya blastek. Werrek bach tchouf kifach.",
+  "autoTitle": "Rreff dki"
  },
  "shelves": {
   "Vegetables": "Lkhodra",

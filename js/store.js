@@ -59,6 +59,7 @@ const DAY = 864e5;
 let stock = {}, prices = {}, entries = {}, turns = {};
 function index() {
   stock = {}; prices = {}; entries = {}; turns = {};
+  auto = settings().auto ? settings().autoFrom || 0 : null;
   const all = [];
   for (const id in docs) if (id.startsWith('log.')) for (const e of Object.values(docs[id].e || {})) if (!e.x) all.push(e);
   all.sort((a, b) => a.at - b.at);
@@ -76,11 +77,14 @@ export const everything = () => Object.keys(docs).filter((k) => k.startsWith('it
 export const item = (id) => docs['item.' + id];
 /** What was written down: everything that came in, less everything that went. */
 export const counted = (id) => ((stock[id] || 0) < 0.005 ? 0 : Math.round(stock[id] * 1000) / 1000); // less than what a number shows is nothing
-/** What is at home. Once Mouna knows how fast something goes, it goes down by itself from the last thing written, a step at a time. */
+let auto = null; // since when Mouna lowers amounts by itself. Nothing until someone turned that on
+/** How much goes in a day, when Mouna is asked to follow it. */
+export const running = (id) => (auto === null || item(id)?.still ? 0 : rhythm(id));
+/** What is at home. For those who want it, what Mouna knows well goes down by itself from the last thing written, a step at a time. */
 export function left(id) {
-  const have = counted(id), it = item(id), r = have && it && !it.still ? rhythm(id) : 0;
+  const have = counted(id), it = item(id), r = have && it ? running(id) : 0;
   if (!r) return have;
-  const from = Math.max(entries[id].findLast((e) => e.q !== undefined)?.at || 0, it.goes || 0), now = have - (r * Math.max(0, Date.now() - from)) / DAY;
+  const from = Math.max(entries[id].findLast((e) => e.q !== undefined)?.at || 0, it.goes || 0, auto), now = have - (r * Math.max(0, Date.now() - from)) / DAY;
   return now <= 0.005 ? 0 : Math.min(have, Math.round(Math.ceil(now / it.step - 1e-6) * it.step * 1000) / 1000);
 }
 /** Is that amount a guess? */
@@ -117,7 +121,7 @@ export const extras = () => Object.values(docs.list?.e || {}).filter((x) => !x.x
 const here = guessCountry();
 const HOUSE = ['start', 'money', 'budget']; // these belong to a profile, the rest to this phone
 const PHONE = ['theme', 'lang', 'text', 'pics', 'device', 'frame', 'backdrop', 'turned']; // the look of this phone stays even when it was changed in the demo
-const FIRST = { start: 1, money: '', budget: 0, country: here, measure: measureOf(here), places: placeOf(here) ? [placeOf(here)] : [], theme: 'auto', lang: 'auto', text: 'm', pics: 'm', prices: false, order: 'low', who: '', device: 'everyday', frame: 'black', backdrop: 'green', turned: false };
+const FIRST = { start: 1, money: '', budget: 0, country: here, measure: measureOf(here), places: placeOf(here) ? [placeOf(here)] : [], theme: 'auto', lang: 'auto', text: 'm', pics: 'm', prices: true, auto: false, order: 'low', who: '', device: 'everyday', frame: 'black', backdrop: 'green', turned: false };
 /** The country is only used once someone chose it. */
 const chosen = () => !!docs.settings?.chosen || !!status.house;
 export const settings = () => ({ ...FIRST, ...(docs.settings || {}), ...(chosen() ? {} : { country: '', places: [] }), ...(status.house ? { start: docs.about?.start || 1, money: docs.about?.money || FIRST.money, budget: docs.about?.budget || 0 } : {}), ...(EDITION.prices ? {} : { prices: false }) });
@@ -224,6 +228,20 @@ export function takeBack(list) {
 }
 /** Write down what went by itself, before that changes. */
 export function settle(id) { if (guessed(id)) log([{ i: id, t: 'use', q: 0 }]); }
+/** Let Mouna lower the amounts by itself, from now on, or stop it. What it lowered until now stays as it is. */
+export function setAuto(on) {
+  const list = on ? [] : items().filter((it) => guessed(it.id));
+  if (list.length) log(list.map((it) => ({ i: it.id, t: 'use', q: 0 })));
+  saveSettings({ auto: on, autoFrom: Date.now(), autoAsked: 1 });
+}
+/** Put right what one purchase cost, for one pack or one kilo as they are sold now. Nothing takes the price away. */
+export function repay(e, p) {
+  const key = 'log.' + monthOf(e.at), raw = docs[key]?.e?.[e.id], it = item(e.i);
+  if (!raw) return;
+  const from = raw.n || it?.was, f = it && !it.word && from && from !== it.unit ? factor(soldBy(from), soldBy(it.unit)) : 0, { p: _, ...rest } = raw;
+  put(key, { ...docs[key], e: { ...docs[key].e, [e.id]: { ...rest, ...(p > 0 ? { p: f ? p * f : p } : {}) } } });
+  commit();
+}
 /** What was paid, for one pack or one kilo, on purchases already written down. */
 export function pay(made, paid) {
   for (const [key, id] of made) { const e = docs[key]?.e?.[id]; if (e?.t === 'buy' && paid[e.i] > 0) put(key, { ...docs[key], e: { ...docs[key].e, [id]: { ...e, p: paid[e.i] } } }); }

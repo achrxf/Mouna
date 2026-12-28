@@ -363,7 +363,20 @@
   "whatPaid": "What you paid for {x}",
   "tipCheck": "Tap here before you leave. A few quick questions, and nothing is forgotten.",
   "allGone": "It’s finished",
-  "countryHint": "Shows the products of your country when you add something."
+  "countryHint": "Shows the products of your country when you add something.",
+  "aPrice": "Price",
+  "isOn": "On",
+  "isOff": "Off",
+  "whatYouPaid": "What you paid",
+  "autoWhat": "Mouna can learn how long things last in your home, and lower the amounts for you. It does nothing until you turn it on.",
+  "autoHow1": "Buy something and finish it, twice. Mouna learns how many days it lasts.",
+  "autoHow2": "From then on it goes down a little every day, and comes on your list in time.",
+  "autoHow3": "Not right? Change the amount. Mouna learns from that too.",
+  "autoKnows": "What Mouna has learnt",
+  "autoNothing": "Nothing yet. Each product has to be bought and finished twice.",
+  "autoOffer": "Mouna now knows how long this lasts: {x}",
+  "autoOffer2": "It can lower the amount for you. Tap to see how.",
+  "autoTitle": "Smart shelf"
  },
  "shelves": {
   "Vegetables": "Vegetables",

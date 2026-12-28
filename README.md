@@ -6,6 +6,8 @@ A phone app for what the house uses each month: what is left, what to buy, and w
 - **Starting**: pick products from the pictures, then say how much of each there is now.
 - **Shelf**: every product and how much is left. Tap one for minus and plus, or "Update amounts" for many at once. The pictures empty and fill up with what is left. Closing keeps the change, with an undo.
 - **Buy**: one list. A product is on it once it has reached its minimum, with enough to be full again. The minimum is a quarter of full, and can be changed on the product. Type anything else straight into the list. Tap an amount to change it. Tick what you bought, then one tap puts it on the shelf. The list can be sent as a message.
+- **Prices**: on from the start, and can be turned off in Settings. Set on the product, or after buying; each past price can be put right. Spending adds up a month from the written ones only.
+- **Smart shelf**: off until it is turned on. It learns how long a product lasts from two finished rounds, then lowers the amount day by day. It can be turned off for one product.
 - **History**: everything logged in this month and the last one, each with its own undo. In Settings.
 - **Products**: 277 drawn products. Everyday ones are always there, with those of the country in the profile; the others are found by searching. Anything else gets a photo, or a container and a name.
 - **Photos**: a product in a photo is cut out of its background by the phone itself and stands on the shelf like the drawn ones, or the whole photo is used. The photo is never sent anywhere. Profiles can have one too.
@@ -32,7 +34,7 @@ Open http://localhost:8000. Opening `index.html` by double click does not work, 
 
 Push this folder, then Settings > Pages > Deploy from a branch > `main` / root. Open the address on the phone and choose "Add to Home Screen". It then works without internet.
 
-After changing files, raise the version in `sw.js` (`mouna-26`, `mouna-27`...) so phones fetch the new ones.
+After changing files, raise the version in `sw.js` (`mouna-27`, `mouna-28`...) so phones fetch the new ones.
 
 ## Android app
 

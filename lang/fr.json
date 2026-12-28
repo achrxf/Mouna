@@ -363,7 +363,20 @@
   "whatPaid": "Ce que vous avez payé pour {x}",
   "tipCheck": "Touchez ici avant de partir. Quelques questions rapides, et rien n’est oublié.",
   "allGone": "C’est fini",
-  "countryHint": "Affiche les produits de votre pays quand vous ajoutez quelque chose."
+  "countryHint": "Affiche les produits de votre pays quand vous ajoutez quelque chose.",
+  "aPrice": "Prix",
+  "isOn": "Activé",
+  "isOff": "Désactivé",
+  "whatYouPaid": "Ce que vous avez payé",
+  "autoWhat": "Mouna peut apprendre combien de temps les choses durent chez vous, et baisser les quantités à votre place. Elle ne fait rien tant que vous ne l’activez pas.",
+  "autoHow1": "Achetez un produit et finissez-le, deux fois. Mouna apprend combien de jours il dure.",
+  "autoHow2": "Ensuite, il baisse un peu chaque jour et arrive à temps sur votre liste.",
+  "autoHow3": "Ce n’est pas juste ? Changez la quantité. Mouna apprend de cela aussi.",
+  "autoKnows": "Ce que Mouna a appris",
+  "autoNothing": "Rien pour l’instant. Chaque produit doit être acheté et fini deux fois.",
+  "autoOffer": "Mouna sait maintenant combien de temps ceci dure : {x}",
+  "autoOffer2": "Elle peut baisser la quantité à votre place. Touchez pour voir comment.",
+  "autoTitle": "Étagère intelligente"
  },
  "shelves": {
   "Vegetables": "Légumes",

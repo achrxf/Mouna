@@ -363,7 +363,20 @@
   "whatPaid": "Yang kamu bayar untuk {x}",
   "tipCheck": "Ketuk di sini sebelum berangkat. Beberapa pertanyaan singkat, tidak ada yang terlupa.",
   "allGone": "Sudah habis",
-  "countryHint": "Menampilkan produk dari negaramu saat kamu menambah barang."
+  "countryHint": "Menampilkan produk dari negaramu saat kamu menambah barang.",
+  "aPrice": "Harga",
+  "isOn": "Aktif",
+  "isOff": "Mati",
+  "whatYouPaid": "Yang kamu bayar",
+  "autoWhat": "Mouna bisa belajar berapa lama barang bertahan di rumahmu, lalu mengurangi jumlahnya untukmu. Tidak ada yang terjadi sampai kamu menyalakannya.",
+  "autoHow1": "Beli sesuatu dan habiskan, dua kali. Mouna belajar berapa hari barang itu bertahan.",
+  "autoHow2": "Sejak itu jumlahnya berkurang sedikit setiap hari dan masuk daftarmu tepat waktu.",
+  "autoHow3": "Tidak tepat? Ubah jumlahnya. Mouna juga belajar dari itu.",
+  "autoKnows": "Yang sudah dipelajari Mouna",
+  "autoNothing": "Belum ada. Setiap barang harus dibeli dan dihabiskan dua kali.",
+  "autoOffer": "Mouna sekarang tahu berapa lama ini bertahan: {x}",
+  "autoOffer2": "Mouna bisa mengurangi jumlahnya untukmu. Ketuk untuk melihat caranya.",
+  "autoTitle": "Rak pintar"
  },
  "shelves": {
   "Vegetables": "Sayur",

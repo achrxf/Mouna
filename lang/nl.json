@@ -363,7 +363,20 @@
   "whatPaid": "Wat je betaalde voor {x}",
   "tipCheck": "Tik hier voordat je weggaat. Een paar snelle vragen, en je vergeet niets.",
   "allGone": "Het is op",
-  "countryHint": "Toont producten uit jouw land als je iets toevoegt."
+  "countryHint": "Toont producten uit jouw land als je iets toevoegt.",
+  "aPrice": "Prijs",
+  "isOn": "Aan",
+  "isOff": "Uit",
+  "whatYouPaid": "Wat je betaalde",
+  "autoWhat": "Mouna kan leren hoelang dingen bij jou meegaan en de hoeveelheden voor je verlagen. Het doet niets tot je het aanzet.",
+  "autoHow1": "Koop iets en maak het op, twee keer. Mouna leert hoeveel dagen het meegaat.",
+  "autoHow2": "Daarna gaat het elke dag een beetje omlaag en komt het op tijd op je lijst.",
+  "autoHow3": "Klopt het niet? Verander de hoeveelheid. Ook daar leert Mouna van.",
+  "autoKnows": "Wat Mouna heeft geleerd",
+  "autoNothing": "Nog niets. Elk product moet twee keer gekocht en opgemaakt zijn.",
+  "autoOffer": "Mouna weet nu hoelang dit meegaat: {x}",
+  "autoOffer2": "Het kan de hoeveelheid voor je verlagen. Tik om te zien hoe.",
+  "autoTitle": "Slimme plank"
  },
  "shelves": {
   "Vegetables": "Groente",

@@ -363,7 +363,20 @@
   "whatPaid": "{x} için ödediğin",
   "tipCheck": "Çıkmadan önce buraya dokun. Birkaç hızlı soru, hiçbir şey unutulmaz.",
   "allGone": "Bitti",
-  "countryHint": "Bir şey eklerken ülkenin ürünlerini gösterir."
+  "countryHint": "Bir şey eklerken ülkenin ürünlerini gösterir.",
+  "aPrice": "Fiyat",
+  "isOn": "Açık",
+  "isOff": "Kapalı",
+  "whatYouPaid": "Ödediğin",
+  "autoWhat": "Mouna evinde şeylerin ne kadar dayandığını öğrenip miktarları senin için azaltabilir. Sen açana kadar hiçbir şey yapmaz.",
+  "autoHow1": "Bir şeyi iki kez al ve bitir. Mouna kaç gün dayandığını öğrenir.",
+  "autoHow2": "Sonra her gün biraz azalır ve zamanında listene girer.",
+  "autoHow3": "Doğru değil mi? Miktarı değiştir. Mouna bundan da öğrenir.",
+  "autoKnows": "Mouna’nın öğrendikleri",
+  "autoNothing": "Henüz bir şey yok. Her ürün iki kez alınıp bitirilmeli.",
+  "autoOffer": "Mouna artık bunun ne kadar dayandığını biliyor: {x}",
+  "autoOffer2": "Miktarı senin için azaltabilir. Nasıl olduğunu görmek için dokun.",
+  "autoTitle": "Akıllı raf"
  },
  "shelves": {
   "Vegetables": "Sebze",

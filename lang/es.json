@@ -363,7 +363,20 @@
   "whatPaid": "Lo que pagaste por {x}",
   "tipCheck": "Toca aquí antes de salir. Unas preguntas rápidas y no se olvida nada.",
   "allGone": "Se ha acabado",
-  "countryHint": "Muestra los productos de tu país cuando añades algo."
+  "countryHint": "Muestra los productos de tu país cuando añades algo.",
+  "aPrice": "Precio",
+  "isOn": "Activado",
+  "isOff": "Desactivado",
+  "whatYouPaid": "Lo que pagaste",
+  "autoWhat": "Mouna puede aprender cuánto duran las cosas en tu casa y bajar las cantidades por ti. No hace nada hasta que lo actives.",
+  "autoHow1": "Compra algo y acábalo, dos veces. Mouna aprende cuántos días dura.",
+  "autoHow2": "Desde entonces baja un poco cada día y llega a tiempo a tu lista.",
+  "autoHow3": "¿No es correcto? Cambia la cantidad. Mouna también aprende de eso.",
+  "autoKnows": "Lo que Mouna ha aprendido",
+  "autoNothing": "Todavía nada. Cada producto debe comprarse y acabarse dos veces.",
+  "autoOffer": "Mouna ya sabe cuánto dura esto: {x}",
+  "autoOffer2": "Puede bajar la cantidad por ti. Toca para ver cómo.",
+  "autoTitle": "Estante inteligente"
  },
  "shelves": {
   "Vegetables": "Verduras",

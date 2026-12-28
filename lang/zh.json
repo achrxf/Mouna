@@ -363,7 +363,20 @@
   "whatPaid": "买 {x} 付了多少",
   "tipCheck": "出门前点这里。回答几个小问题，什么都不会忘。",
   "allGone": "用完了",
-  "countryHint": "添加东西时，会显示你所在国家的产品。"
+  "countryHint": "添加东西时，会显示你所在国家的产品。",
+  "aPrice": "价格",
+  "isOn": "开",
+  "isOff": "关",
+  "whatYouPaid": "你付了多少",
+  "autoWhat": "Mouna 可以学会东西在你家能用多久，并替你减少数量。你不打开，它什么都不做。",
+  "autoHow1": "买一样东西并用完，重复两次，Mouna 就知道它能用几天。",
+  "autoHow2": "之后它每天减少一点，并及时进入你的清单。",
+  "autoHow3": "不对？改一下数量，Mouna 也会从中学习。",
+  "autoKnows": "Mouna 学到的",
+  "autoNothing": "还没有。每样东西都要买来并用完两次。",
+  "autoOffer": "Mouna 已经知道这个能用多久：{x}",
+  "autoOffer2": "它可以替你减少数量。点一下看看怎么做。",
+  "autoTitle": "智能架子"
  },
  "shelves": {
   "Vegetables": "蔬菜",

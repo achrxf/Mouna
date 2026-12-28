@@ -51,7 +51,7 @@ export function demoHouse(name, now0, now = Date.now()) {
   const own = { id: 'demo-granola', name: 'Granola', unit: 'g', need: 400, pack: 400, step: 50, word: '', made: now - 40 * DAY, shape: 'jar', colour: 'C4473A' };
   docs['item.' + own.id] = own;
   add({ i: own.id, t: 'buy', q: 400, at: now - 9 * DAY, p: 11 }); add({ i: own.id, t: 'use', q: 150, at: now - 2 * 36e5 });
-  docs.settings = { prices: false };
+  docs.settings = { prices: false, auto: false, autoAsked: 1 };
   docs.list = { e: { demoextra: { id: 'demoextra', i: 'demo-chocolate', n: 2, at: now - DAY, u: 1 } } };
   return docs;
 }
@@ -87,7 +87,7 @@ const known = Object.fromEntries(HOUSE.map((x) => [x[0], x]));
 /** One of them, with its people to follow. */
 export function makeDemo(id, name, now0, now = Date.now()) {
   const d = DEMOS[id];
-  if (!d) return { docs: { settings: { prices: false, asked: 0, trips: 0 } }, friends: {} };
+  if (!d) return { docs: { settings: { prices: true, money: '', auto: false, autoAsked: 0 } }, friends: {} };
   if (d.friend) return { docs: demoHouse(name, now0, now), friends: demoFriends(now0, now), open: d.friend };
   const { country, people, every, face } = d, measure = measureOf(country);
   const list = d.items.split(' ').map((p) => { const [, price, share, how] = known[p] || [p, 2, 0.9, HOW[BY_ID[p].shelf] || 'w']; return [p, price, share, every === 'week' && how === 'd' ? 'w' : how]; });
@@ -98,6 +98,6 @@ export function makeDemo(id, name, now0, now = Date.now()) {
     docs['item.' + id2] = { id: id2, name: title, unit, need: pack, pack: unit === 'bottles' ? 1 : pack, step, word: '', made: i + 1, photo: `img/demo/${k}.webp`, cut };
     log('buy', pack, at); log('use', pack - left, now - (i + 1) * 5 * 36e5);
   });
-  docs.settings = { chosen: 1, prices: /^(two|five|india)$/.test(id), asked: 1, country, people, every, measure, money: moneyOf(country), places: [placeOf(country)] };
+  docs.settings = { chosen: 1, prices: true, auto: /^(two|five|india)$/.test(id), autoFrom: 0, autoAsked: id === 'me' ? 0 : 1, country, people, every, measure, money: moneyOf(country), places: [placeOf(country)] };
   return { docs, friends: id === 'two' ? demoFriends({ measure }, now) : {} };
 }

@@ -692,3 +692,18 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;width:2
 .take .tick,.take .qty{position:relative}.take .tick::after{content:'';position:absolute;inset:-10px -8px}.take .qty::after{content:'';position:absolute;inset:-6px -3px}
 /* the moving first page rests while something is open over it */
 #app[inert] .hello *{animation-play-state:paused!important}
+/* the price of a product, and what Mouna can do by itself */
+.plan>b small{display:block;font-size:13px;font-weight:400;margin-top:2px}
+.plan .price{background:var(--ground);margin-inline-end:4px;height:46px;width:92px}
+label.plan{cursor:text}
+.cells .flip-row[data-a=auto]{min-height:58px;padding:0 16px;gap:14px}
+.steps{list-style:none;margin:14px 0 26px;padding:0;display:grid;gap:4px}
+.steps li{display:flex;align-items:center;gap:14px;min-height:76px}
+.steps .filled{width:58px;flex:none}
+.bare{flex:none;min-width:52px;min-height:44px;display:flex;align-items:center;justify-content:flex-end}
+.offer{position:relative;margin:14px 0 4px;border-radius:24px;background:var(--field)}
+.offer>button:first-child{display:flex;align-items:center;gap:12px;width:100%;padding:12px 60px 12px 12px;text-align:start;min-height:72px}
+[dir=rtl] .offer>button:first-child{padding:12px 12px 12px 60px}
+.offer .pic{width:48px;flex:none}.offer b{display:block;font-size:15px;font-weight:600;line-height:1.25}.offer small{display:block;font-size:13px;margin-top:3px;line-height:1.35}
+.offer>button:first-child>.i{display:none}
+.offer .round{position:absolute;inset-inline-end:6px;top:6px;background:none}

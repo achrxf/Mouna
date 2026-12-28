@@ -503,10 +503,12 @@ async function push() {
   pushing = true;
   try {
     while (!real && dirty.size) {
-      const id = dirty.values().next().value;
-      const body = docs[id];
-      await remote.doc(id).set(JSON.parse(JSON.stringify(body)));
-      if (docs[id] === body) dirty.delete(id);
+      // a few at a time, so that a whole new shelf is safe in a moment
+      await Promise.all([...dirty].slice(0, 5).map(async (id) => {
+        const body = docs[id];
+        await remote.doc(id).set(JSON.parse(JSON.stringify(body)));
+        if (docs[id] === body && !real) dirty.delete(id);
+      }));
       writeLocal();
     }
     status.problem = '';
@@ -517,31 +519,35 @@ async function push() {
   pushing = false;
   status.saved = !dirty.size;
 }
+/** Bring in what the online copy says. Tells whether anything is different now: mostly it only repeats what was just saved. */
 function merge(snap) {
-  if (!real) { mergeInto(snap); return; }
+  if (!real) return mergeInto(snap);
   const played = { docs, dirty };
   ({ docs, dirty } = real);
   real = null;
   mergeInto(snap);
   real = { docs, dirty };
   ({ docs, dirty } = played);
+  return false; // the demo that is open stays as it is
 }
 function mergeInto(snap) {
   const seen = new Set();
+  let hit = false;
   for (const d of snap.docs) {
     seen.add(d.id);
     const theirs = d.data();
-    if (!dirty.has(d.id)) docs[d.id] = theirs;
+    if (!dirty.has(d.id)) { if (canon(docs[d.id]) !== canon(theirs)) { docs[d.id] = theirs; hit = true; } }
     else if (d.id.startsWith('log.') && !docs[d.id]?.wiped) {
       // both sides added entries: keep every one, and keep deletions
       const e = { ...theirs.e };
       for (const [k, v] of Object.entries(docs[d.id].e || {})) if (!e[k]?.x) e[k] = v;
-      docs[d.id] = { ...docs[d.id], e };
+      if (canon(docs[d.id].e || {}) !== canon(e)) { docs[d.id] = { ...docs[d.id], e }; hit = true; }
     }
   }
   // anything this device has that the online copy never got
   for (const id in docs) if (!seen.has(id)) dirty.add(id);
-  writeLocal();
+  if (hit) writeLocal();
+  return hit;
 }
 async function connect() {
   const claude = window.claude;
@@ -555,9 +561,10 @@ async function connect() {
     mine.onSnapshot((snap) => {
       if (snap.metadata.fromCache) return;
       clearTimeout(slow);
-      merge(snap);
+      const news = merge(snap) || !status.cloud || !!status.problem;
       remote = mine; status.cloud = true; status.problem = '';
-      changed(); push(); resolve();
+      if (news) changed();
+      push(); resolve();
     }, () => { clearTimeout(slow); remote = null; status.cloud = false; status.problem = 'offline'; resolve(); });
   });
 }

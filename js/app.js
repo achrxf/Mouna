@@ -181,7 +181,7 @@ function buyFoot() {
   return S.settings().prices && sum ? `<div class="dock"><div class="bill"><span>${t('aboutSum')}${none ? `<small class="quiet">${t('costNone', { n: none })}</small>` : ''}</span><b>${money(sum)}</b></div>${main}</div>` : main;
 }
 /* the list alone, drawn again: what is typed above it stays */
-function buyAgain() { $('#buy').innerHTML = buyList(); $('#got').innerHTML = buyFoot(); drawTabs(); flow(); }
+function buyAgain() { drawn = ''; $('#buy').innerHTML = buyList(); $('#got').innerHTML = buyFoot(); drawTabs(); flow(); }
 function wantBy(k, up) { const x = wanted().list.find((o) => o.key === k); if (!x) return; want(k, Math.max(x.step, stepTo(x.q, x.step, up))); buzz(); buyAgain(); $(`[data-a=${up ? 'wantMore' : 'wantLess'}]`)?.focus({ preventScroll: true }); }
 /** Another amount than the one proposed. It is forgotten once it was bought. */
 function want(key, q) { if (q > 0) ui.want[key] = round3(q); keepTicks(); }
@@ -265,10 +265,10 @@ function greet() {
   Promise.race([late, Promise.allSettled([document.fonts?.ready, ...[...box.querySelectorAll('img')].map((i) => i.decode())])]).then(() => requestAnimationFrame(() => requestAnimationFrame(() => { greeted = true; $('.hello')?.classList.add('go'); })));
 }
 /* a home with nothing in it yet */
-const emptyShelf = () => `${head(homeOf(S.me()))}<div class="empty"><div class="trio">${['tomato', 'milk', 'croissant'].map((id) => pic({ pic: id })).join('')}</div>
-<h1>${t('whatKeep')}</h1><p class="quiet">${t('tapPictures')}</p><button class="main" data-a="add">${t('chooseItems')}</button></div>`;
+const emptyShelf = () => `${head(t('home'))}<div class="empty"><div class="trio">${['tomato', 'milk', 'croissant'].map((id) => pic({ pic: id })).join('')}</div>
+<h1>${t('whatKeep')}</h1><p class="quiet">${t('tipPick')}</p><button class="main" data-a="add">${t('chooseItems')}</button></div>`;
 
-let welcomed = '';
+let welcomed = '', drawn = ''; // the last page, as it was drawn whole
 function render() {
   const view = $('#view'), y = view.scrollTop, at = document.activeElement;
   if (!S.status.ready) return;
@@ -281,7 +281,9 @@ function render() {
   const html = views[ui.tab]();
   // the first page moves: it is only drawn again when it says something else
   if (html === welcomed && $('.hello', view)) { drawTabs(); site.show(); return; }
-  view.innerHTML = html; welcomed = $('.hello', view) ? html : '';
+  // the same page again is left alone: drawing it anew would make every picture blink
+  if (html === drawn && view.firstChild) { flow(); drawTabs(); awake(); badge(); tour.place(); guard(); site.show(); return; }
+  view.innerHTML = drawn = html; welcomed = $('.hello', view) ? html : '';
   if (welcomed) greet(); else flow();
   if (ui.find && ui.tab === 'home') filterShelf();
   view.scrollTop = y;
@@ -292,9 +294,11 @@ function render() {
   drawTabs();
   awake(); badge(); tour.place(); guard(); site.show();
 }
+let tabbed = '';
 function drawTabs() {
   const low = wanted().list.length;
-  $('.tabs').innerHTML = TABS().map((k) => `<button data-a="tab" data-k="${k}" ${k === ui.tab ? 'aria-current="page"' : ''}>${icon(k === 'home' ? 'shelf' : k)}${k === 'buy' && low ? `<i class="many">${fmt(low)}</i>` : ''}<span>${t(k)}</span></button>`).join('');
+  const html = TABS().map((k) => `<button data-a="tab" data-k="${k}" ${k === ui.tab ? 'aria-current="page"' : ''}>${icon(k === 'home' ? 'shelf' : k)}${k === 'buy' && low ? `<i class="many">${fmt(low)}</i>` : ''}<span>${t(k)}</span></button>`).join('');
+  if (html !== tabbed) $('.tabs').innerHTML = tabbed = html;
 }
 /* keep the screen on while shopping, and show on the app's icon how many things to buy */
 let lamp = null;
@@ -1033,7 +1037,7 @@ async function legalPage(k) {
 }
 function privacyPage() {
   let sure = false;
-  panel(t('privacy'), () => `<div class="card">${(EDITION.share ? ['priv1', 'priv2', 'priv3', 'priv4'] : ['priv1', 'priv4']).map((k) => `<p>${t(k)}</p>`).join('')}</div>
+  panel(t('privacy'), () => `<div class="card">${(EDITION.share ? ['priv1', 'priv2', 'priv3', 'priv4'] : ['priv1', 'priv4']).map((k) => `<p>${t(k === 'priv1' && S.status.cloud ? 'cloudNote' : k)}</p>`).join('')}</div>
 <div class="cells" style="margin-top:14px">${cell('policy', 'lock', t('policy'))}${cell('terms', 'learn', t('terms'))}</div>
 ${S.items().length || S.me().name ? `<button class="plain low" style="margin-top:12px" data-a="erase">${icon('bin')}&nbsp;${sure ? t('tapErase') : t('erase')}</button>` : ''}`, {
     dead: S.status.demo,
@@ -1162,8 +1166,8 @@ document.addEventListener('click', (e) => {
 });
 document.addEventListener('input', (e) => {
   if (e.target.matches('select')) return; // told by 'change' below
-  if (e.target.matches('[data-add]')) { ui.add = e.target.value; $('.addrow .round').hidden = !ui.add.trim(); $('#ideas').innerHTML = ideas(); return; }
-  if (e.target.matches('[data-want]')) { const q = num(e.target.value); if (q > 0) { want(e.target.dataset.want, q); $('#got').innerHTML = buyFoot(); } return; }
+  if (e.target.matches('[data-add]')) { drawn = ''; ui.add = e.target.value; $('.addrow .round').hidden = !ui.add.trim(); $('#ideas').innerHTML = ideas(); return; }
+  if (e.target.matches('[data-want]')) { const q = num(e.target.value); if (q > 0) { drawn = ''; want(e.target.dataset.want, q); $('#got').innerHTML = buyFoot(); } return; }
   if (e.target.matches('[data-find]')) { ui.find = e.target.value; filterShelf(); } if (layer && e.target.closest('#over')) layer.input?.(e.target); });
 document.addEventListener('focusin', (e) => { if (e.target.matches('#over input:not([type=file]):not([type=search])')) e.target.select?.(); });
 // a finger on a suggestion must not close the keyboard, and the page catches up after the typing
@@ -1190,24 +1194,26 @@ document.addEventListener('change', (e) => {
 const handheld = navigator.userAgentData?.mobile || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
 const room = matchMedia('(min-width:600px) and (min-height:480px)'), wide = { get matches() { return !handheld && room.matches; } };
 const bar = () => `<div class="bar" aria-hidden="true"><b>${clock()}</b><i></i></div>`;
+const put = (el, k, v) => { if (el.dataset['was' + k] !== v) { el.setAttribute(k, v); el.dataset['was' + k] = v; } };
 /** Size the chosen device to the window. */
 function fit() {
   const on = wide.matches, root = document.documentElement, now = S.settings(), main = $('.main-phone'), bars = $('#bar');
   root.classList.toggle('desk', on);
   $('#screen').style.setProperty('--text', now.text === 'l' ? 1.14 : 1);
   $('#screen').style.setProperty('--pics', { s: '76px', m: '102px', l: '150px' }[now.pics] || '102px');
-  if (!on) { site.place(false); main.removeAttribute('style'); bars.innerHTML = ''; return; }
+  if (!on) { site.place(false); main.removeAttribute('style'); delete main.dataset.wasstyle; bars.innerHTML = ''; return; }
   let m = measure(now.device, now.turned, innerHeight - 56, innerWidth - 56);
   const beside = (innerWidth - m.width) / 2 > 320;
   site.place(beside);
   if (site.on && !beside) m = measure(now.device, now.turned, innerHeight - 56 - BAR, innerWidth - 56);
-  main.style.cssText = styleOf(m, now.frame);
+  put(main, 'style', styleOf(m, now.frame));
   Object.assign(main.dataset, { cam: m.d.cam, extra: m.d.extra || '' });
   main.toggleAttribute('data-over', m.over);
   root.style.setProperty('--stage', BACKDROPS[now.backdrop] || BACKDROPS.green);
-  bars.innerHTML = bar();
+  if (!bars.firstChild) bars.innerHTML = bar();
   const pick = $('#pick'), roomy = (innerWidth - m.width) / 2 > 190;
-  pick.innerHTML = icon('device') + (roomy ? `<span>${deviceName(now.device)}</span>` : '');
+  const face1 = icon('device') + (roomy ? `<span>${deviceName(now.device)}</span>` : '');
+  if (pick.dataset.is !== face1) { pick.innerHTML = face1; pick.dataset.is = face1; }
   pick.setAttribute('aria-label', t('device') + ': ' + deviceName(now.device));
 }
 let fitTimer;

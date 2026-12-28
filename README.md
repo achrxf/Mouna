@@ -32,7 +32,7 @@ Open http://localhost:8000. Opening `index.html` by double click does not work, 
 
 Push this folder, then Settings > Pages > Deploy from a branch > `main` / root. Open the address on the phone and choose "Add to Home Screen". It then works without internet.
 
-After changing files, raise the version in `sw.js` (`mouna-22`, `mouna-23`...) so phones fetch the new ones.
+After changing files, raise the version in `sw.js` (`mouna-23`, `mouna-24`...) so phones fetch the new ones.
 
 ## Android app
 
@@ -45,11 +45,11 @@ Links `mouna://` open the app. For the ordinary `https://` links to open it too,
 | Where | What |
 | --- | --- |
 | `js/catalog.js` | The products: name, shelf, unit, monthly amount, pack size, search words |
-| `js/plan.js` | Months, usual pace, what to buy, price comparison |
+| `js/plan.js` | Months, usual pace, what to buy, what to ask before shopping, what it cost |
 | `js/store.js` | Saving, profiles, backup, photos |
 | `js/site.js` | Only on the website: the demos and Reset, beside the phone or in a bar above the app. `#demo-two` and the like open a demo directly |
 | `js/bounds.js` | Where each picture begins and ends, so it can fill up |
-| `js/edition.js` | What this edition has. Prices, the Log tab, the list as a picture or a PDF, and more homes are made but switched off here |
+| `js/edition.js` | What this edition has. The Log tab, the list as a picture or a PDF, and more homes are made but switched off here |
 | `js/units.js` | Kilos and pounds, litres and gallons |
 | `js/places.js` | Countries: currency, units, products |
 | `js/local.js` | Pack sizes by country, British words, other names people search with |

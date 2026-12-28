@@ -9,7 +9,7 @@
 // Other profiles are kept apart, under their own key, and opened one at a time: more homes of the same person (mine),
 // and the ones of other people that came with a link.
 import { factor, soldBy } from './units.js';
-import { guessCountry, moneyOf, measureOf, placeOf } from './places.js';
+import { guessCountry, measureOf, placeOf } from './places.js';
 import { EDITION } from './edition.js';
 import { Line, canon, newKeys, linkOf, readLink } from './share.js';
 
@@ -55,9 +55,10 @@ function inPresentUnit(e) {
   const loose = !it.word && factor(soldBy(from), soldBy(it.unit));
   return { ...e, ...(e.q === undefined ? {} : { q: e.q * f }), ...(e.p && loose ? { p: Math.round((e.p / loose) * 100) / 100 } : {}) };
 }
-let stock = {}, prices = {}, entries = {};
+const DAY = 864e5;
+let stock = {}, prices = {}, entries = {}, turns = {};
 function index() {
-  stock = {}; prices = {}; entries = {};
+  stock = {}; prices = {}; entries = {}; turns = {};
   const all = [];
   for (const id in docs) if (id.startsWith('log.')) for (const e of Object.values(docs[id].e || {})) if (!e.x) all.push(e);
   all.sort((a, b) => a.at - b.at);
@@ -73,7 +74,42 @@ export const items = () => Object.keys(docs).filter((k) => k.startsWith('item.')
 /** Also what was taken off the shelf: the past months keep it. */
 export const everything = () => Object.keys(docs).filter((k) => k.startsWith('item.')).map((k) => docs[k]);
 export const item = (id) => docs['item.' + id];
-export const left = (id) => ((stock[id] || 0) < 0.005 ? 0 : Math.round(stock[id] * 1000) / 1000); // less than what a number shows is nothing
+/** What was written down: everything that came in, less everything that went. */
+export const counted = (id) => ((stock[id] || 0) < 0.005 ? 0 : Math.round(stock[id] * 1000) / 1000); // less than what a number shows is nothing
+/** What is at home. Once Mouna knows how fast something goes, it goes down by itself from the last thing written, a step at a time. */
+export function left(id) {
+  const have = counted(id), it = item(id), r = have && it && !it.still ? rhythm(id) : 0;
+  if (!r) return have;
+  const from = Math.max(entries[id].findLast((e) => e.q !== undefined)?.at || 0, it.goes || 0), now = have - (r * Math.max(0, Date.now() - from)) / DAY;
+  return now <= 0.005 ? 0 : Math.min(have, Math.round(Math.ceil(now / it.step - 1e-6) * it.step * 1000) / 1000);
+}
+/** Is that amount a guess? */
+export const guessed = (id) => counted(id) - left(id) > 0.004;
+/** How much of it goes in a day, or 0 while that is not clear. A round is from a purchase until it was finished, or nearly.
+ *  Two rounds are needed, and the last three count: the one in the middle. What Mouna guessed by itself teaches it nothing. */
+export function rhythm(id) {
+  if (id in turns) return turns[id];
+  const rounds = [], since = item(id)?.since || 0;
+  let have = 0, top = 0, used = 0, from = 0, end = null, own = '';
+  const round = () => { const days = end ? (end.at - from) / DAY : 0; if (days >= 0.5 && end.sure && end.used > 0) rounds.push(end.used / days); };
+  for (const e of entries[id] || []) {
+    if (!e.q) continue;
+    if (e.t === 'use') {
+      have = Math.max(0, have - e.q); used += e.q;
+      if (e.id.startsWith('g-')) own = e.b;
+      if (from && have <= top * 0.3 + 1e-6) end = { at: e.at, used, sure: !e.id.startsWith('g-') };
+    } else if (e.t === 'count' && from && own && e.b === own) { // the guess was too low, and someone put it right
+      have += e.q; used -= e.q;
+      end = have <= top * 0.3 + 1e-6 ? { at: e.at, used, sure: true } : null;
+    } else {
+      if (!from || end) { round(); from = e.at >= since ? e.at : 0; used = 0; top = 0; end = null; }
+      have += e.q; top = Math.max(top, have);
+    }
+  }
+  if (have < 0.005) round();
+  const some = rounds.slice(-3).sort((a, b) => a - b), n = some.length;
+  return (turns[id] = n < 2 || some[n - 1] > some[0] * 3 ? 0 : n === 3 ? some[1] : (some[0] + some[1]) / 2);
+}
 export const entriesOf = (id) => entries[id] || [];
 export const pricesOf = (id) => prices[id] || [];
 export const photoOf = (it) => (it.photo === '@' ? docs['pic.' + it.id]?.p || '' : it.photo);
@@ -81,7 +117,7 @@ export const extras = () => Object.values(docs.list?.e || {}).filter((x) => !x.x
 const here = guessCountry();
 const HOUSE = ['start', 'money', 'budget']; // these belong to a profile, the rest to this phone
 const PHONE = ['theme', 'lang', 'text', 'pics', 'device', 'frame', 'backdrop', 'turned']; // the look of this phone stays even when it was changed in the demo
-const FIRST = { start: 1, money: moneyOf(here), budget: 0, country: here, measure: measureOf(here), places: placeOf(here) ? [placeOf(here)] : [], theme: 'auto', lang: 'auto', text: 'm', pics: 'm', prices: true, order: 'low', who: '', device: 'everyday', frame: 'black', backdrop: 'green', turned: false };
+const FIRST = { start: 1, money: '', budget: 0, country: here, measure: measureOf(here), places: placeOf(here) ? [placeOf(here)] : [], theme: 'auto', lang: 'auto', text: 'm', pics: 'm', prices: false, order: 'low', who: '', device: 'everyday', frame: 'black', backdrop: 'green', turned: false };
 /** The country is only used once someone chose it. */
 const chosen = () => !!docs.settings?.chosen || !!status.house;
 export const settings = () => ({ ...FIRST, ...(docs.settings || {}), ...(chosen() ? {} : { country: '', places: [] }), ...(status.house ? { start: docs.about?.start || 1, money: docs.about?.money || FIRST.money, budget: docs.about?.budget || 0 } : {}), ...(EDITION.prices ? {} : { prices: false }) });
@@ -157,8 +193,10 @@ export function stopDemo() {
 const monthOf = (at) => { const d = new Date(at); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
 /** Add entries. Returns their ids so the caller can undo them. */
 export function log(list) {
-  const made = [], group = list.length > 1 && !list[0].b ? uid() : '';
-  for (const raw of list) {
+  // what went by itself until now is written down first, together with what someone says now
+  const settled = new Set(), all = list.flatMap((x) => { const gone = settled.has(x.i) || x.at || x.t === 'price' || !guessed(x.i) ? 0 : counted(x.i) - left(x.i); settled.add(x.i); return gone ? [{ id: 'g-' + uid(), i: x.i, t: 'use', q: Math.round(gone * 1000) / 1000 }, x] : [x]; });
+  const made = [], group = all.length > 1 && !list[0].b ? uid() : '';
+  for (const raw of all) {
     const { n: _, ...rest } = raw, it = docs['item.' + raw.i];
     const e = { id: uid(), at: Date.now(), ...(group ? { b: group } : {}), ...(settings().who && (docs.share || status.house) ? { w: settings().who } : {}), ...rest, ...(it?.was ? { n: it.unit } : {}) };
     const key = 'log.' + monthOf(e.at);
@@ -177,7 +215,20 @@ export function unlog(made) {
   }
   commit();
 }
-export const removeEntry = (e) => unlog([['log.' + monthOf(e.at), e.id]]);
+/** Take entries back, with what went by itself just before them. Returns the way to bring them again. */
+export function takeBack(list) {
+  const groups = new Set(list.map((e) => e.b + '|' + e.i)), mine = new Set(list.map((e) => e.id)), docsOfE = Object.keys(docs).filter((k) => k.startsWith('log.'));
+  const gone = docsOfE.flatMap((k) => Object.values(docs[k].e || {}).filter((e) => !e.x && (mine.has(e.id) || (e.b && e.id.startsWith('g-') && groups.has(e.b + '|' + e.i)))).map((e) => [k, e]));
+  unlog(gone.map(([k, e]) => [k, e.id]));
+  return () => { for (const [k, e] of gone) { const id = (e.id.startsWith('g-') ? 'g-' : '') + uid(); put(k, { ...docs[k], e: { ...docs[k].e, [id]: { ...e, id } } }); } commit(); };
+}
+/** Write down what went by itself, before that changes. */
+export function settle(id) { if (guessed(id)) log([{ i: id, t: 'use', q: 0 }]); }
+/** What was paid, for one pack or one kilo, on purchases already written down. */
+export function pay(made, paid) {
+  for (const [key, id] of made) { const e = docs[key]?.e?.[id]; if (e?.t === 'buy' && paid[e.i] > 0) put(key, { ...docs[key], e: { ...docs[key].e, [id]: { ...e, p: paid[e.i] } } }); }
+  commit();
+}
 
 const kept = (d) => Object.fromEntries(Object.entries(d).filter(([k]) => k !== 'share' && k !== 'settings' && k !== 'seats'));
 /** Everything of mine: this phone's settings and all my homes. The keys of a share stay out of it. */
@@ -523,8 +574,6 @@ export async function savePhoto(blob, dataUrl) {
 
 export async function start() {
   readLocal();
-  // from before profiles had a country: the money it always showed stays the same
-  if (Object.keys(docs).some((k) => k.startsWith('item.')) && !docs.settings?.money) { docs.settings = { ...(docs.settings || {}), money: 'DH' }; dirty.add('settings'); }
   index();
   const known = items().length > 0;
   if (known) { status.ready = true; changed(); }

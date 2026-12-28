@@ -1,5 +1,5 @@
 // The arithmetic: months, pace, what to buy, what it cost.
-import { settings, left, entriesOf, pricesOf, items, everything } from './store.js';
+import { settings, left, counted, rhythm, entriesOf, pricesOf, items, everything } from './store.js';
 import { soldBy, inOne } from './units.js';
 import { monthName } from './i18n.js';
 import { EDITION } from './edition.js';
@@ -27,7 +27,7 @@ export function pace(it, now = Date.now()) {
 /** What this home keeps when it is well stocked. Nobody is asked: it is the most there was, the last three times it was filled. */
 export function full(it) {
   const some = entriesOf(it.id).filter((e) => e.q).slice(-150), up = (e) => (e.t === 'use' ? -e.q : e.t === 'price' ? 0 : e.q);
-  let have = left(it.id) - some.reduce((a, e) => a + up(e), 0), rising = true;
+  let have = counted(it.id) - some.reduce((a, e) => a + up(e), 0), rising = true;
   const tops = [];
   for (const e of some) { const d = up(e); if (d < 0 && rising && have > 0) tops.push(have); if (d) rising = d > 0; have += d; }
   if (rising && have > 0) tops.push(have);
@@ -72,7 +72,7 @@ export const touched = (id, p) => entriesOf(id).some((e) => inside(e, p));
 export const inMonth = (id, p) => entriesOf(id).filter((e) => inside(e, p));
 
 /** How many days what is left should last, at the usual pace. */
-export function daysLeft(it, now = Date.now()) { const p = pace(it, now); return p > 0 ? left(it.id) / p : Infinity; }
+export function daysLeft(it, now = Date.now()) { const p = rhythm(it.id) || pace(it, now); return p > 0 ? left(it.id) / p : Infinity; }
 /** Days until something that does not keep should be used. Nothing unless someone said how long it keeps. */
 export function useWithin(it, now = Date.now()) {
   if (!EDITION.keeps || !(it.keeps > 0) || !left(it.id)) return null;
@@ -96,10 +96,40 @@ export function months(t, most = 12) {
 export function history(p) {
   const groups = new Map();
   for (const it of everything()) for (const e of entriesOf(it.id)) {
-    if (!inside(e, p)) continue;
+    if (!inside(e, p) || e.id.startsWith('g-') || (e.t !== 'price' && !e.q)) continue; // what went by itself is no one's doing
     const auto = e.id.startsWith('a-'), key = auto ? 'a' + new Date(e.at).toDateString() : e.b || e.id;
     if (!groups.has(key)) groups.set(key, { key, at: e.at, auto, t: e.t, s: e.s || 1, list: [] });
     const g = groups.get(key); g.list.push({ it, e }); if (e.t !== 'price') g.t = e.t;
   }
   return [...groups.values()].sort((a, b) => b.at - a.at);
+}
+
+/** What was bought this month: the total, week by week, and each product. Only what someone wrote is in it. */
+export function spending(p = month(0)) {
+  const weeks = [], list = [];
+  for (let from = p.from; from < p.to; from += 7 * DAY) weeks.push({ from, to: Math.min(from + 7 * DAY, p.to), worth: 0 });
+  // what was bought before anyone kept prices is not missing one
+  const first = Math.min(...everything().flatMap((it) => entriesOf(it.id).filter((e) => e.p > 0 && e.t === 'buy').map((e) => e.at)));
+  let sum = 0, none = 0;
+  for (const it of everything()) {
+    let worth = 0, n = 0;
+    for (const e of entriesOf(it.id)) {
+      if (e.t !== 'buy' || !inside(e, p)) continue;
+      if (!e.p) { if (e.at > first) none += 1; continue; }
+      const c = (e.q / per(it)) * e.p;
+      worth += c; n += 1; weeks[Math.min(weeks.length - 1, Math.floor((e.at - p.from) / (7 * DAY)))].worth += c;
+    }
+    if (n) list.push({ it, n, worth: cents(worth) });
+    sum += worth;
+  }
+  return { sum: cents(sum), weeks, none, list: list.sort((a, b) => b.worth - a.worth) };
+}
+/** Each time something was bought with a price, newest first. */
+export const paidFor = (it) => entriesOf(it.id).filter((e) => e.p > 0 && e.t === 'buy').reverse();
+/** What is worth a question before shopping, the most likely to be wrong first. `on` is what is on the list already. */
+export function askable(on, now = Date.now()) {
+  return items().filter((it) => !on.has(it.id) && left(it.id) > 0).map((it) => {
+    const seen = Math.max(it.seen || 0, entriesOf(it.id).findLast((e) => e.q && !/^[ag]-/.test(e.id))?.at || 0), r = it.still ? 0 : rhythm(it.id), days = (now - seen) / DAY, lasts = r ? left(it.id) / r : Infinity;
+    return { it, days, lasts, ask: r ? (lasts <= 4 && days >= 1) || days >= 21 : days >= 3 };
+  }).filter((x) => x.ask).sort((a, b) => (b.lasts <= 4) - (a.lasts <= 4) || (a.lasts <= 4 && a.lasts - b.lasts) || b.days - a.days).slice(0, 8).map((x) => x.it);
 }

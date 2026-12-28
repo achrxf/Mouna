@@ -4,7 +4,7 @@ const CHAPTERS = [
   ['ch1', 'home', [['home1', 'home', '#view .shelf>button'], ['home2', 'home', '#view .shelf small.low']]],
   ['ch2', 'check', [['quick1', 'home', '.float .main'], ['quick2', 'quick', '.page .stock'], ['use1', 'use', '.plan'], ['min1', 'use', '.plan[data-row=min]']]],
   ['ch3', 'undo', [['undo1', 'diary', '.did .pill'], ['del1', 'hold', '.sheet .cells.low']]],
-  ['ch4', 'buy', [['buy1', 'buy', '#view .rows .row'], ['buy2', 'buy', '#view #got .main'], ['buy3', 'buy', '#view .addrow'], ['buy4', 'card', '#card', 'card'], ['buy6', 'card', '.page .words', 'words'], ['bought1', 'bought', '.page .price', 'prices'], ['price2', 'buy', '.dock .bill', 'prices'], ['price1', 'prices', '.page .rows .row', 'prices']]],
+  ['ch4', 'buy', [['buy1', 'buy', '#view .rows .row'], ['buy2', 'buy', '#view #got [data-a=bought]'], ['buy3', 'buy', '#view .addrow'], ['buy4', 'card', '#card', 'card'], ['buy6', 'card', '.page .words', 'words'], ['bought1', 'bought', '.page .price', 'prices'], ['price2', 'buy', '.dock .bill', 'prices'], ['price1', 'prices', '.page .rows .row', 'prices']]],
   ['ch5', 'log', [['log1', 'log', '.totals', 'log'], ['log2', 'log', '.bars', 'log'], ['log3', 'log', '#view .end .low,#view .end .good', 'log'], ['log4', 'history', '.sheet .months', 'log']]],
   ['ch6', 'plus', [['add1', 'add', '.page .shelf'], ['add2', 'own', '#own'], ['add3', 'amounts', '.page .stock']]],
   ['ch7', 'share', [['prof1', 'home', '.me', 'share'], ['prof2', 'people', '.page .cells', 'homes'], ['share1', 'share', '.page .way', 'share'], ['share2', 'share', '.page .way .seg', 'share'], ['share3', 'share', '.page [data-a=follow]', 'share']]],

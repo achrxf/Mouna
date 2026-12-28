@@ -10,7 +10,8 @@ const HINTS = [
   ['tipTab', '.tabs [data-k=buy]', '', 'tipShelf'],
   ['tipQty', '#view .take:not([data-on=true]) .qty', '#view .qty'],
   ['tipTick', '#view .take:not([data-on=true]) .tick', '#view .take [data-a=tick]', 'tipQty'],
-  ['tipGot', '#view #got .main'],
+  ['tipGot', '#view #got [data-a=bought]'],
+  ['tipCheck', '#view #got [data-a=shop]', '', 'tipTick'],
 ];
 const KEY = 'mouna.hints';
 const $ = (q) => document.querySelector(q);

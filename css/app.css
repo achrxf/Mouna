@@ -650,3 +650,28 @@ label:has(.hide:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
 .options small{display:block;font-size:13px;font-weight:400;margin-top:1px}
 label.cell{cursor:pointer}
 @media (max-width:374px){.take:has(.lots) .row .filled{display:none}.take .lots .round{width:36px;height:36px}.take .lots label{width:44px}}
+/* before shopping, one thing at a time */
+.check{text-align:center;display:flex;flex-direction:column}
+.check h2{font-size:28px;letter-spacing:-.02em;line-height:1.15;margin:24px 0 8px;overflow-wrap:anywhere}
+.three{display:flex;gap:10px;margin:34px 0 20px}
+.three button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 4px 14px;border-radius:24px;background:var(--field);font-weight:600;font-size:15px;line-height:1.2;transition:box-shadow .15s,transform .15s}
+.three button:active{transform:scale(.97)}
+.three [aria-pressed=true]{box-shadow:inset 0 0 0 2.5px var(--ink)}
+.three .filled{width:min(100%,104px)}
+/* what goes down by itself */
+.hero p{text-align:center;margin-top:4px}
+.plan.flip-row{padding-inline-end:8px;font-size:16px;font-weight:600}
+.plan.flip-row .switch{flex:none}
+/* what it cost */
+.ask{padding-top:20px}.ask p{max-width:300px}
+.costs{margin-top:8px}
+.pay{position:sticky;bottom:calc(-24px - var(--down));z-index:1;background:var(--ground);padding:12px 0 calc(24px + var(--down));margin-bottom:calc(-24px - var(--down))}
+.pay .plain{margin-bottom:-6px}
+.bill small{display:block;font-size:13px;font-weight:400}
+.dock .bill{align-items:center}
+.bars>div{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;font-size:12px;color:var(--quiet);white-space:nowrap}
+.bars:has(>div){height:150px}.bars>div b{font-weight:500}
+.bars [data-now=true]{color:var(--ink);font-weight:600}.bars [data-now=true] i{background:var(--ink)}
+.cells .flip-row[data-a=off]{padding:0 18px}
+.costpic{width:130px;margin:0 auto}
+@media (max-width:350px){.cell{gap:10px;padding:0 14px;font-size:15px}.cell .quiet{font-size:14px}}

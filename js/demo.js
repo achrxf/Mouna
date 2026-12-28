@@ -51,6 +51,7 @@ export function demoHouse(name, now0, now = Date.now()) {
   const own = { id: 'demo-granola', name: 'Granola', unit: 'g', need: 400, pack: 400, step: 50, word: '', made: now - 40 * DAY, shape: 'jar', colour: 'C4473A' };
   docs['item.' + own.id] = own;
   add({ i: own.id, t: 'buy', q: 400, at: now - 9 * DAY, p: 11 }); add({ i: own.id, t: 'use', q: 150, at: now - 2 * 36e5 });
+  docs.settings = { prices: false };
   docs.list = { e: { demoextra: { id: 'demoextra', i: 'demo-chocolate', n: 2, at: now - DAY, u: 1 } } };
   return docs;
 }
@@ -86,17 +87,17 @@ const known = Object.fromEntries(HOUSE.map((x) => [x[0], x]));
 /** One of them, with its people to follow. */
 export function makeDemo(id, name, now0, now = Date.now()) {
   const d = DEMOS[id];
-  if (!d) return { docs: {}, friends: {} };
+  if (!d) return { docs: { settings: { prices: false, asked: 0, trips: 0 } }, friends: {} };
   if (d.friend) return { docs: demoHouse(name, now0, now), friends: demoFriends(now0, now), open: d.friend };
   const { country, people, every, face } = d, measure = measureOf(country);
   const list = d.items.split(' ').map((p) => { const [, price, share, how] = known[p] || [p, 2, 0.9, HOW[BY_ID[p].shelf] || 'w']; return [p, price, share, every === 'week' && how === 'd' ? 'w' : how]; });
   const { docs } = build(list, d.months, now, measure, { name, face, country, start: 1, money: moneyOf(country) }, 11, d);
   (d.own || '').split(' ').filter(Boolean).forEach((k, i) => {
     const [title, unit, pack, step, left, cut] = OWN[k], id2 = 'demo-' + k, at = now - (20 - i) * DAY, m = (a) => { const x = new Date(a); return 'log.' + x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0'); };
-    const log = (t, q, when) => { const key = m(when), id = `${id2}-${t}`; (docs[key] ||= { m: key.slice(4), e: {} }).e[id] = { id, i: id2, t, q, at: when }; };
+    const log = (t, q, when) => { const key = m(when), id = `${id2}-${t}`; (docs[key] ||= { m: key.slice(4), e: {} }).e[id] = { id, i: id2, t, q, at: when, ...(t === 'buy' ? { p: 4 } : {}) }; };
     docs['item.' + id2] = { id: id2, name: title, unit, need: pack, pack: unit === 'bottles' ? 1 : pack, step, word: '', made: i + 1, photo: `img/demo/${k}.webp`, cut };
     log('buy', pack, at); log('use', pack - left, now - (i + 1) * 5 * 36e5);
   });
-  docs.settings = { chosen: 1, country, people, every, measure, money: moneyOf(country), places: [placeOf(country)] };
+  docs.settings = { chosen: 1, prices: /^(two|five|india)$/.test(id), asked: 1, country, people, every, measure, money: moneyOf(country), places: [placeOf(country)] };
   return { docs, friends: id === 'two' ? demoFriends({ measure }, now) : {} };
 }

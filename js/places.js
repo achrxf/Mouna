@@ -15,3 +15,6 @@ export function guessCountry() {
   for (const l of navigator.languages || []) { const r = l.split('-').find((x, i) => i && /^[A-Z]{2}$/.test(x)); if (COUNTRIES.includes(r)) return r; }
   return 'US';
 }
+/** The money to choose from, and how it is written. */
+const S0 = 'USD:$ EUR:€ GBP:£ CAD:CA$ AUD:A$ NZD:NZ$ MXN:MX$ ARS:AR$ CLP:CL$ COP:CO$ SGD:S$ HKD:HK$ TWD:NT$ BRL:R$ MAD:DH AED:AED SAR:SAR EGP:EGP QAR:QAR KWD:KWD JOD:JOD BHD:BHD OMR:OMR DZD:DA TND:DT LBP:LBP IQD:IQD LYD:LYD INR:₹ PKR:PKR BDT:৳ LKR:LKR NPR:NPR CNY:CN¥ JPY:¥ KRW:₩ IDR:Rp MYR:RM PHP:₱ THB:฿ VND:₫ CHF:CHF NOK:NOK SEK:SEK DKK:DKK ISK:ISK PLN:zł CZK:Kč HUF:Ft RON:RON BGN:BGN RSD:RSD TRY:₺ UAH:₴ RUB:₽ ILS:₪ ZAR:R NGN:₦ GHS:GH₵ KES:KES TZS:TZS UGX:UGX ETB:ETB XOF:CFA XAF:FCFA PEN:PEN BOB:BOB UYU:UYU PYG:₲ CRC:₡ DOP:RD$ GTQ:GTQ HNL:HNL AOA:AOA MZN:MZN';
+export const CASH = Object.fromEntries(S0.split(' ').map((x) => x.split(':')));
